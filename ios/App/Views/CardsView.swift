@@ -99,9 +99,8 @@ struct CardEditor: View {
                     TextField("Last 4 or 5 digits (optional)", text: Binding(
                         get: { card.last4 ?? "" },
                         set: { v in
-                            // Amex shows a 5-digit ending; never more than 5.
-                            let digits = String(v.filter { ("0"..."9").contains($0) }.prefix(5))
-                            card.last4 = digits.isEmpty ? nil : digits
+                            // ASCII digits only, never more than 5 (Amex shows a 5-digit ending).
+                            card.last4 = CardsValidator.cleanLastDigits(v)
                         }))
                         .keyboardType(.numberPad)
                     Toggle("Use this card", isOn: Binding(get: { card.isEnabled }, set: { card.enabled = $0 ? nil : false }))

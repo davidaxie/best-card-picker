@@ -80,7 +80,9 @@ struct EngineTests {
         }
         #expect(problems("1234").isEmpty)
         #expect(problems("12345").isEmpty)
-        for bad in ["123", "123456", "12a45", "12 45", "١٢٣٤"] {
+        // The last three look like 4 digits but carry an invisible mark; a
+        // Character-based check used to accept them while the extension did not.
+        for bad in ["123", "123456", "12a45", "12 45", "١٢٣٤", "１２３４", "1234\u{0301}", "1234\u{FE0F}", "1\u{20E3}234"] {
             #expect(!problems(bad).isEmpty, "\(bad) should be rejected")
         }
         // An extension export carrying a 5-digit ending imports cleanly.
