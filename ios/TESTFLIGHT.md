@@ -79,9 +79,13 @@ App Store Connect > Apps > + > New App:
 
 1. Build number: the first upload uses `CURRENT_PROJECT_VERSION: "1"` from
    `ios/project.yml`. Every later upload needs a higher number: bump it there,
-   run `cd ios && xcodegen generate`, and commit both files. The app and the
-   widget share this value, and App Store Connect rejects a build where they
-   differ.
+   run `cd ios && xcodegen generate`, and commit `project.yml` and
+   `BestCardPicker.xcodeproj`. Both `App/Info.plist` and `Widget/Info.plist`
+   read `CFBundleVersion` from `$(CURRENT_PROJECT_VERSION)` and
+   `CFBundleShortVersionString` from `$(MARKETING_VERSION)`, so the app and
+   the widget always carry the same numbers (App Store Connect rejects a
+   build where they differ). Change `MARKETING_VERSION` only for a new
+   version string such as 1.1.
 2. In Xcode pick the BestCardPicker scheme and the destination
    "Any iOS Device (arm64)".
 3. Product > Archive. The Organizer opens when it finishes.
@@ -92,7 +96,10 @@ App Store Connect > Apps > + > New App:
    symbol upload on.
 5. Wait for the "has completed processing" email (usually under an hour).
    `ITSAppUsesNonExemptEncryption` is already `false` in Info.plist, so there
-   is no export compliance question.
+   is no export compliance question. The app and the widget each ship a
+   `PrivacyInfo.xcprivacy` declaring their UserDefaults use (reasons CA92.1
+   and 1C8F.1, for the App Group). If Apple's email lists ITMS-91053 for
+   another API, add that API and its reason to both files.
 
 ## 4. Test it yourself first (internal group, no review)
 
