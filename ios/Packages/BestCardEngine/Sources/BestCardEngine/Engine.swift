@@ -200,11 +200,6 @@ public struct Engine: Sendable {
         let candidates = indexed.map(\.element)
 
         var warnings: [EngineWarning] = []
-        let feeCards = candidates.filter { $0.foreignFeePct > 0 }
-        if foreign, !feeCards.isEmpty {
-            let list = feeCards.map { "\($0.name) (\(Self.formatNumber($0.foreignFeePct))% fee)" }.joined(separator: ", ")
-            warnings.append(EngineWarning(code: .foreignFees, message: "Foreign purchase: avoid \(list)."))
-        }
 
         guard !candidates.isEmpty else {
             warnings.append(EngineWarning(code: .noAcceptedCard, message: "None of your cards are accepted here."))
@@ -220,10 +215,15 @@ public struct Engine: Sendable {
         let ranked = candidates
             .map { score(card: $0, category: category, foreign: foreign, options: options, pointValues: pv) }
             .sorted { a, b in
+                let ca = byId[a.cardId]!, cb = byId[b.cardId]!
+                // Abroad, a card with a foreign fee never beats a no-fee card (spec "Ranking" step 0).
+                if foreign {
+                    let aFee = ca.foreignFeePct > 0, bFee = cb.foreignFeePct > 0
+                    if aFee != bFee { return bFee }
+                }
                 let aPerk = a.basis == .perk, bPerk = b.basis == .perk
                 if aPerk != bPerk { return aPerk }
                 if a.centsPerDollar != b.centsPerDollar { return a.centsPerDollar > b.centsPerDollar }
-                let ca = byId[a.cardId]!, cb = byId[b.cardId]!
                 let aCash = ca.currency == "cash", bCash = cb.currency == "cash"
                 if aCash != bCash { return preferCash ? aCash : bCash }
                 let ra = Self.networkRank(ca.network), rb = Self.networkRank(cb.network)
@@ -234,6 +234,15 @@ public struct Engine: Sendable {
         let best = ranked[0]
         let card = byId[best.cardId]!
         let runner = ranked.count > 1 ? ranked[1] : nil
+
+        let feeCards = candidates.filter { $0.foreignFeePct > 0 }
+        if foreign, card.foreignFeePct > 0 {
+            // Only fee cards are left, so don't tell the user to avoid the card we pick.
+            warnings.append(EngineWarning(code: .foreignFees, message: "Foreign purchase: none of your no-fee cards are accepted here, so \(card.name) adds its \(Self.formatNumber(card.foreignFeePct))% fee."))
+        } else if foreign, !feeCards.isEmpty {
+            let list = feeCards.map { "\($0.name) (\(Self.formatNumber($0.foreignFeePct))% fee)" }.joined(separator: ", ")
+            warnings.append(EngineWarning(code: .foreignFees, message: "Foreign purchase: avoid \(list)."))
+        }
 
         if ctx.mayNotTakeAmex == true || merchant?.mayNotTakeAmex == true, card.network.lowercased() == "amex" {
             let alt = ranked.first { byId[$0.cardId]?.network.lowercased() != "amex" }.flatMap { byId[$0.cardId]?.name }
