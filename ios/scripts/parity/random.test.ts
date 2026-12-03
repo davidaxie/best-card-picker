@@ -147,7 +147,11 @@ test('dump TypeScript engine output for seeded random purchases', () => {
   expect(parsed.some((c) => c.cardId === null)).toBe(true);
   expect(parsed.some((c) => c.basis === 'perk')).toBe(true);
   expect(parsed.some((c) => c.merchantMatch !== null)).toBe(true);
-  for (const code of ['foreign_fees', 'may_not_take_amex', 'cap_near_limit', 'verify_rule', 'verify_merchant', 'no_accepted_card']) {
+  // Warnings the bundled data can produce at all: verify_rule and verify_card only
+  // fire while some rule or card in cards.json still carries a verify flag.
+  const reachable = ['foreign_fees', 'may_not_take_amex', 'cap_near_limit', 'verify_merchant', 'no_accepted_card'];
+  if (cards.cards.some((c) => c.rules.some((r) => r.verify))) reachable.push('verify_rule');
+  for (const code of reachable) {
     expect(parsed.some((c) => c.warnings.some((w: { code: string }) => w.code === code)), code).toBe(true);
   }
   writeFileSync(
