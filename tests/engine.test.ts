@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import cards from '../data/cards.json';
 import merchants from '../data/merchants.json';
+import categoriesData from '../data/categories.json';
 import { recommend, resolveMerchant, round4, toHost, normalizeName } from '../src/engine';
-import type { CardsFile, Merchant, MerchantsFile } from '../src/engine';
+import type { CardsFile, Category, Merchant, MerchantsFile } from '../src/engine';
 
 const C = cards as CardsFile;
 const M = merchants as MerchantsFile;
@@ -65,20 +66,42 @@ describe('recommend', () => {
     c.cards[0]!.enabled = false;
     expect(recommend(c, M, { category: 'restaurant', channel: 'online' }).cardId).toBe('chase-sapphire-preferred');
   });
-  it('never recommends a foreign-fee card on a GBP site when a no-fee card earns as much', () => {
-    for (const category of ['general', 'us_online_retail', 'restaurant', 'gas_ev', 'us_supermarket', 'streaming', 'online_grocery', 'hotel_direct', 'chase_travel'] as const) {
+  it('never recommends a foreign-fee card on a GBP site, in any category (PRD acceptance)', () => {
+    for (const category of categoriesData.categories.map((c) => c.id as Category)) {
       const r = recommend(C, M, { category, channel: 'online', currency: 'GBP' });
       expect(['chase-freedom-unlimited', 'amex-blue-cash-everyday'], category).not.toContain(r.cardId);
       expect(r.warnings.map((w) => w.code)).toContain('foreign_fees');
     }
   });
-  it('known edge: a foreign drugstore still nets FU 3.0 cents after its 3% fee (PRD scoring math)', () => {
-    // PRD scoring step 3 subtracts the fee rather than excluding the card, so 3x UR (6.0) - 3 = 3.0 beats 2.0.
-    // Flagged to David as an open question; flip by changing the engine rule, then update golden tests.
+  it('foreign drugstore: FU nets 3.0 after its 3% fee but ranks after the no-fee cards', () => {
+    // 3x UR (6.0) - 3 = 3.0 beats 2.0 on cents, but abroad fee cards rank last (spec Ranking step 0).
     const r = recommend(C, M, { category: 'drugstore', channel: 'online', currency: 'GBP' });
+    expect(r.cardId).toBe('chase-sapphire-preferred');
+    expect(r.centsPerDollar).toBe(2);
+    expect(r.runnerUp?.cardId).toBe('amex-gold');
+    const fu = r.ranked.find((s) => s.cardId === 'chase-freedom-unlimited');
+    expect(fu?.centsPerDollar).toBe(3); // the fee is still subtracted, not hidden
+    expect(r.ranked.slice(-2).map((s) => s.cardId)).toEqual(['chase-freedom-unlimited', 'amex-blue-cash-everyday']);
+    expect(r.warnings.find((w) => w.code === 'foreign_fees')?.message).toContain('avoid Chase Freedom Unlimited');
+  });
+  it('abroad with only fee cards accepted: the fee card wins and the warning names it instead of saying avoid', () => {
+    const r = recommend(
+      C,
+      M,
+      { category: 'drugstore', channel: 'in_store', foreign: true },
+      { disabledCards: ['amex-gold', 'chase-sapphire-preferred', 'united-explorer', 'citi-aa-platinum'] },
+    );
     expect(r.cardId).toBe('chase-freedom-unlimited');
     expect(r.centsPerDollar).toBe(3);
     expect(r.reason).toContain('after the 3% foreign fee');
+    const msg = r.warnings.find((w) => w.code === 'foreign_fees')?.message ?? '';
+    expect(msg).toContain('Chase Freedom Unlimited adds its 3% fee');
+    expect(msg).not.toContain('avoid');
+  });
+  it('fee ordering applies only abroad: a US drugstore still picks FU', () => {
+    const r = recommend(C, M, { category: 'drugstore', channel: 'in_store' });
+    expect(r.cardId).toBe('chase-freedom-unlimited');
+    expect(r.centsPerDollar).toBe(6);
   });
   it('is pure: does not mutate its inputs', () => {
     const before = JSON.stringify(C);

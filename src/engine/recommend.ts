@@ -123,6 +123,14 @@ export function recommend(
   });
 
   scored.sort((a, b) => {
+    // Abroad, a card with a foreign fee never beats a no-fee card (PRD acceptance:
+    // a GBP site never recommends Freedom Unlimited or Blue Cash Everyday). Its cents
+    // still have the fee subtracted, and it can still win when only fee cards are accepted.
+    if (foreign) {
+      const fa = a.card.foreignFeePct > 0 ? 1 : 0;
+      const fb = b.card.foreignFeePct > 0 ? 1 : 0;
+      if (fa !== fb) return fa - fb;
+    }
     const pa = a.score.basis === 'perk' ? 0 : 1;
     const pb = b.score.basis === 'perk' ? 0 : 1;
     if (pa !== pb) return pa - pb;
@@ -141,7 +149,14 @@ export function recommend(
 
   if (foreign) {
     const feeCards = candidates.map((c) => c.card).filter((c) => c.foreignFeePct > 0);
-    if (feeCards.length) {
+    const pick = scored[0]?.card;
+    if (pick && pick.foreignFeePct > 0) {
+      // Only fee cards are left, so don't tell the user to avoid the card we pick.
+      add(
+        'foreign_fees',
+        `Foreign purchase: none of your no-fee cards are accepted here, so ${pick.name} adds its ${pick.foreignFeePct}% fee.`,
+      );
+    } else if (feeCards.length) {
       add(
         'foreign_fees',
         `Foreign purchase: avoid ${feeCards.map((c) => `${c.name} (${c.foreignFeePct}% fee)`).join(', ')}.`,

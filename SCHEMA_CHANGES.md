@@ -58,3 +58,10 @@ Golden tests: written against these additions from the start (47 cases).
 
 - Extension storage: `settings.autoMode` and `neverSites` are gone. They are deleted on install, update and browser start, along with the old registered all-sites content script and any `<all_urls>` grant.
 - No change to `data/*.json` or the engine.
+
+## 2026-12-03: abroad, fee cards rank after no-fee cards (engine rule, both engines)
+
+- Who asked: the PRD acceptance check "A site priced in GBP shows the foreign fee warning and never recommends Freedom Unlimited or Blue Cash Everyday", which the old ranking broke for drugstores (FU nets 3x UR = 6.0 minus its 3% fee = 3.0 cents and beat the no-fee cards at 2.0, while the warning told the user to avoid FU).
+- Engine: new ranking step 0 in `docs/ENGINE_SPEC.md`. When the purchase is foreign, cards with `foreignFeePct > 0` sort after every no-fee card. The fee is still subtracted from `centsPerDollar`, and a fee card is still the pick when only fee cards are accepted. When that happens, the `foreign_fees` warning names the pick instead of telling the user to avoid it.
+- No change to `data/cards.json`, `data/merchants.json` or any schema.
+- Golden tests: 2 new cases (`foreign-drugstore`, `foreign-drugstore-only-fee-cards`), 49 in all. No existing case changed. `ts_parity.json` regenerated.

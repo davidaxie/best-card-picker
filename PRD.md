@@ -88,7 +88,7 @@ For each card, compute value in cents per dollar, then apply filters and pick th
 
 1. **Rate.** Use the card's most specific rule that matches the category. No match means the base rate. A rule whose yearly cap is marked as reached also falls back to the base rate.
 2. **Value.** Rate times the point value of the card's currency, in cents. Example: Amex Gold at a restaurant is 4 x 2.0 = 8.0 cents per dollar.
-3. **Foreign purchase.** If the merchant is outside the US or charges in another currency, subtract the card's foreign fee (2.7% means minus 2.7 cents) and drop US-only rules such as Blue Cash Everyday's 3%.
+3. **Foreign purchase.** If the merchant is outside the US or charges in another currency, subtract the card's foreign fee (2.7% means minus 2.7 cents) and drop US-only rules such as Blue Cash Everyday's 3%. Cards with a foreign fee then rank after every no-fee card, so abroad the pick is a no-fee card whenever one is accepted (Freedom Unlimited's 3x drugstore would net 3.0 cents after its fee, but a no-fee card still wins). A fee card is picked only when no no-fee card is accepted.
 4. **Acceptance.** Remove cards whose network the merchant does not take. Costco in-store takes Visa only. Sites can be marked as not taking Amex.
 5. **Perk preference.** On airline_united, rank United Explorer first, and on airline_aa rank the AA card first, even if another card earns more points. The reason line says why (free checked bag, base miles boost).
 6. **Ties.** Prefer the card with the guaranteed value (cash back) unless the user flips this in settings. If still tied, prefer Visa or Mastercard over Amex, since they are accepted in more places.
@@ -110,6 +110,7 @@ A file of about 30 purchase cases with expected answers (golden_tests.json) runs
 | wholesale_club, in store | Freedom Unlimited | Visa only, 1.5x |
 | restaurant, foreign (GBP) | Amex Gold | no foreign fee, 4x |
 | general, foreign | Sapphire Preferred | ties Amex Gold at 2.0 cents, Visa wins the tie; Freedom Unlimited loses 3% |
+| drugstore, foreign | Sapphire Preferred | ties Amex Gold at 2.0 cents; Freedom Unlimited ranks after the no-fee cards abroad |
 
 ## Chrome extension
 
