@@ -2261,7 +2261,7 @@
       "warnings": [
         {
           "code": "foreign_fees",
-          "message": "Foreign purchase: none of your no-fee cards are accepted here, so Chase Freedom Unlimited adds its 3% fee."
+          "message": "Foreign purchase: none of your no-fee cards can be used here, so Chase Freedom Unlimited adds its 3% fee."
         }
       ],
       "merchantMatch": null,

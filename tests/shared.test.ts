@@ -9,7 +9,7 @@ import { categoryFromHints } from '../src/shared/hints';
 import { exportCardsJson, importCardsJson } from '../src/shared/io';
 import { parsePsl, publicSuffix, registrableDomain } from '../src/shared/psl';
 import { defaultState } from '../src/shared/state';
-import { capTogglesFor } from '../src/shared/view';
+import { blankNumberErrors, capTogglesFor, parseNumberInput } from '../src/shared/view';
 
 const psl = parsePsl(readFileSync(resolve(__dirname, '../data/public_suffix.dat'), 'utf8'));
 const merchants = merchantsData as MerchantsFile;
@@ -126,5 +126,24 @@ describe('import and export', () => {
   it('rejects broken files with readable errors', () => {
     expect(importCardsJson('{ nope').errors[0]).toMatch(/Not valid JSON/);
     expect(importCardsJson('{"version":1}').ok).toBe(false);
+  });
+});
+
+describe('card editor numbers', () => {
+  it('reads a blank field as NaN, not 0', () => {
+    expect(parseNumberInput('')).toBeNaN();
+    expect(parseNumberInput('  ')).toBeNaN();
+    expect(parseNumberInput('0')).toBe(0);
+    expect(parseNumberInput('2.7')).toBe(2.7);
+  });
+  it('refuses to save a blank fee or base rate, with the iPhone messages', () => {
+    const cards = structuredClone(defaultState().cardsFile.cards);
+    expect(blankNumberErrors(cards)).toEqual([]);
+    cards[2]!.foreignFeePct = parseNumberInput('');
+    cards[0]!.baseRate = NaN;
+    expect(blankNumberErrors(cards)).toEqual([
+      'Amex Gold: enter a base rate.',
+      'Chase Freedom Unlimited: enter a foreign fee, 0 if none.',
+    ]);
   });
 });

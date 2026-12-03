@@ -72,3 +72,11 @@ Golden tests: written against these additions from the start (47 cases).
 - The iPhone check compared Swift Characters against "0"..."9", which let a digit carrying a combining mark or variation selector through (for example `1234` followed by U+FE0F counts as 4 Characters, each sorting between "0" and "9"). The extension's `/^\d{4,5}$/` rejects those. `CardsValidator.isValidLastDigits` now checks ASCII bytes, and the card editor keeps only ASCII digits (`CardsValidator.cleanLastDigits`).
 - Cross-check: `ios/scripts/parity/last-digits.test.ts` dumps the extension's verdict on 17 tricky inputs to `ts_last_digits.json`; the Swift tests must give the same answer for each.
 - No schema change; no golden test change.
+
+## 2026-12-03: fee warning wording, blank numbers in the card editors
+
+- Who asked: review of #1–#3.
+- Engine, both sides: when every no-fee card is turned off or not accepted abroad, `foreign_fees` now reads `Foreign purchase: none of your no-fee cards can be used here, so <Name> adds its <fee>% fee.` It used to say "are accepted here", which was wrong when the user had turned those cards off. The warning code and the pick are unchanged. `ts_parity.json` regenerated.
+- Card editors (extension options page and iPhone): a blank base rate or foreign fee is refused at Save with `<Name>: enter a base rate.` or `<Name>: enter a foreign fee, 0 if none.` Before, it saved as 0, and abroad a cleared fee ranked a fee card with the no-fee cards. Imports already refused a missing fee.
+- `docs/ENGINE_SPEC.md` Ranking step 0 now says that the fee tier comes before the perk step, and marks that as an open question for David. Behaviour is unchanged.
+- No schema change. No golden case changed: the bundled data can't show fee-before-perk because no perk card has a fee, so unit tests in both engines pin it.

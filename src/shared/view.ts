@@ -10,6 +10,26 @@ export function categoryLabel(c: Category): string {
   return CATEGORY_OPTIONS.find((x) => x.id === c)?.label ?? c;
 }
 
+/** A number typed into the card editor. Blank is NaN, not 0, so Save can refuse it. */
+export function parseNumberInput(v: string): number {
+  return v.trim() === '' ? NaN : Number(v);
+}
+
+/**
+ * Save-time check for the card editor's required numbers. A blank foreign fee
+ * must not save as 0%: abroad that would rank a fee card with the no-fee cards.
+ * The iPhone editor's CardsValidator gives the same messages.
+ */
+export function blankNumberErrors(cards: Card[]): string[] {
+  const out: string[] = [];
+  for (const c of cards) {
+    const name = c.name || c.id;
+    if (!Number.isFinite(c.baseRate)) out.push(`${name}: enter a base rate.`);
+    if (!Number.isFinite(c.foreignFeePct)) out.push(`${name}: enter a foreign fee, 0 if none.`);
+  }
+  return out;
+}
+
 export function rateText(card: Card, rate: number): string {
   return card.currency === 'cash' ? `${rate}%` : `${rate}x`;
 }
