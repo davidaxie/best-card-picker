@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { highlightState, removeHighlight, showHighlight } from '../src/content/highlight';
 import { findSavedCards, last4sIn, matchSaved, networkIn, sameEnding, type CardTarget, type SavedTargets } from '../src/content/saved-cards';
 import { exportCardsJson, importCardsJson } from '../src/shared/io';
-import { cleanLast4, defaultCardsFile, splitLast4 } from '../src/shared/state';
+import { checkLastDigitsInput, cleanLast4, defaultCardsFile, LAST_DIGITS_BAD, LAST_DIGITS_TOO_LONG, splitLast4 } from '../src/shared/state';
 
 const fixture = (name: string) => readFileSync(resolve(__dirname, 'fixtures', name), 'utf8');
 function mount(name: string): void {
@@ -251,5 +251,24 @@ describe('last four storage and export', () => {
 
   it('the bundled cards.json carries no last four digits', () => {
     expect(readFileSync(resolve(__dirname, '../data/cards.json'), 'utf8')).not.toContain('last4');
+  });
+});
+
+describe('card editor last digits (checked at Save)', () => {
+  it('keeps 4 or 5 ASCII digits, ignoring spaces and line breaks at the ends', () => {
+    expect(checkLastDigitsInput('0001')).toEqual({ digits: '0001', error: null });
+    expect(checkLastDigitsInput(' 10001\n')).toEqual({ digits: '10001', error: null });
+    expect(checkLastDigitsInput('   ')).toEqual({ digits: null, error: null });
+  });
+  it('refuses a pasted card number instead of keeping its first 5 digits (made-up digits)', () => {
+    for (const v of ['0000 1111 2222 3333', 'Visa ending in 0001 exp 12/27', '123456']) {
+      expect(checkLastDigitsInput(v)).toEqual({ digits: null, error: LAST_DIGITS_TOO_LONG });
+    }
+  });
+  it('refuses other scripts, marks and inner spaces with the 4-or-5 message', () => {
+    for (const v of ['\u0663\u0664\u0665\u0666', '\uff11\uff12\uff13\uff14', '1234\ufe0f', '12 34', '123']) {
+      expect(checkLastDigitsInput(v)).toEqual({ digits: null, error: LAST_DIGITS_BAD });
+    }
+    expect(LAST_DIGITS_BAD).toContain('4 or 5 digits'); // the e2e test looks for this
   });
 });

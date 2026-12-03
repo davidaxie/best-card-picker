@@ -72,3 +72,12 @@ Golden tests: written against these additions from the start (47 cases).
 - The iPhone check compared Swift Characters against "0"..."9", which let a digit carrying a combining mark or variation selector through (for example `1234` followed by U+FE0F counts as 4 Characters, each sorting between "0" and "9"). The extension's `/^\d{4,5}$/` rejects those. `CardsValidator.isValidLastDigits` now checks ASCII bytes, and the card editor keeps only ASCII digits (`CardsValidator.cleanLastDigits`).
 - Cross-check: `ios/scripts/parity/last-digits.test.ts` dumps the extension's verdict on 17 tricky inputs to `ts_last_digits.json`; the Swift tests must give the same answer for each.
 - No schema change; no golden test change.
+
+## 2026-12-03: card editors refuse a long or odd last-digits entry instead of trimming it
+
+- Who asked: review of #1–#3. This was already wrong before #2.
+- Before, pasting `0000 1111 2222 3333` into the last-digits field stored `00001`. Both editors did this: the iPhone kept the first 5 ASCII digits, and the extension's `maxlength=5` cut the paste. `Visa ending in 1234 exp 12/27` became `12341`. The iPhone also dropped other scripts' digits (Arabic-Indic, full-width) without a word, so Save stored no ending.
+- Now both editors check the field at Save with the same rule: `checkLastDigitsInput` in `src/shared/state.ts` and `CardsValidator.checkLastDigitsInput` in Swift. Spaces, tabs and line breaks at either end are ignored. Blank means no ending. Exactly 4 or 5 ASCII digits are stored. Anything else stores nothing and Save shows `That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number.` (more than 5 digits) or `Last digits must be 4 or 5 digits (0-9), or empty.`
+- `CardsValidator.cleanLastDigits` is removed. The extension's field has no `maxlength` now.
+- `ts_last_digits.json` now also holds the editor's answer for each input, and the Swift tests must match it word for word. The inputs grew from 17 to 28. Invisible characters are written as `\u` escapes in `last-digits.test.ts` and in the JSON, which is now pure ASCII.
+- No schema change: stored values are still 4 or 5 digits.

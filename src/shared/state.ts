@@ -46,6 +46,25 @@ export const STATE_KEYS = ['cardsFile', 'siteCategories', 'siteForeign', 'capSta
 /** 4 digits, or 5 (Amex shows a 5-digit ending on its own site). The key stays named last4. */
 export const LAST4_RE = /^\d{4,5}$/;
 
+export const LAST_DIGITS_TOO_LONG = "That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number.";
+export const LAST_DIGITS_BAD = 'Last digits must be 4 or 5 digits (0-9), or empty.';
+
+/**
+ * The card editor's check on the last-digits field at Save. Blank means none.
+ * Spaces, tabs and line breaks at either end are ignored; anything else must be
+ * exactly 4 or 5 ASCII digits. Otherwise nothing is stored and the error shows,
+ * so a pasted card number is never cut down to its first 5 digits.
+ * CardsValidator.checkLastDigitsInput on iPhone gives the same answer
+ * (ios/scripts/parity/last-digits.test.ts dumps these for the Swift tests).
+ */
+export function checkLastDigitsInput(v: string): { digits: string | null; error: string | null } {
+  const t = v.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '');
+  if (t === '') return { digits: null, error: null };
+  if (LAST4_RE.test(t)) return { digits: t, error: null };
+  const digitCount = (t.match(/[0-9]/g) ?? []).length;
+  return { digits: null, error: digitCount > 5 ? LAST_DIGITS_TOO_LONG : LAST_DIGITS_BAD };
+}
+
 /** Only well-formed entries survive: 4 or 5 digits, keyed by card id. */
 export function cleanLast4(map: unknown): Record<string, string> {
   const out: Record<string, string> = {};

@@ -1,73 +1,229 @@
 {
-  "generatedFrom": "src/engine/validate.ts and src/shared/state.ts LAST4_RE",
+  "generatedFrom": "src/engine/validate.ts, LAST4_RE and checkLastDigitsInput in src/shared/state.ts",
   "cases": [
     {
       "input": "1234",
-      "valid": true
+      "valid": true,
+      "editor": {
+        "digits": "1234",
+        "error": null
+      }
     },
     {
       "input": "12345",
-      "valid": true
+      "valid": true,
+      "editor": {
+        "digits": "12345",
+        "error": null
+      }
     },
     {
       "input": "0000",
-      "valid": true
+      "valid": true,
+      "editor": {
+        "digits": "0000",
+        "error": null
+      }
     },
     {
       "input": "00000",
-      "valid": true
+      "valid": true,
+      "editor": {
+        "digits": "00000",
+        "error": null
+      }
     },
     {
       "input": "123",
-      "valid": false
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
     },
     {
       "input": "123456",
-      "valid": false
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number."
+      }
+    },
+    {
+      "input": "1234567",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number."
+      }
     },
     {
       "input": "",
-      "valid": false
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": null
+      }
+    },
+    {
+      "input": "   ",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": null
+      }
     },
     {
       "input": "12a45",
-      "valid": false
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
     },
     {
       "input": "12 45",
-      "valid": false
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
+    },
+    {
+      "input": "12-34",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
     },
     {
       "input": " 1234",
-      "valid": false
+      "valid": false,
+      "editor": {
+        "digits": "1234",
+        "error": null
+      }
+    },
+    {
+      "input": "1234 ",
+      "valid": false,
+      "editor": {
+        "digits": "1234",
+        "error": null
+      }
+    },
+    {
+      "input": "\t1234\r\n",
+      "valid": false,
+      "editor": {
+        "digits": "1234",
+        "error": null
+      }
     },
     {
       "input": "1234\n",
-      "valid": false
+      "valid": false,
+      "editor": {
+        "digits": "1234",
+        "error": null
+      }
     },
     {
-      "input": "٣٤٥٦",
-      "valid": false
+      "input": "\u00a01234",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
     },
     {
-      "input": "１２３４",
-      "valid": false
+      "input": "\ufeff1234",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
     },
     {
-      "input": "1234́",
-      "valid": false
+      "input": "\u0663\u0664\u0665\u0666",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
     },
     {
-      "input": "1234️",
-      "valid": false
+      "input": "\uff11\uff12\uff13\uff14",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
     },
     {
-      "input": "1⃣234",
-      "valid": false
+      "input": "1234\u0301",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
     },
     {
-      "input": "12​34",
-      "valid": false
+      "input": "1234\ufe0f",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
+    },
+    {
+      "input": "1\u20e3234",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
+    },
+    {
+      "input": "12\u200b34",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
+    },
+    {
+      "input": "0000 1111 2222 3333",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number."
+      }
+    },
+    {
+      "input": "0000-1111-2222-3333",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number."
+      }
+    },
+    {
+      "input": "Visa ending in 1234 exp 12/27",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number."
+      }
+    },
+    {
+      "input": "ending 0001",
+      "valid": false,
+      "editor": {
+        "digits": null,
+        "error": "Last digits must be 4 or 5 digits (0-9), or empty."
+      }
     }
   ]
 }
