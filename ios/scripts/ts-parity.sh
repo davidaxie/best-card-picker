@@ -5,4 +5,4 @@ set -eu
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO"
 npx vitest run --config ios/scripts/parity/vitest.config.ts
-cd ios/Packages/BestCardEngine && swift test
+exec "$REPO/ios/scripts/swift-test.sh"

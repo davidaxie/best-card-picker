@@ -16,16 +16,19 @@ Swift, so both always give the same answer. See `../PRD.md` and
 | `AppTests/`, `UITests/` | XCTest unit tests and UI tests for the app. |
 | `scripts/sync-shared-data.sh` | Copies `../data/{cards,merchants,categories,golden_tests}.json` into the package. It also runs as an Xcode build phase. It never edits `data/`. |
 | `scripts/build-brands.py` | Builds the bundled store list `CardPickerCore/Resources/brands.json` (about 3,900 US chains) from the name-suggestion-index. Rerun it to refresh the list; see the header of the script. |
+| `scripts/swift-test.sh` | Runs the Swift package tests, adding the framework paths the Command Line Tools need when Xcode isn't installed. |
 | `scripts/ts-parity.sh` | Runs the TypeScript engine on every golden case and writes `ts_parity.json`. The Swift tests then check the two engines agree word for word. |
 | `project.yml` | XcodeGen spec. The generated `BestCardPicker.xcodeproj` is committed. |
 
 ## Tests
 
 ```bash
-cd ios/Packages/BestCardEngine && swift test
+ios/scripts/swift-test.sh
 ```
 
-This runs on macOS with no simulator. It covers all 47 golden cases, full
+This runs on macOS with no simulator, with full Xcode or with only the Command
+Line Tools (plain `cd ios/Packages/BestCardEngine && swift test` also works
+under full Xcode). It covers all 47 golden cases, full
 parity with the TypeScript output (reason text, warning messages, ranking), the
 MapKit mapping, storage round trips and the card number guard.
 
@@ -56,6 +59,9 @@ After the extension side changes `data/` or `src/engine`, run
 4. On the phone, go to Settings > General > VPN & Device Management and trust
    your developer certificate. Also turn on Background App Refresh for Card
    Picker, which region alerts need.
+
+To install for longer than 7 days, or on someone else's iPhone, you need the
+paid Apple Developer Program and TestFlight: see [TESTFLIGHT.md](TESTFLIGHT.md).
 
 ## How it works
 
