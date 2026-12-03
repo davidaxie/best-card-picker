@@ -395,12 +395,6 @@
           "basis": "bonus"
         },
         {
-          "cardId": "chase-freedom-unlimited",
-          "rate": 3,
-          "centsPerDollar": 3,
-          "basis": "bonus"
-        },
-        {
           "cardId": "citi-aa-platinum",
           "rate": 2,
           "centsPerDollar": 2.9,
@@ -410,6 +404,12 @@
           "cardId": "united-explorer",
           "rate": 2,
           "centsPerDollar": 2.4,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 3,
+          "centsPerDollar": 3,
           "basis": "bonus"
         },
         {
@@ -2177,6 +2177,100 @@
           "rate": 1.5,
           "centsPerDollar": 0,
           "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": -1.7,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "foreign-drugstore",
+      "cardId": "chase-sapphire-preferred",
+      "rate": 1,
+      "centsPerDollar": 2,
+      "basis": "base",
+      "category": "drugstore",
+      "foreign": true,
+      "reason": "1x on everything else, about 2 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-gold",
+        "centsPerDollar": 2
+      },
+      "warnings": [
+        {
+          "code": "foreign_fees",
+          "message": "Foreign purchase: avoid Chase Freedom Unlimited (3% fee), Amex Blue Cash Everyday (2.7% fee)."
+        }
+      ],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 3,
+          "centsPerDollar": 3,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": -1.7,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "foreign-drugstore-only-fee-cards",
+      "cardId": "chase-freedom-unlimited",
+      "rate": 3,
+      "centsPerDollar": 3,
+      "basis": "bonus",
+      "category": "drugstore",
+      "foreign": true,
+      "reason": "3x at drugstores, about 3 cents per dollar after the 3% foreign fee",
+      "runnerUp": {
+        "cardId": "amex-blue-cash-everyday",
+        "centsPerDollar": -1.7
+      },
+      "warnings": [
+        {
+          "code": "foreign_fees",
+          "message": "Foreign purchase: none of your no-fee cards are accepted here, so Chase Freedom Unlimited adds its 3% fee."
+        }
+      ],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 3,
+          "centsPerDollar": 3,
+          "basis": "bonus"
         },
         {
           "cardId": "amex-blue-cash-everyday",
