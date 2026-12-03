@@ -1,0 +1,73 @@
+{
+  "generatedFrom": "src/engine/validate.ts and src/shared/state.ts LAST4_RE",
+  "cases": [
+    {
+      "input": "1234",
+      "valid": true
+    },
+    {
+      "input": "12345",
+      "valid": true
+    },
+    {
+      "input": "0000",
+      "valid": true
+    },
+    {
+      "input": "00000",
+      "valid": true
+    },
+    {
+      "input": "123",
+      "valid": false
+    },
+    {
+      "input": "123456",
+      "valid": false
+    },
+    {
+      "input": "",
+      "valid": false
+    },
+    {
+      "input": "12a45",
+      "valid": false
+    },
+    {
+      "input": "12 45",
+      "valid": false
+    },
+    {
+      "input": " 1234",
+      "valid": false
+    },
+    {
+      "input": "1234\n",
+      "valid": false
+    },
+    {
+      "input": "٣٤٥٦",
+      "valid": false
+    },
+    {
+      "input": "１２３４",
+      "valid": false
+    },
+    {
+      "input": "1234́",
+      "valid": false
+    },
+    {
+      "input": "1234️",
+      "valid": false
+    },
+    {
+      "input": "1⃣234",
+      "valid": false
+    },
+    {
+      "input": "12​34",
+      "valid": false
+    }
+  ]
+}

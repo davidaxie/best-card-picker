@@ -58,3 +58,10 @@ Golden tests: written against these additions from the start (47 cases).
 
 - Extension storage: `settings.autoMode` and `neverSites` are gone. They are deleted on install, update and browser start, along with the old registered all-sites content script and any `<all_urls>` grant.
 - No change to `data/*.json` or the engine.
+
+## 2026-12-03: iPhone checks card endings byte by byte
+
+- Correction to the 2026-11-19 entry above: the iPhone validator was loosened to 4 or 5 digits in commit 18254c0, so plain 4- and 5-digit endings already agreed on both sides.
+- The iPhone check compared Swift Characters against "0"..."9", which let a digit carrying a combining mark or variation selector through (for example `1234` followed by U+FE0F counts as 4 Characters, each sorting between "0" and "9"). The extension's `/^\d{4,5}$/` rejects those. `CardsValidator.isValidLastDigits` now checks ASCII bytes, and the card editor keeps only ASCII digits (`CardsValidator.cleanLastDigits`).
+- Cross-check: `ios/scripts/parity/last-digits.test.ts` dumps the extension's verdict on 17 tricky inputs to `ts_last_digits.json`; the Swift tests must give the same answer for each.
+- No schema change; no golden test change.

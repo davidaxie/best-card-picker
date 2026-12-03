@@ -93,7 +93,8 @@ describe('validator rejects bad input', () => {
     expect(validateCardsFile(c).ok).toBe(true);
     c.cards[0]!.last4 = '12345';
     expect(validateCardsFile(c).ok).toBe(true);
-    for (const bad of ['123', '123456', '12a4', 1234]) {
+    // Look-alikes the iPhone validator used to accept: full-width digits and digits carrying an invisible mark.
+    for (const bad of ['123', '123456', '12a4', 1234, '１２３４', '1234\u0301', '1234\uFE0F', '1\u20E3234']) {
       c.cards[0]!.last4 = bad;
       expect(validateCardsFile(c).ok, String(bad)).toBe(false);
     }

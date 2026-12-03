@@ -22,6 +22,26 @@ public enum CardsValidator {
         return file
     }
 
+    /// True for exactly 4 or 5 ASCII digits, the same test as the extension's
+    /// `/^\d{4,5}$/`. Checked byte by byte: comparing Characters would let a
+    /// digit carrying a combining mark or variation selector (e.g. "1234\u{FE0F}")
+    /// through, because such a Character still sorts between "0" and "9".
+    public static func isValidLastDigits(_ s: String) -> Bool {
+        (4...5).contains(s.utf8.count) && s.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 }
+    }
+
+    /// What the card editor stores from a typed or pasted value: the ASCII
+    /// digits only, at most 5 (Amex shows a 5-digit ending), or nil when none
+    /// are left. Marks and selectors attached to a digit are dropped, not kept.
+    public static func cleanLastDigits(_ input: String) -> String? {
+        var out = String.UnicodeScalarView()
+        for scalar in input.unicodeScalars where scalar.value >= 0x30 && scalar.value <= 0x39 {
+            out.append(scalar)
+            if out.count == 5 { break }
+        }
+        return out.isEmpty ? nil : String(out)
+    }
+
     public static func validate(_ file: CardsFile) -> [Problem] {
         var out: [Problem] = []
         if file.cards.isEmpty { out.append(Problem(message: "The file has no cards.")) }
@@ -40,7 +60,7 @@ public enum CardsValidator {
                 out.append(Problem(message: "\(card.name): rates and fees cannot be negative."))
             }
             // 4 or 5 digits: Amex shows a 5-digit ending (SCHEMA_CHANGES.md, 2026-11-19).
-            if let last = card.last4, !((4...5).contains(last.count) && last.allSatisfy { ("0"..."9").contains($0) }) {
+            if let last = card.last4, !isValidLastDigits(last) {
                 out.append(Problem(message: "\(card.name): last4 must be 4 or 5 digits."))
             }
             for perk in card.preferredFor ?? [] where !known.contains(perk.category) {
