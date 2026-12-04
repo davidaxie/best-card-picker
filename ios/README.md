@@ -17,7 +17,7 @@ Swift, so both always give the same answer. See `../PRD.md` and
 | `scripts/sync-shared-data.sh` | Copies `../data/{cards,merchants,categories,golden_tests}.json` into the package. It also runs as an Xcode build phase. It never edits `data/`. |
 | `scripts/build-brands.py` | Builds the bundled store list `CardPickerCore/Resources/brands.json` (about 3,900 US chains) from the name-suggestion-index. Rerun it to refresh the list; see the header of the script. |
 | `scripts/swift-test.sh` | Runs the Swift package tests, adding the framework paths the Command Line Tools need when Xcode isn't installed. |
-| `scripts/ts-parity.sh` | Runs the TypeScript engine on every golden case and writes `ts_parity.json`. The Swift tests then check the two engines agree word for word. |
+| `scripts/ts-parity.sh` | Runs the TypeScript engine on every golden case (`ts_parity.json`), on 400 seeded random purchases (`ts_random_parity.json`) and on tricky card endings (`ts_last_digits.json`), then runs the Swift tests, which check the two sides agree word for word. |
 | `project.yml` | XcodeGen spec. The generated `BestCardPicker.xcodeproj` is committed. |
 
 ## Tests
@@ -28,9 +28,10 @@ ios/scripts/swift-test.sh
 
 This runs on macOS with no simulator, with full Xcode or with only the Command
 Line Tools (plain `cd ios/Packages/BestCardEngine && swift test` also works
-under full Xcode). It covers every golden case, full
-parity with the TypeScript output (reason text, warning messages, ranking), the
-MapKit mapping, storage round trips and the card number guard.
+under full Xcode). It covers every golden case, full parity with the
+TypeScript output (reason text, warning messages, ranking) on the golden cases
+plus 400 seeded random purchases, the card-ending check against the extension,
+the MapKit mapping, storage round trips and the card number guard.
 
 ```bash
 cd ios && xcodebuild test -project BestCardPicker.xcodeproj -scheme BestCardPicker -destination 'platform=iOS Simulator,name=iPhone 17'
