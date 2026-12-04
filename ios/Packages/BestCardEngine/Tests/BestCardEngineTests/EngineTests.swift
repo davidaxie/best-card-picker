@@ -63,8 +63,12 @@ struct EngineTests {
     }
 
     @Test func validatorRejectsCardNumbers() {
-        #expect(CardsValidator.containsCardNumber("4111 1111 1111 1111"))
-        #expect(CardsValidator.containsCardNumber("{\"note\":\"5500-0000-0000-0004\"}"))
+        // Card-shaped but built at runtime and not a real number, as in tests/validate.test.ts.
+        // tests/privacy.test.ts fails on any real-looking card number in a tracked file.
+        let spaced = Array(repeating: "0000", count: 4).joined(separator: " ")
+        let packed = String(repeating: "1", count: 16)
+        #expect(CardsValidator.containsCardNumber(spaced))
+        #expect(CardsValidator.containsCardNumber("{\"note\":\"\(packed)\"}"))
         #expect(!CardsValidator.containsCardNumber("\"updated\": \"2026-11-18\", \"capUsdPerYear\": 50000"))
         let bundled = try! Data(contentsOf: BundledData.cardsURL!)
         #expect(throws: Never.self) { _ = try CardsValidator.decode(bundled) }

@@ -8,7 +8,8 @@ import { deflateSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const e2e = process.env.BCP_E2E === '1';
-const outDir = resolve(root, e2e ? 'dist-e2e' : 'dist');
+// BCP_OUT_DIR: build somewhere else (tests/privacy.test.ts builds into a temp folder).
+const outDir = process.env.BCP_OUT_DIR ? resolve(process.env.BCP_OUT_DIR) : resolve(root, e2e ? 'dist-e2e' : 'dist');
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
 
 const common = {

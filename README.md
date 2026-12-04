@@ -99,8 +99,11 @@ when your Amex ends in 1234) is not a match.
   run to the one tab you clicked on. Updating from a build with the old Auto mode removes its
   registered script, its all-sites permission and its stored settings.
 - Extension pages run under `script-src 'self'; object-src 'self'; connect-src 'none'`. The code has
-  no `fetch`, `XMLHttpRequest`, WebSocket or beacon calls; `npm run test:e2e` checks this in `dist/`
-  and records any request from the service worker, popup or options page.
+  no `fetch`, `XMLHttpRequest`, WebSocket or beacon calls. `npm test` builds the extension into a
+  temp folder and checks the manifest, the CSP and every built file (`tests/privacy.test.ts`, no
+  browser needed); `npm run test:e2e` also records any request from the service worker, popup or
+  options page in a live Chromium.
+- The full privacy policy, for both the extension and the iPhone app, is in [PRIVACY.md](PRIVACY.md).
 - Storage is `chrome.storage.local` only, never `chrome.storage.sync`.
 - Cards are a nickname and, optionally, the last 4 or 5 digits. The validator rejects anything that
   looks like a card number, CVV, expiry or address field.
