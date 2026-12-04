@@ -4,7 +4,7 @@ import type { Card, CardsFile, Category, Network, Rule } from '../engine';
 import { h } from '../shared/dom';
 import { exportCardsJson, importCardsJson } from '../shared/io';
 import { checkLastDigitsInput, clearAllData, defaultCardsFile, loadState, saveState, splitLast4, type StoredState } from '../shared/state';
-import { CATEGORY_OPTIONS, categoryLabel, fmtUsd } from '../shared/view';
+import { blankNumberErrors, CATEGORY_OPTIONS, categoryLabel, fmtUsd, parseNumberInput } from '../shared/view';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 let state: StoredState;
@@ -129,7 +129,7 @@ function textField(label: string, value: string, set: (v: string) => void, attrs
 }
 
 function numberField(label: string, value: number, set: (v: number) => void, attrs: Record<string, string> = {}): HTMLLabelElement {
-  const input = h('input', { type: 'number', value: String(value), oninput: () => set(Number(input.value)), ...attrs });
+  const input = h('input', { type: 'number', value: String(value), oninput: () => set(parseNumberInput(input.value)), ...attrs });
   return h('label', {}, label, input);
 }
 
@@ -212,6 +212,12 @@ function renderCards(): void {
 async function saveDraft(): Promise<void> {
   const errorsEl = $('errors');
   errorsEl.replaceChildren();
+  // Checked on the draft: the JSON copy below would turn a blank (NaN) into null.
+  const blanks = blankNumberErrors(draft.cards);
+  if (blanks.length) {
+    for (const e of blanks) errorsEl.append(h('li', {}, e));
+    return status('Not saved: fix the errors listed under Cards.', true);
+  }
   const bad = draft.cards.some((c) => c.rules.some((r) => !Number.isFinite(r.rate) || (r.capUsdPerYear !== undefined && !Number.isFinite(r.capUsdPerYear))));
   const candidate: CardsFile = { ...clone(draft), updated: new Date().toISOString().slice(0, 10) };
   for (const c of candidate.cards) delete c.last4;

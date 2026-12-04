@@ -94,9 +94,25 @@ describe('recommend', () => {
     expect(r.cardId).toBe('chase-freedom-unlimited');
     expect(r.centsPerDollar).toBe(3);
     expect(r.reason).toContain('after the 3% foreign fee');
-    const msg = r.warnings.find((w) => w.code === 'foreign_fees')?.message ?? '';
-    expect(msg).toContain('Chase Freedom Unlimited adds its 3% fee');
-    expect(msg).not.toContain('avoid');
+    // The no-fee cards are turned off here, not refused by the store, so the
+    // message says "can be used", which covers both (EngineTests.swift: same text).
+    expect(r.warnings.find((w) => w.code === 'foreign_fees')?.message).toBe(
+      'Foreign purchase: none of your no-fee cards can be used here, so Chase Freedom Unlimited adds its 3% fee.',
+    );
+  });
+  it('fee tier before perk: abroad, a perk card with a fee ranks after every no-fee card (open question for David)', () => {
+    // No bundled perk card has a fee, so give the AA card one. ENGINE_SPEC.md Ranking step 0.
+    const f = structuredClone(C);
+    f.cards.find((c) => c.id === 'citi-aa-platinum')!.foreignFeePct = 3;
+    const abroad = recommend(f, M, { merchant: 'aa.com', channel: 'online', currency: 'GBP' });
+    expect(abroad.cardId).toBe('amex-gold');
+    expect(abroad.basis).toBe('bonus');
+    const aa = abroad.ranked.find((s) => s.cardId === 'citi-aa-platinum')!;
+    expect(aa.basis).toBe('perk');
+    expect(aa.centsPerDollar).toBe(-0.1); // 2x * 1.45 - 3
+    expect(abroad.ranked.findIndex((s) => s.cardId === 'citi-aa-platinum')).toBe(3); // after Gold, Sapphire Preferred and United, first of the fee cards
+    // At home the perk still wins.
+    expect(recommend(f, M, { merchant: 'aa.com', channel: 'online' }).cardId).toBe('citi-aa-platinum');
   });
   it('fee ordering applies only abroad: a US drugstore still picks FU', () => {
     const r = recommend(C, M, { category: 'drugstore', channel: 'in_store' });
@@ -107,5 +123,40 @@ describe('recommend', () => {
     const before = JSON.stringify(C);
     recommend(C, M, { merchant: 'amazon.com', channel: 'online' }, { capState: { 'amex-blue-cash-everyday': { us_online_retail: { reached: true } } } });
     expect(JSON.stringify(C)).toBe(before);
+  });
+});
+
+// The bundled data has no rule or card marked verify (issuer pages checked 2026-12-03),
+// so these tests add the flags to a copy. EngineTests.swift checks the same messages.
+describe('verify warnings', () => {
+  const flagged = (): CardsFile => {
+    const f = structuredClone(C);
+    const gold = f.cards.find((c) => c.id === 'amex-gold')!;
+    gold.rules.find((r) => r.category === 'airline_direct')!.verify = true;
+    f.cards.find((c) => c.id === 'citi-aa-platinum')!.verify = ['foreignFeePct'];
+    return f;
+  };
+  it('the bundled cards carry no verify flags', () => {
+    expect(C.cards.some((c) => c.verify?.length || c.rules.some((r) => r.verify))).toBe(false);
+  });
+  it('warns when the rule that sets the rate is marked verify, including the airline_direct fallback', () => {
+    const r = recommend(flagged(), M, { merchant: 'delta.com', channel: 'online' });
+    expect(r.cardId).toBe('amex-gold');
+    expect(r.warnings).toEqual([
+      { code: 'verify_rule', message: "Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms." },
+    ]);
+    const fallback = recommend(flagged(), M, { merchant: 'united.com', channel: 'online' }, { disabledCards: ['united-explorer'] });
+    expect(fallback.warnings.map((w) => w.message)).toEqual([
+      "Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms.",
+    ]);
+  });
+  it("warns about a card's verify-flagged foreign fee only abroad", () => {
+    const abroad = recommend(flagged(), M, { merchant: 'aa.com', channel: 'online', currency: 'GBP' });
+    expect(abroad.cardId).toBe('citi-aa-platinum');
+    expect(abroad.warnings.find((w) => w.code === 'verify_card')?.message).toBe(
+      "Citi AAdvantage Platinum Select's 0% foreign fee is marked verify.",
+    );
+    const home = recommend(flagged(), M, { merchant: 'aa.com', channel: 'online' });
+    expect(home.warnings.map((w) => w.code)).not.toContain('verify_card');
   });
 });

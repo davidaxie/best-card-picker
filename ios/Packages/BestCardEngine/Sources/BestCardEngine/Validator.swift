@@ -60,6 +60,14 @@ public enum CardsValidator {
         return .invalid(digitCount > 5 ? lastDigitsTooLong : lastDigitsBad)
     }
 
+    /// A number typed into the card editor; "," counts as the decimal mark.
+    /// nil for blank or unreadable text. The editor stores a blank required
+    /// field as NaN so `validate` refuses it, rather than saving 0.
+    public static func parseNumberInput(_ text: String) -> Double? {
+        guard let v = Double(text.replacingOccurrences(of: ",", with: ".")), v.isFinite else { return nil }
+        return v
+    }
+
     public static func validate(_ file: CardsFile) -> [Problem] {
         var out: [Problem] = []
         if file.cards.isEmpty { out.append(Problem(message: "The file has no cards.")) }
@@ -74,6 +82,9 @@ public enum CardsValidator {
             if file.pointValuesCents[card.currency] == nil {
                 out.append(Problem(message: "\(card.name): no point value for \(card.currency)."))
             }
+            // Same messages as the extension's blankNumberErrors (src/shared/view.ts).
+            if !card.baseRate.isFinite { out.append(Problem(message: "\(card.name): enter a base rate.")) }
+            if !card.foreignFeePct.isFinite { out.append(Problem(message: "\(card.name): enter a foreign fee, 0 if none.")) }
             if card.baseRate < 0 || card.foreignFeePct < 0 {
                 out.append(Problem(message: "\(card.name): rates and fees cannot be negative."))
             }
