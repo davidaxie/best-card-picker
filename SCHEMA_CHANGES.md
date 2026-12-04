@@ -102,3 +102,11 @@ Golden tests: written against these additions from the start (47 cases).
 - `CardsValidator.cleanLastDigits` is removed. The extension's field has no `maxlength` now.
 - `ts_last_digits.json` now also holds the editor's answer for each input, and the Swift tests must match it word for word. The inputs grew from 17 to 28. Invisible characters are written as `\u` escapes in `last-digits.test.ts` and in the JSON, which is now pure ASCII.
 - No schema change: stored values are still 4 or 5 digits.
+
+## 2026-12-03: Blue Cash Everyday checked against its Card Member Agreement
+
+- Who asked: the Blue Cash Everyday item left open on 2026-12-03 (its card page did not load for the fetcher).
+- Source: Amex's Blue Cash Everyday Card Member Agreement, "As of: 09/30/2026", https://www.americanexpress.com/content/dam/amex/en-us/company/legal/cardmember-agreements/public-site-2026-q3-pdf-cmas/cps-lending/blue-cash-everyday-09-30-2026.pdf, read 2026-12-03. The card's terms page (https://americanexpress.com/us/credit-cards/card-application/apply/supplementary/terms/blue-cash-everyday-credit-card/36182-9-0) gives the same three 3% categories.
+- Confirmed, no data change: 3% on the first $6,000 a calendar year at U.S. supermarkets, on U.S. online retail, and on gasoline at U.S. gas stations, each with its own $6,000; then 1%; 1% on everything else; foreign transaction fee 2.7%; no annual fee; reward dollars redeem as a $1 statement credit each (so `cash` at 1.0 cent is right).
+- Added notes only (card and its three rules) with the agreement's exclusions. The engine ignores notes, so no pick, golden case or parity dump changes.
+- Found: the gas category is gasoline at U.S. gas stations. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%. The app's `gas_ev` joins gas and EV charging, so it overstates this card at EV chargers and warehouse-club pumps. No pick changes today: Sapphire Preferred's 3x (6.0 cents) wins `gas_ev`. With Sapphire Preferred turned off, `gas_ev` picks Blue Cash Everyday (3.0 cents, tied with Freedom Unlimited and broken toward cash), which is wrong at an EV charger (1.0 cent there). Open question for David in `PRD.md`: keep one category with this note, or split `gas_ev`.

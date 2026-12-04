@@ -133,6 +133,18 @@ describe('recommend', () => {
     expect(r.cardId).toBe('chase-freedom-unlimited');
     expect(r.centsPerDollar).toBe(6);
   });
+  it('gas_ev: Sapphire Preferred wins, so Blue Cash Everyday\'s gas-only 3% changes no pick unless it is turned off', () => {
+    const gas = recommend(C, M, { category: 'gas_ev', channel: 'in_store' });
+    expect(gas.cardId).toBe('chase-sapphire-preferred');
+    expect(gas.centsPerDollar).toBe(6);
+    const noCsp = recommend(C, M, { category: 'gas_ev', channel: 'in_store' }, { disabledCards: ['chase-sapphire-preferred'] });
+    // 3% cash ties Freedom Unlimited's 1.5x UR at 3.0 cents and the tie goes to cash. At an EV charger
+    // Blue Cash Everyday really earns 1%, which is the open gas_ev question for David in PRD.md.
+    expect(noCsp.cardId).toBe('amex-blue-cash-everyday');
+    expect(noCsp.centsPerDollar).toBe(3);
+    expect(noCsp.runnerUp?.cardId).toBe('chase-freedom-unlimited');
+    expect(noCsp.runnerUp?.centsPerDollar).toBe(3);
+  });
   it('is pure: does not mutate its inputs', () => {
     const before = JSON.stringify(C);
     recommend(C, M, { merchant: 'amazon.com', channel: 'online' }, { capState: { 'amex-blue-cash-everyday': { us_online_retail: { reached: true } } } });

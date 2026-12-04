@@ -111,10 +111,11 @@
       "currency": "cash",
       "foreignFeePct": 2.7,
       "baseRate": 1,
+      "note": "Amex Card Member Agreement as of 2026-09-30 (read 2026-12-03): 3% on the first $6,000 a calendar year in each of the three categories, then 1%; 1% elsewhere; 2.7% foreign fee; no annual fee; reward dollars redeem at $1 each.",
       "rules": [
-        { "category": "us_supermarket", "rate": 3, "capUsdPerYear": 6000, "usOnly": true },
-        { "category": "us_online_retail", "rate": 3, "capUsdPerYear": 6000, "usOnly": true },
-        { "category": "gas_ev", "rate": 3, "capUsdPerYear": 6000, "usOnly": true }
+        { "category": "us_supermarket", "rate": 3, "capUsdPerYear": 6000, "usOnly": true, "note": "Superstores, convenience stores, warehouse clubs and meal-kit services are not supermarkets for this card." },
+        { "category": "us_online_retail", "rate": 3, "capUsdPerYear": 6000, "usOnly": true, "note": "U.S. online retail only: not restaurants, supermarkets, gas stations, car dealers, travel, entertainment or services." },
+        { "category": "gas_ev", "rate": 3, "capUsdPerYear": 6000, "usOnly": true, "note": "Gasoline at U.S. gas stations only. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%." }
       ]
     }
   ],
