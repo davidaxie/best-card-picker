@@ -4,7 +4,7 @@
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 
 import { chromium, expect, test, type BrowserContext, type Page, type Worker } from '@playwright/test';
-import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -67,6 +67,7 @@ async function launch(profile: string): Promise<Ext> {
     acceptDownloads: true,
     args: [`--disable-extensions-except=${DIST_E2E}`, `--load-extension=${DIST_E2E}`],
   });
+  openContexts.push(ctx);
   const extensionNetwork: string[] = [];
   const unexpected: string[] = [];
   ctx.on('request', (req) => {
@@ -95,9 +96,26 @@ async function launch(profile: string): Promise<Ext> {
   return { ctx, sw, id, extensionNetwork, unexpected };
 }
 
+// Every browser profile and browser this file starts, so the hooks below can close and delete
+// them even when a test fails or times out. Each profile is a Chromium user-data folder of
+// about 5 MB in the system temp folder; without this they piled up after every run.
+const profiles: string[] = [];
+const openContexts: BrowserContext[] = [];
+
 function newProfile(): string {
-  return mkdtempSync(join(tmpdir(), 'bcp-e2e-'));
+  const dir = mkdtempSync(join(tmpdir(), 'bcp-e2e-'));
+  profiles.push(dir);
+  return dir;
 }
+
+async function removeProfiles(): Promise<void> {
+  // Close first: a running Chromium keeps writing into its profile.
+  for (const ctx of openContexts.splice(0)) await ctx.close().catch(() => {});
+  for (const dir of profiles.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+}
+
+test.afterEach(removeProfiles);
+test.afterAll(removeProfiles); // in case an afterEach was cut short
 
 async function tabIdFor(ext: Ext, url: string): Promise<number> {
   return expect
