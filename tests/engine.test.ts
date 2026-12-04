@@ -100,7 +100,7 @@ describe('recommend', () => {
       'Foreign purchase: none of your no-fee cards can be used here, so Chase Freedom Unlimited adds its 3% fee.',
     );
   });
-  it('fee tier before perk: abroad, a perk card with a fee ranks after every no-fee card (open question for David)', () => {
+  it("fee tier before perk: abroad, a perk card with a fee ranks after every no-fee card (David's rule, 2026-12-03)", () => {
     // No bundled perk card has a fee, so give the AA card one. ENGINE_SPEC.md Ranking step 0.
     const f = structuredClone(C);
     f.cards.find((c) => c.id === 'citi-aa-platinum')!.foreignFeePct = 3;
@@ -114,10 +114,36 @@ describe('recommend', () => {
     // At home the perk still wins.
     expect(recommend(f, M, { merchant: 'aa.com', channel: 'online' }).cardId).toBe('citi-aa-platinum');
   });
+  it("no fee first (David's rule, 2026-12-03): abroad a fee card ranks after every no-fee card even when it earns far more after its fee", () => {
+    const r = recommend(
+      C,
+      M,
+      { category: 'chase_travel', channel: 'online', foreign: true },
+      { disabledCards: ['amex-gold', 'chase-sapphire-preferred'] },
+    );
+    expect(r.cardId).toBe('citi-aa-platinum');
+    expect(r.centsPerDollar).toBe(1.45);
+    expect(r.runnerUp).toEqual({ cardId: 'united-explorer', centsPerDollar: 1.2 });
+    const fu = r.ranked.find((s) => s.cardId === 'chase-freedom-unlimited')!;
+    expect(fu.centsPerDollar).toBe(7); // 5x UR * 2.0 - 3% fee: more than either no-fee card
+    expect(r.ranked.map((s) => s.cardId)).toEqual(['citi-aa-platinum', 'united-explorer', 'chase-freedom-unlimited', 'amex-blue-cash-everyday']);
+  });
   it('fee ordering applies only abroad: a US drugstore still picks FU', () => {
     const r = recommend(C, M, { category: 'drugstore', channel: 'in_store' });
     expect(r.cardId).toBe('chase-freedom-unlimited');
     expect(r.centsPerDollar).toBe(6);
+  });
+  it('gas_ev: Sapphire Preferred wins, so Blue Cash Everyday\'s gas-only 3% changes no pick unless it is turned off', () => {
+    const gas = recommend(C, M, { category: 'gas_ev', channel: 'in_store' });
+    expect(gas.cardId).toBe('chase-sapphire-preferred');
+    expect(gas.centsPerDollar).toBe(6);
+    const noCsp = recommend(C, M, { category: 'gas_ev', channel: 'in_store' }, { disabledCards: ['chase-sapphire-preferred'] });
+    // 3% cash ties Freedom Unlimited's 1.5x UR at 3.0 cents and the tie goes to cash. At an EV charger
+    // Blue Cash Everyday really earns 1%, which is the open gas_ev question for David in PRD.md.
+    expect(noCsp.cardId).toBe('amex-blue-cash-everyday');
+    expect(noCsp.centsPerDollar).toBe(3);
+    expect(noCsp.runnerUp?.cardId).toBe('chase-freedom-unlimited');
+    expect(noCsp.runnerUp?.centsPerDollar).toBe(3);
   });
   it('is pure: does not mutate its inputs', () => {
     const before = JSON.stringify(C);

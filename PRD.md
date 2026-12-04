@@ -69,7 +69,7 @@ All card knowledge lives in one human-editable JSON file. No rate is hard-coded 
 
 ### Seed data: David's six cards
 
-Rates come from issuer and review pages checked on November 18, 2026, and were checked again on the issuer pages on December 3, 2026 (the Blue Cash Everyday page could not be read that day). Verify each against the issuer's terms before relying on it, and flag any rule marked "verify".
+Rates come from issuer and review pages checked on November 18, 2026, and were checked again on the issuer pages on December 3, 2026 (Blue Cash Everyday's card page could not be read that day, so its row was checked against its Card Member Agreement dated September 30, 2026). Verify each against the issuer's terms before relying on it, and flag any rule marked "verify".
 
 | Card | Network | Currency | Foreign fee | Bonus rules | Everything else |
 |---|---|---|---|---|---|
@@ -78,7 +78,7 @@ Rates come from issuer and review pages checked on November 18, 2026, and were c
 | Chase Freedom Unlimited | Visa | chase_ur | 3% | 5x chase_travel, 3x restaurant, 3x drugstore | 1.5x |
 | United Explorer | Visa | united_miles | 0% | 3x airline_united, 2x restaurant, 2x hotel_direct | 1x |
 | Citi AAdvantage Platinum Select | Mastercard | aa_miles | 0% | From January 24, 2027: 2x airline_aa, restaurant, gas_ev, streaming (select services), rideshare_transit (Rides and Rails); 3x aa_hotels_cars | 1x |
-| Amex Blue Cash Everyday | Amex | cash | 2.7% | 3% us_supermarket, 3% us_online_retail, 3% gas_ev (US only), each capped at $6k/yr | 1% |
+| Amex Blue Cash Everyday | Amex | cash | 2.7% | 3% us_supermarket, 3% us_online_retail, 3% gas_ev (US only; gasoline at gas stations, not EV charging), each capped at $6k/yr | 1% |
 
 Point values are defaults the user can change in settings. Chase Freedom Unlimited points are valued as chase_ur because David pools them into his Sapphire account. United and AA mile values are placeholders.
 
@@ -88,9 +88,9 @@ For each card, compute value in cents per dollar, then apply filters and pick th
 
 1. **Rate.** Use the card's most specific rule that matches the category. No match means the base rate. A rule whose yearly cap is marked as reached also falls back to the base rate.
 2. **Value.** Rate times the point value of the card's currency, in cents. Example: Amex Gold at a restaurant is 4 x 2.0 = 8.0 cents per dollar.
-3. **Foreign purchase.** If the merchant is outside the US or charges in another currency, subtract the card's foreign fee (2.7% means minus 2.7 cents) and drop US-only rules such as Blue Cash Everyday's 3%. Cards with a foreign fee then rank after every no-fee card, so abroad the pick is a no-fee card whenever one is accepted (Freedom Unlimited's 3x drugstore would net 3.0 cents after its fee, but a no-fee card still wins). A fee card is picked only when no no-fee card is accepted.
+3. **Foreign purchase.** If the merchant is outside the US or charges in another currency, subtract the card's foreign fee (2.7% means minus 2.7 cents) and drop US-only rules such as Blue Cash Everyday's 3%. Cards with a foreign fee then rank after every no-fee card, so abroad the pick is a no-fee card whenever one is accepted (Freedom Unlimited's 3x drugstore would net 3.0 cents after its fee, but a no-fee card still wins). A fee card is picked only when no no-fee card is accepted. David confirmed this hard rule on 2026-12-03: prioritize no fee, even when a fee card would earn more after its fee.
 4. **Acceptance.** Remove cards whose network the merchant does not take. Costco in-store takes Visa only. Sites can be marked as not taking Amex.
-5. **Perk preference.** On airline_united, rank United Explorer first, and on airline_aa rank the AA card first, even if another card earns more points. The reason line says why (free checked bag, base miles boost).
+5. **Perk preference.** On airline_united, rank United Explorer first, and on airline_aa rank the AA card first, even if another card earns more points. The reason line says why (free checked bag, base miles boost). Abroad, step 3 comes first: a perk card with a foreign fee ranks after every no-fee card (David, 2026-12-03).
 6. **Ties.** Prefer the card with the guaranteed value (cash back) unless the user flips this in settings. If still tied, prefer Visa or Mastercard over Amex, since they are accepted in more places.
 
 The engine returns: `{ cardId, rate, centsPerDollar, reason, runnerUp: { cardId, centsPerDollar }, warnings[] }`. Warnings cover foreign fees, "site may not take Amex", and caps near their limit.
@@ -281,6 +281,7 @@ Agents start with the defaults below; each answer only changes a setting.
 - [ ] Sync. Manual file export through AirDrop (default), or allow iCloud Drive later?
 - [ ] MapKit lookups. Fine to send location to Apple for nearby places, or start in Offline mode?
 - [ ] Apple developer account. Free Apple ID with a reinstall every 7 days, or $99 a year?
+- [ ] Blue Cash Everyday gas. Its 3% covers gasoline at U.S. gas stations only, not EV charging or gas sold at warehouse clubs, superstores or supermarkets, but the app has one `gas_ev` category. No pick changes today because Sapphire Preferred's 3x wins `gas_ev`. Keep one category with a note (default), or split `gas_ev` into gas and EV charging?
 - [x] AA card. On January 24, 2027, its fee rises to $150 and its earning rates change. Kept: `cards.json` has the 2027 rules (merged on or after that date).
 
 ## Parallel build plan (Nov 18, 2026)

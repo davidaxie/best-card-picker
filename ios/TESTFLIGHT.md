@@ -29,6 +29,17 @@ email: this repo is public.
    `.timeSensitive` alerts). Read them with `git diff ios/`. They were written
    for exactly this day: put them on a branch, open a PR and merge it before
    you archive, so the build matches the repo.
+5. Run the pre-flight check (no Xcode needed, read-only):
+
+   ```sh
+   ios/scripts/preflight.sh
+   ```
+
+   It checks that the plists and privacy manifests parse, that the build
+   numbers come from `project.yml`, the bundle IDs and App Group, and that no
+   team ID is in a committed file. Fix every FAIL line before you archive.
+   Until step 1 is done it warns that `Local.xcconfig` is missing; that's
+   expected.
 
 ## 1. Point signing at the paid team
 
@@ -85,7 +96,10 @@ App Store Connect > Apps > + > New App:
    `CFBundleShortVersionString` from `$(MARKETING_VERSION)`, so the app and
    the widget always carry the same numbers (App Store Connect rejects a
    build where they differ). Change `MARKETING_VERSION` only for a new
-   version string such as 1.1.
+   version string such as 1.1. Before each later upload, run
+   `ios/scripts/preflight.sh --last-uploaded N`, with N the highest build
+   number TestFlight shows. It fails if the new number isn't higher, or if the
+   project wasn't regenerated after the bump.
 2. In Xcode pick the BestCardPicker scheme and the destination
    "Any iOS Device (arm64)".
 3. Product > Archive. The Organizer opens when it finishes.
@@ -123,8 +137,9 @@ Apple asks for an internal group before external testing.
      you're in and to alert at saved places. To try it: Pick tab > tap a
      category; Map tab > allow location > tap a pin. Offline mode in Settings
      stops all MapKit lookups."
-   - If it asks for a Privacy Policy URL, link the "Storage and privacy"
-     section of `ios/README.md` on GitHub, or a page on your own site.
+   - Privacy Policy URL, if it asks:
+     https://github.com/davidaxie/best-card-picker/blob/main/PRIVACY.md (covers the
+     extension and the app; `tests/privacy.test.ts` checks the rules it states).
 2. TestFlight > + next to External Testing > group name "Family" > Create.
 3. In that group: + next to Testers > Email > Dad's Apple Account email > Next.
 4. Add Builds > pick the build > What to Test: "First build. Add your own cards

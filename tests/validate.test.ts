@@ -39,6 +39,20 @@ describe('bundled data', () => {
     const m = merchants.merchants;
     for (const match of ['safeway.com', 'cvs.com', 'walgreens.com', 'amextravel.com']) expect(m.find((x) => x.match === match)?.verify).toBe(true);
   });
+  it('Blue Cash Everyday matches its Card Member Agreement (as of 2026-09-30)', () => {
+    const bce = (cards as CardsFile).cards.find((c) => c.id === 'amex-blue-cash-everyday')!;
+    expect(bce.currency).toBe('cash');
+    expect((cards as CardsFile).pointValuesCents.cash).toBe(1); // reward dollars redeem at $1 each
+    expect(bce.foreignFeePct).toBe(2.7);
+    expect(bce.baseRate).toBe(1);
+    expect(bce.rules.map((r) => [r.category, r.rate, r.capUsdPerYear, r.usOnly])).toEqual([
+      ['us_supermarket', 3, 6000, true],
+      ['us_online_retail', 3, 6000, true],
+      ['gas_ev', 3, 6000, true],
+    ]);
+    // The agreement's gas category is gasoline only; the note says so until David decides on splitting gas_ev.
+    expect(bce.rules.find((r) => r.category === 'gas_ev')?.note).toContain('EV charging');
+  });
   it('merchant map is about 200 sites and covers the PRD starter map', () => {
     const domains = merchants.merchants.filter((m) => m.match.includes('.'));
     expect(domains.length).toBeGreaterThanOrEqual(200);

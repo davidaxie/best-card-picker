@@ -63,8 +63,12 @@ struct EngineTests {
     }
 
     @Test func validatorRejectsCardNumbers() {
-        #expect(CardsValidator.containsCardNumber("4111 1111 1111 1111"))
-        #expect(CardsValidator.containsCardNumber("{\"note\":\"5500-0000-0000-0004\"}"))
+        // Card-shaped but built at runtime and not a real number, as in tests/validate.test.ts.
+        // tests/privacy.test.ts fails on any real-looking card number in a tracked file.
+        let spaced = Array(repeating: "0000", count: 4).joined(separator: " ")
+        let packed = String(repeating: "1", count: 16)
+        #expect(CardsValidator.containsCardNumber(spaced))
+        #expect(CardsValidator.containsCardNumber("{\"note\":\"\(packed)\"}"))
         #expect(!CardsValidator.containsCardNumber("\"updated\": \"2026-11-18\", \"capUsdPerYear\": 50000"))
         let bundled = try! Data(contentsOf: BundledData.cardsURL!)
         #expect(throws: Never.self) { _ = try CardsValidator.decode(bundled) }
@@ -127,8 +131,9 @@ struct EngineTests {
         #expect(r.warnings.first { $0.code == .foreignFees }?.message == "Foreign purchase: none of your no-fee cards can be used here, so Chase Freedom Unlimited adds its 3% fee.")
     }
 
-    /// ENGINE_SPEC.md Ranking step 0 comes before the perk step. No bundled perk
-    /// card has a fee, so this gives the AA card one. Open question for David.
+    /// ENGINE_SPEC.md Ranking step 0 comes before the perk step (David's rule,
+    /// 2026-12-03: prioritize no fee). No bundled perk card has a fee, so this
+    /// gives the AA card one.
     @Test func feeTierBeforePerk() throws {
         var file = engine.file
         let aa = try #require(file.cards.firstIndex { $0.id == "citi-aa-platinum" })
@@ -142,6 +147,18 @@ struct EngineTests {
         #expect(abroad.ranked[i].basis == .perk)
         #expect(abroad.ranked[i].centsPerDollar == -0.1)
         #expect(withFee.recommend(PurchaseContext(merchant: "aa.com", channel: .online)).cardId == "citi-aa-platinum")
+    }
+
+    /// David's rule (2026-12-03): abroad a fee card ranks after every no-fee card,
+    /// even when it earns far more after its fee. Same case as tests/engine.test.ts
+    /// and the golden case foreign-fee-card-earns-more.
+    @Test func noFeeFirstEvenWhenFeeCardEarnsMore() {
+        let options = EngineOptions(disabledCards: ["amex-gold", "chase-sapphire-preferred"])
+        let r = engine.recommend(PurchaseContext(category: "chase_travel", channel: .online, foreign: true), options: options)
+        #expect(r.cardId == "citi-aa-platinum")
+        #expect(r.centsPerDollar == 1.45)
+        #expect(r.ranked.map(\.cardId) == ["citi-aa-platinum", "united-explorer", "chase-freedom-unlimited", "amex-blue-cash-everyday"])
+        #expect(r.ranked.first { $0.cardId == "chase-freedom-unlimited" }?.centsPerDollar == 7)
     }
 
     /// A blank fee or base rate in the card editor is NaN and must not save
