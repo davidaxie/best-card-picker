@@ -2681,6 +2681,59 @@
       ]
     },
     {
+      "id": "foreign-rides-no-csp-aa-2x",
+      "cardId": "citi-aa-platinum",
+      "rate": 2,
+      "centsPerDollar": 2.9,
+      "basis": "bonus",
+      "category": "rideshare_transit",
+      "foreign": true,
+      "reason": "2x on rideshare and transit, about 2.9 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-gold",
+        "centsPerDollar": 2
+      },
+      "warnings": [
+        {
+          "code": "foreign_fees",
+          "message": "Foreign purchase: avoid Chase Freedom Unlimited (3% fee), Amex Blue Cash Everyday (2.7% fee)."
+        }
+      ],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 2,
+          "centsPerDollar": 2.9,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 0,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": -1.7,
+          "basis": "base"
+        }
+      ]
+    },
+    {
       "id": "accept-no-amex",
       "cardId": "chase-sapphire-preferred",
       "rate": 3,
