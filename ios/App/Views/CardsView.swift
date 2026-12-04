@@ -87,6 +87,8 @@ struct CardEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State var card: Card
     @State private var problem: String?
+    /// The last-digits field as typed; nil until edited. Checked at Save.
+    @State private var lastDigits: String?
 
     private var currencies: [String] { model.data.cardsFile.pointValuesCents.keys.sorted() }
 
@@ -97,11 +99,8 @@ struct CardEditor: View {
                     TextField("Nickname", text: $card.name).accessibilityIdentifier("cardName")
                     TextField("Badge code (e.g. GOLD)", text: Binding(get: { card.shortCode ?? "" }, set: { card.shortCode = $0.isEmpty ? nil : $0 }))
                     TextField("Last 4 or 5 digits (optional)", text: Binding(
-                        get: { card.last4 ?? "" },
-                        set: { v in
-                            // ASCII digits only, never more than 5 (Amex shows a 5-digit ending).
-                            card.last4 = CardsValidator.cleanLastDigits(v)
-                        }))
+                        get: { lastDigits ?? card.last4 ?? "" },
+                        set: { lastDigits = $0 }))
                         .keyboardType(.numberPad)
                     Toggle("Use this card", isOn: Binding(get: { card.isEnabled }, set: { card.enabled = $0 ? nil : false }))
                 }
@@ -156,6 +155,17 @@ struct CardEditor: View {
     }
 
     private func save() {
+        if let typed = lastDigits {
+            // Same check as the extension: 4 or 5 ASCII digits or blank. A pasted
+            // card number is refused, never cut down to its first 5 digits.
+            switch CardsValidator.checkLastDigitsInput(typed) {
+            case .empty: card.last4 = nil
+            case .digits(let digits): card.last4 = digits
+            case .invalid(let message):
+                problem = "\(card.name): \(message)"
+                return
+            }
+        }
         if card.preferredFor?.isEmpty == true { card.preferredFor = nil }
         var file = model.data.cardsFile
         if let i = file.cards.firstIndex(where: { $0.id == card.id }) { file.cards[i] = card } else { file.cards.append(card) }

@@ -7,8 +7,14 @@ import Testing
 /// Every input is made up.
 struct LastDigitsFile: Decodable, Sendable {
     struct Case: Decodable, Sendable, CustomTestStringConvertible {
+        /// What the extension's card editor does with this input at Save.
+        struct Editor: Decodable, Sendable {
+            var digits: String?
+            var error: String?
+        }
         var input: String
         var valid: Bool
+        var editor: Editor
         var testDescription: String {
             input.unicodeScalars.map { $0.isASCII && $0.value >= 0x20 ? String($0) : "\\u{\(String($0.value, radix: 16))}" }.joined()
         }
@@ -35,23 +41,36 @@ struct LastDigitsTests {
         #expect(CardsValidator.isValidLastDigits(c.input) == c.valid)
     }
 
+    @Test("card editor gives the extension's answer, word for word", arguments: LastDigitsFile.shared.cases)
+    func sameEditorAnswer(_ c: LastDigitsFile.Case) {
+        let expected: CardsValidator.LastDigitsInput =
+            if let digits = c.editor.digits { .digits(digits) }
+            else if let error = c.editor.error { .invalid(error) }
+            else { .empty }
+        #expect(CardsValidator.checkLastDigitsInput(c.input) == expected)
+    }
+
     @Test("whatever the card editor stores passes the validator", arguments: LastDigitsFile.shared.cases)
-    func editorOutputIsValidOrEmpty(_ c: LastDigitsFile.Case) {
-        if let kept = CardsValidator.cleanLastDigits(c.input), kept.utf8.count >= 4 {
+    func editorOutputIsValid(_ c: LastDigitsFile.Case) {
+        if case .digits(let kept) = CardsValidator.checkLastDigitsInput(c.input) {
             #expect(CardsValidator.isValidLastDigits(kept))
         }
     }
 
-    @Test func editorKeepsAsciiDigitsOnly() {
-        #expect(CardsValidator.cleanLastDigits("1234") == "1234")
-        #expect(CardsValidator.cleanLastDigits("12345") == "12345")
-        #expect(CardsValidator.cleanLastDigits("123456") == "12345")
-        #expect(CardsValidator.cleanLastDigits("12 34") == "1234")
-        #expect(CardsValidator.cleanLastDigits("1234\u{0301}") == "1234")
-        #expect(CardsValidator.cleanLastDigits("1234\u{FE0F}") == "1234")
-        #expect(CardsValidator.cleanLastDigits("1\u{20E3}234") == "1234")
-        #expect(CardsValidator.cleanLastDigits("١٢٣٤") == nil)
-        #expect(CardsValidator.cleanLastDigits("１２３４") == nil)
-        #expect(CardsValidator.cleanLastDigits("") == nil)
+    /// Digits here are made up.
+    @Test func editorRefusesInsteadOfTrimming() {
+        #expect(CardsValidator.checkLastDigitsInput("1234") == .digits("1234"))
+        #expect(CardsValidator.checkLastDigitsInput(" 12345\n") == .digits("12345"))
+        #expect(CardsValidator.checkLastDigitsInput("") == .empty)
+        #expect(CardsValidator.checkLastDigitsInput("  ") == .empty)
+        // A pasted card number used to be stored as its first 5 digits.
+        #expect(CardsValidator.checkLastDigitsInput("0000 1111 2222 3333") == .invalid(CardsValidator.lastDigitsTooLong))
+        #expect(CardsValidator.checkLastDigitsInput("Visa ending in 1234 exp 12/27") == .invalid(CardsValidator.lastDigitsTooLong))
+        #expect(CardsValidator.checkLastDigitsInput("123456") == .invalid(CardsValidator.lastDigitsTooLong))
+        // Other scripts' digits used to vanish, and Save stored no ending at all.
+        #expect(CardsValidator.checkLastDigitsInput("\u{663}\u{664}\u{665}\u{666}") == .invalid(CardsValidator.lastDigitsBad))
+        #expect(CardsValidator.checkLastDigitsInput("\u{FF11}\u{FF12}\u{FF13}\u{FF14}") == .invalid(CardsValidator.lastDigitsBad))
+        #expect(CardsValidator.checkLastDigitsInput("1234\u{FE0F}") == .invalid(CardsValidator.lastDigitsBad))
+        #expect(CardsValidator.checkLastDigitsInput("12 34") == .invalid(CardsValidator.lastDigitsBad))
     }
 }

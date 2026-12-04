@@ -93,3 +93,12 @@ Golden tests: written against these additions from the start (47 cases).
 - Card editors (extension options page and iPhone): a blank base rate or foreign fee is refused at Save with `<Name>: enter a base rate.` or `<Name>: enter a foreign fee, 0 if none.` Before, it saved as 0, and abroad a cleared fee ranked a fee card with the no-fee cards. Imports already refused a missing fee.
 - `docs/ENGINE_SPEC.md` Ranking step 0 now records David's decision (2026-12-03, "prioritize no fee"): abroad a fee card always ranks after every no-fee card, even when it would earn more after the fee, and this comes before the perk preference. Behaviour is unchanged.
 - No schema change. New golden case `foreign-fee-card-earns-more`: Chase Travel abroad with Sapphire Preferred and Gold off picks the AA card at 1.45, though Freedom Unlimited nets 7.0 after its fee. The bundled data can't show fee-before-perk because no perk card has a fee, so unit tests in both engines pin it.
+
+## 2026-12-03: card editors refuse a long or odd last-digits entry instead of trimming it
+
+- Who asked: review of #1–#3. This was already wrong before #2.
+- Before, pasting `0000 1111 2222 3333` into the last-digits field stored `00001`. Both editors did this: the iPhone kept the first 5 ASCII digits, and the extension's `maxlength=5` cut the paste. `Visa ending in 1234 exp 12/27` became `12341`. The iPhone also dropped other scripts' digits (Arabic-Indic, full-width) without a word, so Save stored no ending.
+- Now both editors check the field at Save with the same rule: `checkLastDigitsInput` in `src/shared/state.ts` and `CardsValidator.checkLastDigitsInput` in Swift. Spaces, tabs and line breaks at either end are ignored. Blank means no ending. Exactly 4 or 5 ASCII digits are stored. Anything else stores nothing and Save shows `That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number.` (more than 5 digits) or `Last digits must be 4 or 5 digits (0-9), or empty.`
+- `CardsValidator.cleanLastDigits` is removed. The extension's field has no `maxlength` now.
+- `ts_last_digits.json` now also holds the editor's answer for each input, and the Swift tests must match it word for word. The inputs grew from 17 to 28. Invisible characters are written as `\u` escapes in `last-digits.test.ts` and in the JSON, which is now pure ASCII.
+- No schema change: stored values are still 4 or 5 digits.
