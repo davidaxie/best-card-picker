@@ -62,7 +62,7 @@ Note: ineligible rules are dropped before the fallback, so a reached cap on a sp
 - `basis` = `perk` if card.preferredFor has an entry for `category`; else `bonus` if a rule was selected and rule.rate > baseRate; else `base`.
 
 **Ranking** (sort candidates; first is the pick, second is the runner-up):
-0. If foreign: cards with `foreignFeePct == 0` before cards with a fee. (PRD acceptance: a site priced in another currency never recommends a fee card while a no-fee card is accepted. The fee is still subtracted from `cents`, and a fee card can still be the pick when only fee cards are candidates.)
+0. If foreign: cards with `foreignFeePct == 0` before cards with a fee. (PRD acceptance: a site priced in another currency never recommends a fee card while a no-fee card is accepted. The fee is still subtracted from `cents`, and a fee card can still be the pick when only fee cards are candidates.) David decided on 2026-12-03 to prioritize no fee: abroad a fee card ranks after every no-fee card even when it would earn more after its fee (golden case `foreign-fee-card-earns-more`: Freedom Unlimited nets 7.0 on Chase Travel, but the AA card at 1.45 is the pick). This step also comes before the perk step, also his call: if the AA card had a fee, an aa.com fare in GBP would pick Amex Gold, not the AA perk. That part is pinned by the "fee tier before perk" tests in `tests/engine.test.ts` and `EngineTests.swift`; the bundled cards can't show it because no perk card has a fee.
 1. `basis == perk` first.
 2. Higher `cents` first (compare the rounded values exactly).
 3. preferCashOnTie true: currency `cash` first. False: non-cash first.
@@ -83,7 +83,7 @@ Ranking step 0 settles the old foreign drugstore case (2026-12-03): Freedom Unli
 
 | code | when |
 |---|---|
-| foreign_fees | foreign, and at least one candidate has foreignFeePct > 0. Message: `Foreign purchase: avoid <Name> (<fee>% fee), ...` listing every fee candidate; when the pick itself has a fee (only fee cards accepted): `Foreign purchase: none of your no-fee cards are accepted here, so <Name> adds its <fee>% fee.` |
+| foreign_fees | foreign, and at least one candidate has foreignFeePct > 0. Message: `Foreign purchase: avoid <Name> (<fee>% fee), ...` listing every fee candidate; when the pick itself has a fee (every no-fee card is turned off or not accepted): `Foreign purchase: none of your no-fee cards can be used here, so <Name> adds its <fee>% fee.` |
 | may_not_take_amex | (context.mayNotTakeAmex or merchant.mayNotTakeAmex) and the pick's network is amex |
 | cap_near_limit | the pick's selected rule has capUsdPerYear, and usedUsd for it is >= 0.9 * cap and < cap |
 | verify_rule | the pick's selected rule has `verify: true` |

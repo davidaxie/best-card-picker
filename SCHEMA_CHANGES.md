@@ -85,3 +85,11 @@ Golden tests: written against these additions from the start (47 cases).
 - No schema or engine change. `data/cards.json` `updated` is now 2026-12-03.
 - Golden tests: same picks, rates and cents. Warnings changed in 5 cases: `map-delta-airline-direct` and `fallback-airline-direct` lose `verify_rule`; `map-amextravel` keeps only `verify_merchant`; `map-costco-online` has none; `foreign-aa-verify-fee` is renamed `foreign-aa-no-fee` and keeps only `foreign_fees`. `ts_parity.json` regenerated.
 - The `verify_rule` and `verify_card` warnings no longer fire on bundled data, so `tests/engine.test.ts` and `EngineTests.swift` flag a copy of the cards and check both messages word for word.
+
+## 2026-12-03: fee warning wording, blank numbers in the card editors
+
+- Who asked: review of #1–#3.
+- Engine, both sides: when every no-fee card is turned off or not accepted abroad, `foreign_fees` now reads `Foreign purchase: none of your no-fee cards can be used here, so <Name> adds its <fee>% fee.` It used to say "are accepted here", which was wrong when the user had turned those cards off. The warning code and the pick are unchanged. `ts_parity.json` regenerated.
+- Card editors (extension options page and iPhone): a blank base rate or foreign fee is refused at Save with `<Name>: enter a base rate.` or `<Name>: enter a foreign fee, 0 if none.` Before, it saved as 0, and abroad a cleared fee ranked a fee card with the no-fee cards. Imports already refused a missing fee.
+- `docs/ENGINE_SPEC.md` Ranking step 0 now records David's decision (2026-12-03, "prioritize no fee"): abroad a fee card always ranks after every no-fee card, even when it would earn more after the fee, and this comes before the perk preference. Behaviour is unchanged.
+- No schema change. New golden case `foreign-fee-card-earns-more`: Chase Travel abroad with Sapphire Preferred and Gold off picks the AA card at 1.45, though Freedom Unlimited nets 7.0 after its fee. The bundled data can't show fee-before-perk because no perk card has a fee, so unit tests in both engines pin it.

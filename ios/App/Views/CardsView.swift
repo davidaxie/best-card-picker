@@ -112,9 +112,9 @@ struct CardEditor: View {
                     Picker("Currency", selection: $card.currency) {
                         ForEach(currencies, id: \.self) { Text($0).tag($0) }
                     }
-                    NumberField(title: card.currency == "cash" ? "Base rate (%)" : "Base rate (x)", value: $card.baseRate)
+                    NumberField(title: card.currency == "cash" ? "Base rate (%)" : "Base rate (x)", value: $card.baseRate, required: true)
                         .accessibilityIdentifier("baseRate")
-                    NumberField(title: "Foreign fee (%)", value: $card.foreignFeePct)
+                    NumberField(title: "Foreign fee (%)", value: $card.foreignFeePct, required: true)
                 }
                 Section("Bonus rules") {
                     ForEach($card.rules.indices, id: \.self) { i in
@@ -191,6 +191,9 @@ struct RuleEditor: View {
 struct NumberField: View {
     let title: String
     @Binding var value: Double
+    /// Blank stays blank (NaN) so Save refuses it, instead of becoming 0.
+    /// A cleared foreign fee must not turn a fee card into a no-fee card.
+    var required = false
     @State private var text = ""
 
     var body: some View {
@@ -202,11 +205,11 @@ struct NumberField: View {
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 100)
                 .onChange(of: text) { _, new in
-                    if let v = Double(new.replacingOccurrences(of: ",", with: ".")) { value = v }
-                    else if new.isEmpty { value = 0 }
+                    if let v = CardsValidator.parseNumberInput(new) { value = v }
+                    else if new.isEmpty { value = required ? .nan : 0 }
                 }
         }
-        .onAppear { text = value == 0 ? "" : Engine.formatNumber(value) }
+        .onAppear { text = value.isNaN || (value == 0 && !required) ? "" : Engine.formatNumber(value) }
     }
 }
 

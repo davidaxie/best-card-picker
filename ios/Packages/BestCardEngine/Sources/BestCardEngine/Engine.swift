@@ -238,7 +238,7 @@ public struct Engine: Sendable {
         let feeCards = candidates.filter { $0.foreignFeePct > 0 }
         if foreign, card.foreignFeePct > 0 {
             // Only fee cards are left, so don't tell the user to avoid the card we pick.
-            warnings.append(EngineWarning(code: .foreignFees, message: "Foreign purchase: none of your no-fee cards are accepted here, so \(card.name) adds its \(Self.formatNumber(card.foreignFeePct))% fee."))
+            warnings.append(EngineWarning(code: .foreignFees, message: "Foreign purchase: none of your no-fee cards can be used here, so \(card.name) adds its \(Self.formatNumber(card.foreignFeePct))% fee."))
         } else if foreign, !feeCards.isEmpty {
             let list = feeCards.map { "\($0.name) (\(Self.formatNumber($0.foreignFeePct))% fee)" }.joined(separator: ", ")
             warnings.append(EngineWarning(code: .foreignFees, message: "Foreign purchase: avoid \(list)."))
