@@ -3,8 +3,8 @@ import { NETWORKS, validateCardsFile } from '../engine';
 import type { Card, CardsFile, Category, Network, Rule } from '../engine';
 import { h } from '../shared/dom';
 import { exportCardsJson, importCardsJson } from '../shared/io';
-import { clearAllData, defaultCardsFile, LAST4_RE, loadState, saveState, splitLast4, type StoredState } from '../shared/state';
-import { CATEGORY_OPTIONS, categoryLabel, fmtUsd } from '../shared/view';
+import { checkLastDigitsInput, clearAllData, defaultCardsFile, loadState, saveState, splitLast4, type StoredState } from '../shared/state';
+import { blankNumberErrors, CATEGORY_OPTIONS, categoryLabel, fmtUsd, parseNumberInput } from '../shared/view';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 let state: StoredState;
@@ -129,7 +129,7 @@ function textField(label: string, value: string, set: (v: string) => void, attrs
 }
 
 function numberField(label: string, value: number, set: (v: number) => void, attrs: Record<string, string> = {}): HTMLLabelElement {
-  const input = h('input', { type: 'number', value: String(value), oninput: () => set(Number(input.value)), ...attrs });
+  const input = h('input', { type: 'number', value: String(value), oninput: () => set(parseNumberInput(input.value)), ...attrs });
   return h('label', {}, label, input);
 }
 
@@ -164,8 +164,8 @@ function renderCards(): void {
           numberField('Base rate', card.baseRate, (v) => (card.baseRate = v), { step: '0.5', min: '0', 'data-testid': `base-${card.id}` }),
           numberField('Foreign fee %', card.foreignFeePct, (v) => (card.foreignFeePct = v), { step: '0.1', min: '0' }),
           textField('Badge code', card.shortCode ?? '', (v) => (v ? (card.shortCode = v.toUpperCase()) : delete card.shortCode), { maxlength: '4' }),
-          textField('Last digits, 4 or 5 (optional, stays in this browser)', draftLast4.get(card) ?? '', (v) => (v.trim() ? draftLast4.set(card, v.trim()) : draftLast4.delete(card)), {
-            maxlength: '5',
+          // No maxlength: a pasted card number must be refused at Save, not cut to its first 5 digits.
+          textField('Last digits, 4 or 5 (optional, stays in this browser)', draftLast4.get(card) ?? '', (v) => (v.trim() ? draftLast4.set(card, v) : draftLast4.delete(card)), {
             inputmode: 'numeric',
             pattern: '[0-9]{4,5}',
             autocomplete: 'off',
@@ -212,15 +212,22 @@ function renderCards(): void {
 async function saveDraft(): Promise<void> {
   const errorsEl = $('errors');
   errorsEl.replaceChildren();
+  // Checked on the draft: the JSON copy below would turn a blank (NaN) into null.
+  const blanks = blankNumberErrors(draft.cards);
+  if (blanks.length) {
+    for (const e of blanks) errorsEl.append(h('li', {}, e));
+    return status('Not saved: fix the errors listed under Cards.', true);
+  }
   const bad = draft.cards.some((c) => c.rules.some((r) => !Number.isFinite(r.rate) || (r.capUsdPerYear !== undefined && !Number.isFinite(r.capUsdPerYear))));
   const candidate: CardsFile = { ...clone(draft), updated: new Date().toISOString().slice(0, 10) };
   for (const c of candidate.cards) delete c.last4;
   const last4: Record<string, string> = {};
   const last4Errors: string[] = [];
-  for (const [card, digits] of draftLast4) {
+  for (const [card, typed] of draftLast4) {
     if (!draft.cards.includes(card)) continue;
-    if (!LAST4_RE.test(digits)) last4Errors.push(`${card.name || card.id}: last digits must be 4 or 5 digits, or empty.`);
-    else last4[card.id] = digits;
+    const { digits, error } = checkLastDigitsInput(typed);
+    if (error) last4Errors.push(`${card.name || card.id}: ${error}`);
+    else if (digits) last4[card.id] = digits;
   }
   const result = validateCardsFile(candidate);
   if (!result.ok || bad || last4Errors.length) {

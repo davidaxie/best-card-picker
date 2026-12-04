@@ -72,3 +72,33 @@ Golden tests: written against these additions from the start (47 cases).
 - The iPhone check compared Swift Characters against "0"..."9", which let a digit carrying a combining mark or variation selector through (for example `1234` followed by U+FE0F counts as 4 Characters, each sorting between "0" and "9"). The extension's `/^\d{4,5}$/` rejects those. `CardsValidator.isValidLastDigits` now checks ASCII bytes, and the card editor keeps only ASCII digits (`CardsValidator.cleanLastDigits`).
 - Cross-check: `ios/scripts/parity/last-digits.test.ts` dumps the extension's verdict on 17 tricky inputs to `ts_last_digits.json`; the Swift tests must give the same answer for each.
 - No schema change; no golden test change.
+
+## 2026-12-03: verify flags cleared after checking issuer pages
+
+- Who asked: the open "verify" items in the hand-over (Gold 3x airline_direct, Gold 5x prepaid hotels on AmexTravel, Citi AA 0% foreign fee, costco.com card acceptance).
+- Sources, all read on 2026-12-03:
+  - Amex Gold: https://www.americanexpress.com/us/credit-cards/card/gold-card/ lists 3X on flights booked directly with airlines or on AmexTravel.com, and 5X on prepaid hotels booked on AmexTravel.com or the Amex Travel App. `verify` removed from both rules; notes cite the page.
+  - Citi AAdvantage Platinum Select: https://www.citi.com/credit-cards/citi-aadvantage-platinum-elite-credit-card says no foreign transaction fees. Card-level `verify: ["foreignFeePct"]` removed. The page did not mention the 2027-01-24 fee and earning change, so that note stays.
+  - costco.com: https://customerservice.costco.com/app/answers/answer_view/a_id/719 lists Visa, Mastercard, the Costco Anywhere Visa, PIN debit, Costco Shop Cards and Affirm; no Amex and no Discover. `onlineNetworks` is now `["visa", "mastercard"]` and `verify` is removed. None of the six cards is Discover, so no pick changes.
+- `data/merchants.json` keeps `verify` on amextravel.com: only prepaid hotels earn 5X there.
+- Not checked: Blue Cash Everyday (the issuer page did not load for the fetcher).
+- No schema or engine change. `data/cards.json` `updated` is now 2026-12-03.
+- Golden tests: same picks, rates and cents. Warnings changed in 5 cases: `map-delta-airline-direct` and `fallback-airline-direct` lose `verify_rule`; `map-amextravel` keeps only `verify_merchant`; `map-costco-online` has none; `foreign-aa-verify-fee` is renamed `foreign-aa-no-fee` and keeps only `foreign_fees`. `ts_parity.json` regenerated.
+- The `verify_rule` and `verify_card` warnings no longer fire on bundled data, so `tests/engine.test.ts` and `EngineTests.swift` flag a copy of the cards and check both messages word for word.
+
+## 2026-12-03: fee warning wording, blank numbers in the card editors
+
+- Who asked: review of #1–#3.
+- Engine, both sides: when every no-fee card is turned off or not accepted abroad, `foreign_fees` now reads `Foreign purchase: none of your no-fee cards can be used here, so <Name> adds its <fee>% fee.` It used to say "are accepted here", which was wrong when the user had turned those cards off. The warning code and the pick are unchanged. `ts_parity.json` regenerated.
+- Card editors (extension options page and iPhone): a blank base rate or foreign fee is refused at Save with `<Name>: enter a base rate.` or `<Name>: enter a foreign fee, 0 if none.` Before, it saved as 0, and abroad a cleared fee ranked a fee card with the no-fee cards. Imports already refused a missing fee.
+- `docs/ENGINE_SPEC.md` Ranking step 0 now says that the fee tier comes before the perk step, and marks that as an open question for David. Behaviour is unchanged.
+- No schema change. No golden case changed: the bundled data can't show fee-before-perk because no perk card has a fee, so unit tests in both engines pin it.
+
+## 2026-12-03: card editors refuse a long or odd last-digits entry instead of trimming it
+
+- Who asked: review of #1–#3. This was already wrong before #2.
+- Before, pasting `0000 1111 2222 3333` into the last-digits field stored `00001`. Both editors did this: the iPhone kept the first 5 ASCII digits, and the extension's `maxlength=5` cut the paste. `Visa ending in 1234 exp 12/27` became `12341`. The iPhone also dropped other scripts' digits (Arabic-Indic, full-width) without a word, so Save stored no ending.
+- Now both editors check the field at Save with the same rule: `checkLastDigitsInput` in `src/shared/state.ts` and `CardsValidator.checkLastDigitsInput` in Swift. Spaces, tabs and line breaks at either end are ignored. Blank means no ending. Exactly 4 or 5 ASCII digits are stored. Anything else stores nothing and Save shows `That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number.` (more than 5 digits) or `Last digits must be 4 or 5 digits (0-9), or empty.`
+- `CardsValidator.cleanLastDigits` is removed. The extension's field has no `maxlength` now.
+- `ts_last_digits.json` now also holds the editor's answer for each input, and the Swift tests must match it word for word. The inputs grew from 17 to 28. Invisible characters are written as `\u` escapes in `last-digits.test.ts` and in the JSON, which is now pure ASCII.
+- No schema change: stored values are still 4 or 5 digits.

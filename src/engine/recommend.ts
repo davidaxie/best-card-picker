@@ -151,10 +151,11 @@ export function recommend(
     const feeCards = candidates.map((c) => c.card).filter((c) => c.foreignFeePct > 0);
     const pick = scored[0]?.card;
     if (pick && pick.foreignFeePct > 0) {
-      // Only fee cards are left, so don't tell the user to avoid the card we pick.
+      // Only fee cards are left (the no-fee ones are turned off or not accepted),
+      // so don't tell the user to avoid the card we pick.
       add(
         'foreign_fees',
-        `Foreign purchase: none of your no-fee cards are accepted here, so ${pick.name} adds its ${pick.foreignFeePct}% fee.`,
+        `Foreign purchase: none of your no-fee cards can be used here, so ${pick.name} adds its ${pick.foreignFeePct}% fee.`,
       );
     } else if (feeCards.length) {
       add(

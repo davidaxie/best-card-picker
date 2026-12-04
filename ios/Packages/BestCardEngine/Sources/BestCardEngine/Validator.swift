@@ -30,16 +30,42 @@ public enum CardsValidator {
         (4...5).contains(s.utf8.count) && s.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 }
     }
 
-    /// What the card editor stores from a typed or pasted value: the ASCII
-    /// digits only, at most 5 (Amex shows a 5-digit ending), or nil when none
-    /// are left. Marks and selectors attached to a digit are dropped, not kept.
-    public static func cleanLastDigits(_ input: String) -> String? {
-        var out = String.UnicodeScalarView()
-        for scalar in input.unicodeScalars where scalar.value >= 0x30 && scalar.value <= 0x39 {
-            out.append(scalar)
-            if out.count == 5 { break }
-        }
-        return out.isEmpty ? nil : String(out)
+    /// What the card editor does with the last-digits field at Save.
+    public enum LastDigitsInput: Equatable, Sendable {
+        /// Blank: the card has no ending stored.
+        case empty
+        /// Exactly 4 or 5 ASCII digits, stored as typed.
+        case digits(String)
+        /// Nothing is stored and Save shows this message.
+        case invalid(String)
+    }
+
+    public static let lastDigitsTooLong = "That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number."
+    public static let lastDigitsBad = "Last digits must be 4 or 5 digits (0-9), or empty."
+
+    /// Same rule as the extension's `checkLastDigitsInput` (src/shared/state.ts),
+    /// checked input by input against ts_last_digits.json: spaces, tabs and line
+    /// breaks at either end are ignored, then the rest must be 4 or 5 ASCII digits.
+    /// Anything else is refused, so a pasted card number is never cut down to its
+    /// first 5 digits and other scripts' digits never vanish silently.
+    public static func checkLastDigitsInput(_ input: String) -> LastDigitsInput {
+        let edge: Set<UInt32> = [0x20, 0x09, 0x0D, 0x0A]
+        var scalars = Array(input.unicodeScalars)
+        while let first = scalars.first, edge.contains(first.value) { scalars.removeFirst() }
+        while let last = scalars.last, edge.contains(last.value) { scalars.removeLast() }
+        let trimmed = String(String.UnicodeScalarView(scalars))
+        if trimmed.isEmpty { return .empty }
+        if isValidLastDigits(trimmed) { return .digits(trimmed) }
+        let digitCount = scalars.filter { $0.value >= 0x30 && $0.value <= 0x39 }.count
+        return .invalid(digitCount > 5 ? lastDigitsTooLong : lastDigitsBad)
+    }
+
+    /// A number typed into the card editor; "," counts as the decimal mark.
+    /// nil for blank or unreadable text. The editor stores a blank required
+    /// field as NaN so `validate` refuses it, rather than saving 0.
+    public static func parseNumberInput(_ text: String) -> Double? {
+        guard let v = Double(text.replacingOccurrences(of: ",", with: ".")), v.isFinite else { return nil }
+        return v
     }
 
     public static func validate(_ file: CardsFile) -> [Problem] {
@@ -56,6 +82,9 @@ public enum CardsValidator {
             if file.pointValuesCents[card.currency] == nil {
                 out.append(Problem(message: "\(card.name): no point value for \(card.currency)."))
             }
+            // Same messages as the extension's blankNumberErrors (src/shared/view.ts).
+            if !card.baseRate.isFinite { out.append(Problem(message: "\(card.name): enter a base rate.")) }
+            if !card.foreignFeePct.isFinite { out.append(Problem(message: "\(card.name): enter a foreign fee, 0 if none.")) }
             if card.baseRate < 0 || card.foreignFeePct < 0 {
                 out.append(Problem(message: "\(card.name): rates and fees cannot be negative."))
             }

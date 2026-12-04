@@ -767,12 +767,7 @@
         "cardId": "chase-sapphire-preferred",
         "centsPerDollar": 4
       },
-      "warnings": [
-        {
-          "code": "verify_rule",
-          "message": "Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms."
-        }
-      ],
+      "warnings": [],
       "merchantMatch": "delta.com",
       "ranked": [
         {
@@ -994,10 +989,6 @@
         "centsPerDollar": 3
       },
       "warnings": [
-        {
-          "code": "verify_rule",
-          "message": "Amex Gold 5x on Amex Travel prepaid hotels is marked verify. Check the issuer's terms."
-        },
         {
           "code": "verify_merchant",
           "message": "Amex Travel: Prepaid hotels only. Flights and other bookings here earn differently."
@@ -1583,12 +1574,7 @@
         "cardId": "chase-sapphire-preferred",
         "centsPerDollar": 2
       },
-      "warnings": [
-        {
-          "code": "verify_merchant",
-          "message": "Costco: costco.com is believed not to take Amex; confirm."
-        }
-      ],
+      "warnings": [],
       "merchantMatch": "costco.com",
       "ranked": [
         {
@@ -2124,7 +2110,7 @@
       ]
     },
     {
-      "id": "foreign-aa-verify-fee",
+      "id": "foreign-aa-no-fee",
       "cardId": "citi-aa-platinum",
       "rate": 2,
       "centsPerDollar": 2.9,
@@ -2140,10 +2126,6 @@
         {
           "code": "foreign_fees",
           "message": "Foreign purchase: avoid Chase Freedom Unlimited (3% fee), Amex Blue Cash Everyday (2.7% fee)."
-        },
-        {
-          "code": "verify_card",
-          "message": "Citi AAdvantage Platinum Select's 0% foreign fee is marked verify."
         }
       ],
       "merchantMatch": "aa.com",
@@ -2261,7 +2243,7 @@
       "warnings": [
         {
           "code": "foreign_fees",
-          "message": "Foreign purchase: none of your no-fee cards are accepted here, so Chase Freedom Unlimited adds its 3% fee."
+          "message": "Foreign purchase: none of your no-fee cards can be used here, so Chase Freedom Unlimited adds its 3% fee."
         }
       ],
       "merchantMatch": null,
@@ -2347,12 +2329,7 @@
         "cardId": "chase-sapphire-preferred",
         "centsPerDollar": 4
       },
-      "warnings": [
-        {
-          "code": "verify_rule",
-          "message": "Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms."
-        }
-      ],
+      "warnings": [],
       "merchantMatch": "united.com",
       "ranked": [
         {

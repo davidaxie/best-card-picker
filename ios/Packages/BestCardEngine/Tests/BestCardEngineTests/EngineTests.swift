@@ -92,6 +92,77 @@ struct EngineTests {
         #expect(again.cards[0].last4 == "98765")
     }
 
+    /// The bundled data has no rule or card marked verify (issuer pages checked
+    /// 2026-12-03), so these add the flags to a copy. tests/engine.test.ts checks
+    /// the same messages on the TypeScript side.
+    @Test func verifyWarningsOnFlaggedCopy() throws {
+        #expect(!engine.file.cards.contains { ($0.verify?.isEmpty == false) || $0.rules.contains { $0.verify == true } })
+        var file = engine.file
+        let gold = try #require(file.cards.firstIndex { $0.id == "amex-gold" })
+        let rule = try #require(file.cards[gold].rules.firstIndex { $0.category == "airline_direct" })
+        file.cards[gold].rules[rule].verify = true
+        let aa = try #require(file.cards.firstIndex { $0.id == "citi-aa-platinum" })
+        file.cards[aa].verify = ["foreignFeePct"]
+        let flagged = Engine(file: file, extraMerchants: engine.merchantLists[1])
+
+        let delta = flagged.recommend(PurchaseContext(merchant: "delta.com", channel: .online))
+        #expect(delta.cardId == "amex-gold")
+        #expect(delta.warnings == [EngineWarning(code: .verifyRule, message: "Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms.")])
+        let fallback = flagged.recommend(PurchaseContext(merchant: "united.com", channel: .online), options: .init(disabledCards: ["united-explorer"]))
+        #expect(fallback.warnings.map(\.message) == ["Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms."])
+
+        let abroad = flagged.recommend(PurchaseContext(merchant: "aa.com", channel: .online, currency: "GBP"))
+        #expect(abroad.cardId == "citi-aa-platinum")
+        #expect(abroad.warnings.first { $0.code == .verifyCard }?.message == "Citi AAdvantage Platinum Select's 0% foreign fee is marked verify.")
+        let home = flagged.recommend(PurchaseContext(merchant: "aa.com", channel: .online))
+        #expect(!home.warnings.contains { $0.code == .verifyCard })
+    }
+
+    /// Same text as tests/engine.test.ts: the no-fee cards are turned off here,
+    /// so the message says "can be used", not "accepted".
+    @Test func onlyFeeCardsLeftWarningNamesThePick() {
+        let options = EngineOptions(disabledCards: ["amex-gold", "chase-sapphire-preferred", "united-explorer", "citi-aa-platinum"])
+        let r = engine.recommend(PurchaseContext(category: "drugstore", channel: .inStore, foreign: true), options: options)
+        #expect(r.cardId == "chase-freedom-unlimited")
+        #expect(r.warnings.first { $0.code == .foreignFees }?.message == "Foreign purchase: none of your no-fee cards can be used here, so Chase Freedom Unlimited adds its 3% fee.")
+    }
+
+    /// ENGINE_SPEC.md Ranking step 0 comes before the perk step. No bundled perk
+    /// card has a fee, so this gives the AA card one. Open question for David.
+    @Test func feeTierBeforePerk() throws {
+        var file = engine.file
+        let aa = try #require(file.cards.firstIndex { $0.id == "citi-aa-platinum" })
+        file.cards[aa].foreignFeePct = 3
+        let withFee = Engine(file: file, extraMerchants: engine.merchantLists[1])
+        let abroad = withFee.recommend(PurchaseContext(merchant: "aa.com", channel: .online, currency: "GBP"))
+        #expect(abroad.cardId == "amex-gold")
+        #expect(abroad.basis == .bonus)
+        let i = try #require(abroad.ranked.firstIndex { $0.cardId == "citi-aa-platinum" })
+        #expect(i == 3) // after Gold, Sapphire Preferred and United, first of the fee cards
+        #expect(abroad.ranked[i].basis == .perk)
+        #expect(abroad.ranked[i].centsPerDollar == -0.1)
+        #expect(withFee.recommend(PurchaseContext(merchant: "aa.com", channel: .online)).cardId == "citi-aa-platinum")
+    }
+
+    /// A blank fee or base rate in the card editor is NaN and must not save
+    /// (it used to save as 0). Same messages as the extension.
+    @Test func blankEditorNumbersAreRefused() throws {
+        #expect(CardsValidator.parseNumberInput("") == nil)
+        #expect(CardsValidator.parseNumberInput("2,7") == 2.7)
+        #expect(CardsValidator.parseNumberInput("0") == 0)
+        #expect(CardsValidator.parseNumberInput("nan") == nil)
+        #expect(CardsValidator.parseNumberInput("inf") == nil)
+        #expect(CardsValidator.validate(engine.file).isEmpty)
+        var file = engine.file
+        let fu = try #require(file.cards.firstIndex { $0.id == "chase-freedom-unlimited" })
+        file.cards[fu].foreignFeePct = .nan
+        file.cards[0].baseRate = .nan
+        #expect(CardsValidator.validate(file).map(\.message) == [
+            "Amex Gold: enter a base rate.",
+            "Chase Freedom Unlimited: enter a foreign fee, 0 if none.",
+        ])
+    }
+
     @Test func exportReimportChangesNothing() throws {
         let original = engine.file
         let encoder = JSONEncoder()

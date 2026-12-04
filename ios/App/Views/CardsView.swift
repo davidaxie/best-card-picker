@@ -87,6 +87,8 @@ struct CardEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State var card: Card
     @State private var problem: String?
+    /// The last-digits field as typed; nil until edited. Checked at Save.
+    @State private var lastDigits: String?
 
     private var currencies: [String] { model.data.cardsFile.pointValuesCents.keys.sorted() }
 
@@ -97,11 +99,8 @@ struct CardEditor: View {
                     TextField("Nickname", text: $card.name).accessibilityIdentifier("cardName")
                     TextField("Badge code (e.g. GOLD)", text: Binding(get: { card.shortCode ?? "" }, set: { card.shortCode = $0.isEmpty ? nil : $0 }))
                     TextField("Last 4 or 5 digits (optional)", text: Binding(
-                        get: { card.last4 ?? "" },
-                        set: { v in
-                            // ASCII digits only, never more than 5 (Amex shows a 5-digit ending).
-                            card.last4 = CardsValidator.cleanLastDigits(v)
-                        }))
+                        get: { lastDigits ?? card.last4 ?? "" },
+                        set: { lastDigits = $0 }))
                         .keyboardType(.numberPad)
                     Toggle("Use this card", isOn: Binding(get: { card.isEnabled }, set: { card.enabled = $0 ? nil : false }))
                 }
@@ -112,9 +111,9 @@ struct CardEditor: View {
                     Picker("Currency", selection: $card.currency) {
                         ForEach(currencies, id: \.self) { Text($0).tag($0) }
                     }
-                    NumberField(title: card.currency == "cash" ? "Base rate (%)" : "Base rate (x)", value: $card.baseRate)
+                    NumberField(title: card.currency == "cash" ? "Base rate (%)" : "Base rate (x)", value: $card.baseRate, required: true)
                         .accessibilityIdentifier("baseRate")
-                    NumberField(title: "Foreign fee (%)", value: $card.foreignFeePct)
+                    NumberField(title: "Foreign fee (%)", value: $card.foreignFeePct, required: true)
                 }
                 Section("Bonus rules") {
                     ForEach($card.rules.indices, id: \.self) { i in
@@ -156,6 +155,17 @@ struct CardEditor: View {
     }
 
     private func save() {
+        if let typed = lastDigits {
+            // Same check as the extension: 4 or 5 ASCII digits or blank. A pasted
+            // card number is refused, never cut down to its first 5 digits.
+            switch CardsValidator.checkLastDigitsInput(typed) {
+            case .empty: card.last4 = nil
+            case .digits(let digits): card.last4 = digits
+            case .invalid(let message):
+                problem = "\(card.name): \(message)"
+                return
+            }
+        }
         if card.preferredFor?.isEmpty == true { card.preferredFor = nil }
         var file = model.data.cardsFile
         if let i = file.cards.firstIndex(where: { $0.id == card.id }) { file.cards[i] = card } else { file.cards.append(card) }
@@ -191,6 +201,9 @@ struct RuleEditor: View {
 struct NumberField: View {
     let title: String
     @Binding var value: Double
+    /// Blank stays blank (NaN) so Save refuses it, instead of becoming 0.
+    /// A cleared foreign fee must not turn a fee card into a no-fee card.
+    var required = false
     @State private var text = ""
 
     var body: some View {
@@ -202,11 +215,11 @@ struct NumberField: View {
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 100)
                 .onChange(of: text) { _, new in
-                    if let v = Double(new.replacingOccurrences(of: ",", with: ".")) { value = v }
-                    else if new.isEmpty { value = 0 }
+                    if let v = CardsValidator.parseNumberInput(new) { value = v }
+                    else if new.isEmpty { value = required ? .nan : 0 }
                 }
         }
-        .onAppear { text = value == 0 ? "" : Engine.formatNumber(value) }
+        .onAppear { text = value.isNaN || (value == 0 && !required) ? "" : Engine.formatNumber(value) }
     }
 }
 
