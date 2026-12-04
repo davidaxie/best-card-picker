@@ -14,6 +14,7 @@ export const CATEGORIES = [
   'hotel_direct',
   'chase_travel',
   'amex_travel_prepaid_hotel',
+  'aa_hotels_cars',
   'vacation_rental',
   'rideshare_transit',
   'rental_car',

@@ -189,6 +189,8 @@
     {"match":"cvs.com","name":"CVS","category":"drugstore","verify":true,"note":"Verify how online orders code."},
     {"match":"walgreens.com","name":"Walgreens","category":"drugstore","verify":true,"note":"Verify how online orders code."},
     {"match":"aa.com","name":"American Airlines","category":"airline_aa"},
+    {"match":"aadvantagehotels.com","name":"AAdvantage Hotels","category":"aa_hotels_cars"},
+    {"match":"aadvantagecars.com","name":"AAdvantage Cars","category":"aa_hotels_cars"},
     {"match":"delta.com","name":"Delta","category":"airline_direct"},
     {"match":"alaskaair.com","name":"Alaska Airlines","category":"airline_direct"},
     {"match":"jetblue.com","name":"JetBlue","category":"airline_direct"},

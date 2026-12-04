@@ -102,3 +102,12 @@ Golden tests: written against these additions from the start (47 cases).
 - `CardsValidator.cleanLastDigits` is removed. The extension's field has no `maxlength` now.
 - `ts_last_digits.json` now also holds the editor's answer for each input, and the Swift tests must match it word for word. The inputs grew from 17 to 28. Invisible characters are written as `\u` escapes in `last-digits.test.ts` and in the JSON, which is now pure ASCII.
 - No schema change: stored values are still 4 or 5 digits.
+
+## 2026-12-03: AA card terms from 2027-01-24; new category `aa_hotels_cars` (draft, merge on or after 2027-01-24)
+
+- Who asked: PRD open question "AA card. On January 24, 2027, its fee rises to $150 and its earning rates change. Update cards.json then, or drop the card?" Merging this answers "keep it".
+- Source: the Citi / American / Mastercard announcement of 2026-10-27, as reported by Doctor of Credit (2026-10-27) and Frequent Miler (2026-10-28). On 2026-12-03 citi.com still showed the old terms. Check citi.com before merging.
+- Schema: new category `aa_hotels_cars` (AAdvantage Hotels and Cars bookings), added to `CATEGORIES` in `src/engine/types.ts`, `Categories.all` in `Engine.swift`, `data/categories.json` and `data/cards.schema.json`. New merchants: `aadvantagehotels.com` and `aadvantagecars.com`.
+- `citi-aa-platinum` from 2027-01-24: 2x on American, restaurants, gas stations and EV charging, select streaming, and Rides and Rails (taxis, rideshare, public transit); 3x on AAdvantage Hotels and Cars; 1x elsewhere; still no foreign fee. Annual fee $150, was $99 (not stored).
+- Picks: only AAdvantage Hotels and Cars bookings change, to the AA card (4.35 cents). Streaming and rides stay with Sapphire Preferred, or with Freedom Unlimited (3.0 cents beats 2.9) when it is off.
+- Golden tests: 2 new cases, `map-aadvantage-hotels` and `streaming-no-csp-aa-2x`. Existing cases unchanged. `ts_parity.json` regenerated, and `ts_random_parity.json` regenerated from scratch, because its generator draws from the category list and one more category reshuffles every random purchase.

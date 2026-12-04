@@ -14,6 +14,7 @@
     { "id": "hotel_direct", "label": "Hotels (direct)", "phrase": "on hotels" },
     { "id": "chase_travel", "label": "Chase Travel portal", "phrase": "through Chase Travel" },
     { "id": "amex_travel_prepaid_hotel", "label": "Amex Travel prepaid hotels", "phrase": "on Amex Travel prepaid hotels" },
+    { "id": "aa_hotels_cars", "label": "AAdvantage Hotels and Cars", "phrase": "on AAdvantage Hotels and Cars bookings" },
     { "id": "vacation_rental", "label": "Vacation rentals", "phrase": "on vacation rentals" },
     { "id": "rideshare_transit", "label": "Rideshare, transit and parking", "phrase": "on rideshare and transit" },
     { "id": "rental_car", "label": "Rental cars", "phrase": "on rental cars" },
