@@ -96,11 +96,15 @@ struct EngineTests {
         #expect(again.cards[0].last4 == "98765")
     }
 
-    /// The bundled data has no rule or card marked verify (issuer pages checked
-    /// 2026-12-03), so these add the flags to a copy. tests/engine.test.ts checks
-    /// the same messages on the TypeScript side.
+    /// The bundled data marks verify only the AA card's partial-coverage rules
+    /// (select streaming; Rides and Rails, where parking may not count), so these
+    /// add the flags under test to a copy. tests/engine.test.ts checks the same
+    /// messages on the TypeScript side.
     @Test func verifyWarningsOnFlaggedCopy() throws {
-        #expect(!engine.file.cards.contains { ($0.verify?.isEmpty == false) || $0.rules.contains { $0.verify == true } })
+        let bundledFlags = engine.file.cards.flatMap { card in
+            (card.verify ?? []).map { "\(card.id).\($0)" } + card.rules.filter { $0.verify == true }.map { "\(card.id):\($0.category)" }
+        }
+        #expect(bundledFlags == ["citi-aa-platinum:streaming", "citi-aa-platinum:rideshare_transit"])
         var file = engine.file
         let gold = try #require(file.cards.firstIndex { $0.id == "amex-gold" })
         let rule = try #require(file.cards[gold].rules.firstIndex { $0.category == "airline_direct" })

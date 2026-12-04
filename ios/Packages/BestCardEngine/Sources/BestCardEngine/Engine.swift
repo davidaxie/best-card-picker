@@ -1,13 +1,13 @@
 import Foundation
 
-/// The 18 canonical categories. Labels and reason phrases come from the
+/// The 19 canonical categories. Labels and reason phrases come from the
 /// bundled copy of data/categories.json so both apps show the same words.
 public enum Categories {
     public static let all: [String] = [
         "restaurant", "us_supermarket", "online_grocery", "gas_ev", "streaming", "drugstore",
         "us_online_retail", "airline_united", "airline_aa", "airline_direct", "hotel_direct",
-        "chase_travel", "amex_travel_prepaid_hotel", "vacation_rental", "rideshare_transit",
-        "rental_car", "wholesale_club", "general",
+        "chase_travel", "amex_travel_prepaid_hotel", "aa_hotels_cars", "vacation_rental",
+        "rideshare_transit", "rental_car", "wholesale_club", "general",
     ]
 
     struct Entry: Decodable { var id: String; var label: String; var phrase: String }

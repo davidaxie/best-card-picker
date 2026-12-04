@@ -152,8 +152,9 @@ describe('recommend', () => {
   });
 });
 
-// The bundled data has no rule or card marked verify (issuer pages checked 2026-12-03),
-// so these tests add the flags to a copy. EngineTests.swift checks the same messages.
+// The bundled data marks verify only the AA card's partial-coverage rules (select
+// streaming; Rides and Rails, where parking may not count), so these tests add the
+// flags under test to a copy. EngineTests.swift checks the same messages.
 describe('verify warnings', () => {
   const flagged = (): CardsFile => {
     const f = structuredClone(C);
@@ -162,8 +163,12 @@ describe('verify warnings', () => {
     f.cards.find((c) => c.id === 'citi-aa-platinum')!.verify = ['foreignFeePct'];
     return f;
   };
-  it('the bundled cards carry no verify flags', () => {
-    expect(C.cards.some((c) => c.verify?.length || c.rules.some((r) => r.verify))).toBe(false);
+  it("the bundled cards flag only the AA card's select-streaming and Rides and Rails rules", () => {
+    const flags = C.cards.flatMap((c) => [
+      ...(c.verify ?? []).map((field) => `${c.id}.${field}`),
+      ...c.rules.filter((r) => r.verify).map((r) => `${c.id}:${r.category}`),
+    ]);
+    expect(flags).toEqual(['citi-aa-platinum:streaming', 'citi-aa-platinum:rideshare_transit']);
   });
   it('warns when the rule that sets the rate is marked verify, including the airline_direct fallback', () => {
     const r = recommend(flagged(), M, { merchant: 'delta.com', channel: 'online' });

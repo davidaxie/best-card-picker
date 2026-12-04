@@ -1063,15 +1063,15 @@
           "basis": "base"
         },
         {
+          "cardId": "citi-aa-platinum",
+          "rate": 2,
+          "centsPerDollar": 2.9,
+          "basis": "bonus"
+        },
+        {
           "cardId": "amex-gold",
           "rate": 1,
           "centsPerDollar": 2,
-          "basis": "base"
-        },
-        {
-          "cardId": "citi-aa-platinum",
-          "rate": 1,
-          "centsPerDollar": 1.45,
           "basis": "base"
         },
         {
@@ -1176,15 +1176,15 @@
           "basis": "base"
         },
         {
+          "cardId": "citi-aa-platinum",
+          "rate": 2,
+          "centsPerDollar": 2.9,
+          "basis": "bonus"
+        },
+        {
           "cardId": "amex-gold",
           "rate": 1,
           "centsPerDollar": 2,
-          "basis": "base"
-        },
-        {
-          "cardId": "citi-aa-platinum",
-          "rate": 1,
-          "centsPerDollar": 1.45,
           "basis": "base"
         },
         {
@@ -2638,6 +2638,165 @@
       ],
       "merchantMatch": null,
       "ranked": []
+    },
+    {
+      "id": "map-aadvantage-hotels",
+      "cardId": "citi-aa-platinum",
+      "rate": 3,
+      "centsPerDollar": 4.35,
+      "basis": "bonus",
+      "category": "aa_hotels_cars",
+      "foreign": false,
+      "reason": "3x on AAdvantage Hotels and Cars bookings, about 4.35 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-freedom-unlimited",
+        "centsPerDollar": 3
+      },
+      "warnings": [],
+      "merchantMatch": "aadvantagehotels.com",
+      "ranked": [
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 3,
+          "centsPerDollar": 4.35,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "streaming-no-csp-aa-2x",
+      "cardId": "chase-freedom-unlimited",
+      "rate": 1.5,
+      "centsPerDollar": 3,
+      "basis": "base",
+      "category": "streaming",
+      "foreign": false,
+      "reason": "1.5x on everything else, about 3 cents per dollar",
+      "runnerUp": {
+        "cardId": "citi-aa-platinum",
+        "centsPerDollar": 2.9
+      },
+      "warnings": [],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 2,
+          "centsPerDollar": 2.9,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "foreign-rides-no-csp-aa-2x",
+      "cardId": "citi-aa-platinum",
+      "rate": 2,
+      "centsPerDollar": 2.9,
+      "basis": "bonus",
+      "category": "rideshare_transit",
+      "foreign": true,
+      "reason": "2x on rideshare and transit, about 2.9 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-gold",
+        "centsPerDollar": 2
+      },
+      "warnings": [
+        {
+          "code": "foreign_fees",
+          "message": "Foreign purchase: avoid Chase Freedom Unlimited (3% fee), Amex Blue Cash Everyday (2.7% fee)."
+        },
+        {
+          "code": "verify_rule",
+          "message": "Citi AAdvantage Platinum Select 2x on rideshare and transit is marked verify. Check the issuer's terms."
+        }
+      ],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 2,
+          "centsPerDollar": 2.9,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 0,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": -1.7,
+          "basis": "base"
+        }
+      ]
     }
   ]
 }

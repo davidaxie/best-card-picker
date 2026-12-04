@@ -65,11 +65,11 @@ All card knowledge lives in one human-editable JSON file. No rate is hard-coded 
 }
 ```
 
-**Categories (canonical list).** restaurant, us_supermarket, online_grocery, gas_ev, streaming, drugstore, us_online_retail, airline_united, airline_aa, airline_direct, hotel_direct, chase_travel, amex_travel_prepaid_hotel, vacation_rental, rideshare_transit, rental_car, wholesale_club, general. A card rule for airline_direct also covers airline_united and airline_aa unless a more specific rule exists.
+**Categories (canonical list).** restaurant, us_supermarket, online_grocery, gas_ev, streaming, drugstore, us_online_retail, airline_united, airline_aa, airline_direct, hotel_direct, chase_travel, amex_travel_prepaid_hotel, aa_hotels_cars, vacation_rental, rideshare_transit, rental_car, wholesale_club, general. A card rule for airline_direct also covers airline_united and airline_aa unless a more specific rule exists.
 
 ### Seed data: David's six cards
 
-Rates come from issuer and review pages checked on November 18, 2026, and were checked again on the issuer pages on December 3, 2026 (Blue Cash Everyday's card page could not be read that day, so its row was checked against its Card Member Agreement dated September 30, 2026). Verify each against the issuer's terms before relying on it, and flag any rule marked "verify".
+Rates come from issuer and review pages checked on November 18, 2026, and were checked again on the issuer pages on December 3, 2026 (Blue Cash Everyday's card page could not be read that day, so its row was checked against its Card Member Agreement dated September 30, 2026). The AA row has the terms that start on January 24, 2027, from the Citi and American announcement of October 27, 2026; citi.com did not show them yet on December 3, 2026. Verify each against the issuer's terms before relying on it, and flag any rule marked "verify".
 
 | Card | Network | Currency | Foreign fee | Bonus rules | Everything else |
 |---|---|---|---|---|---|
@@ -77,7 +77,7 @@ Rates come from issuer and review pages checked on November 18, 2026, and were c
 | Chase Sapphire Preferred | Visa | chase_ur | 0% | 5x chase_travel, 3x restaurant, online_grocery, gas_ev, streaming, vacation_rental, 2x other travel (hotel_direct, airline_direct, rideshare_transit, rental_car) | 1x |
 | Chase Freedom Unlimited | Visa | chase_ur | 3% | 5x chase_travel, 3x restaurant, 3x drugstore | 1.5x |
 | United Explorer | Visa | united_miles | 0% | 3x airline_united, 2x restaurant, 2x hotel_direct | 1x |
-| Citi AAdvantage Platinum Select | Mastercard | aa_miles | 0% | 2x airline_aa, 2x restaurant, 2x gas_ev | 1x |
+| Citi AAdvantage Platinum Select | Mastercard | aa_miles | 0% | From January 24, 2027: 2x airline_aa, restaurant, gas_ev, streaming (select services), rideshare_transit (Rides and Rails); 3x aa_hotels_cars | 1x |
 | Amex Blue Cash Everyday | Amex | cash | 2.7% | 3% us_supermarket, 3% us_online_retail, 3% gas_ev (US only; gasoline at gas stations, not EV charging), each capped at $6k/yr | 1% |
 
 Point values are defaults the user can change in settings. Chase Freedom Unlimited points are valued as chase_ur because David pools them into his Sapphire account. United and AA mile values are placeholders.
@@ -143,6 +143,7 @@ A Manifest V3 extension that spots checkout pages, classifies the store from a l
 | safeway.com (verify how online orders code) | us_supermarket | Amex Gold |
 | united.com | airline_united | United Explorer |
 | aa.com | airline_aa | AA card |
+| aadvantagehotels.com, aadvantagecars.com | aa_hotels_cars | AA card (3x from January 24, 2027) |
 | delta.com, alaskaair.com, jetblue.com | airline_direct | Amex Gold |
 | marriott.com, hilton.com, hyatt.com | hotel_direct | Sapphire Preferred |
 | airbnb.com, vrbo.com | vacation_rental | Sapphire Preferred |
@@ -281,7 +282,7 @@ Agents start with the defaults below; each answer only changes a setting.
 - [ ] MapKit lookups. Fine to send location to Apple for nearby places, or start in Offline mode?
 - [ ] Apple developer account. Free Apple ID with a reinstall every 7 days, or $99 a year?
 - [ ] Blue Cash Everyday gas. Its 3% covers gasoline at U.S. gas stations only, not EV charging or gas sold at warehouse clubs, superstores or supermarkets, but the app has one `gas_ev` category. No pick changes today because Sapphire Preferred's 3x wins `gas_ev`. Keep one category with a note (default), or split `gas_ev` into gas and EV charging?
-- [ ] AA card. On January 24, 2027, its fee rises to $150 and its earning rates change. Update cards.json then, or drop the card?
+- [x] AA card. On January 24, 2027, its fee rises to $150 and its earning rates change. Kept: `cards.json` has the 2027 rules (merged on or after that date).
 
 ## Parallel build plan (Nov 18, 2026)
 

@@ -19,7 +19,7 @@
   },
   "$defs": {
     "category": {
-      "enum": ["restaurant", "us_supermarket", "online_grocery", "gas_ev", "streaming", "drugstore", "us_online_retail", "airline_united", "airline_aa", "airline_direct", "hotel_direct", "chase_travel", "amex_travel_prepaid_hotel", "vacation_rental", "rideshare_transit", "rental_car", "wholesale_club", "general"]
+      "enum": ["restaurant", "us_supermarket", "online_grocery", "gas_ev", "streaming", "drugstore", "us_online_retail", "airline_united", "airline_aa", "airline_direct", "hotel_direct", "chase_travel", "amex_travel_prepaid_hotel", "aa_hotels_cars", "vacation_rental", "rideshare_transit", "rental_car", "wholesale_club", "general"]
     },
     "network": { "enum": ["amex", "visa", "mastercard", "discover"] },
     "rule": {
