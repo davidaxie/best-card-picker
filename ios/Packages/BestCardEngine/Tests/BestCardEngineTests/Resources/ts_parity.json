@@ -2263,6 +2263,53 @@
       ]
     },
     {
+      "id": "foreign-fee-card-earns-more",
+      "cardId": "citi-aa-platinum",
+      "rate": 1,
+      "centsPerDollar": 1.45,
+      "basis": "base",
+      "category": "chase_travel",
+      "foreign": true,
+      "reason": "1x on everything else, about 1.45 cents per dollar",
+      "runnerUp": {
+        "cardId": "united-explorer",
+        "centsPerDollar": 1.2
+      },
+      "warnings": [
+        {
+          "code": "foreign_fees",
+          "message": "Foreign purchase: avoid Chase Freedom Unlimited (3% fee), Amex Blue Cash Everyday (2.7% fee)."
+        }
+      ],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 5,
+          "centsPerDollar": 7,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": -1.7,
+          "basis": "base"
+        }
+      ]
+    },
+    {
       "id": "foreign-usd-is-domestic",
       "cardId": "amex-blue-cash-everyday",
       "rate": 3,
