@@ -100,7 +100,7 @@ describe('recommend', () => {
       'Foreign purchase: none of your no-fee cards can be used here, so Chase Freedom Unlimited adds its 3% fee.',
     );
   });
-  it('fee tier before perk: abroad, a perk card with a fee ranks after every no-fee card (open question for David)', () => {
+  it("fee tier before perk: abroad, a perk card with a fee ranks after every no-fee card (David's rule, 2026-12-03)", () => {
     // No bundled perk card has a fee, so give the AA card one. ENGINE_SPEC.md Ranking step 0.
     const f = structuredClone(C);
     f.cards.find((c) => c.id === 'citi-aa-platinum')!.foreignFeePct = 3;
@@ -113,6 +113,20 @@ describe('recommend', () => {
     expect(abroad.ranked.findIndex((s) => s.cardId === 'citi-aa-platinum')).toBe(3); // after Gold, Sapphire Preferred and United, first of the fee cards
     // At home the perk still wins.
     expect(recommend(f, M, { merchant: 'aa.com', channel: 'online' }).cardId).toBe('citi-aa-platinum');
+  });
+  it("no fee first (David's rule, 2026-12-03): abroad a fee card ranks after every no-fee card even when it earns far more after its fee", () => {
+    const r = recommend(
+      C,
+      M,
+      { category: 'chase_travel', channel: 'online', foreign: true },
+      { disabledCards: ['amex-gold', 'chase-sapphire-preferred'] },
+    );
+    expect(r.cardId).toBe('citi-aa-platinum');
+    expect(r.centsPerDollar).toBe(1.45);
+    expect(r.runnerUp).toEqual({ cardId: 'united-explorer', centsPerDollar: 1.2 });
+    const fu = r.ranked.find((s) => s.cardId === 'chase-freedom-unlimited')!;
+    expect(fu.centsPerDollar).toBe(7); // 5x UR * 2.0 - 3% fee: more than either no-fee card
+    expect(r.ranked.map((s) => s.cardId)).toEqual(['citi-aa-platinum', 'united-explorer', 'chase-freedom-unlimited', 'amex-blue-cash-everyday']);
   });
   it('fee ordering applies only abroad: a US drugstore still picks FU', () => {
     const r = recommend(C, M, { category: 'drugstore', channel: 'in_store' });
