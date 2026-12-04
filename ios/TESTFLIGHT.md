@@ -123,8 +123,9 @@ Apple asks for an internal group before external testing.
      you're in and to alert at saved places. To try it: Pick tab > tap a
      category; Map tab > allow location > tap a pin. Offline mode in Settings
      stops all MapKit lookups."
-   - If it asks for a Privacy Policy URL, link the "Storage and privacy"
-     section of `ios/README.md` on GitHub, or a page on your own site.
+   - Privacy Policy URL, if it asks:
+     https://github.com/davidaxie/best-card-picker/blob/main/PRIVACY.md (covers the
+     extension and the app; `tests/privacy.test.ts` checks the rules it states).
 2. TestFlight > + next to External Testing > group name "Family" > Create.
 3. In that group: + next to Testers > Email > Dad's Apple Account email > Next.
 4. Add Builds > pick the build > What to Test: "First build. Add your own cards
