@@ -69,15 +69,15 @@ All card knowledge lives in one human-editable JSON file. No rate is hard-coded 
 
 ### Seed data: David's six cards
 
-Rates come from issuer and review pages checked on November 18, 2026. Verify each against the issuer's terms before relying on it, and flag any rule marked "verify".
+Rates come from issuer and review pages checked on November 18, 2026, and were checked again on the issuer pages on December 3, 2026 (the Blue Cash Everyday page could not be read that day). Verify each against the issuer's terms before relying on it, and flag any rule marked "verify".
 
 | Card | Network | Currency | Foreign fee | Bonus rules | Everything else |
 |---|---|---|---|---|---|
-| Amex Gold | Amex | amex_mr | 0% | 4x restaurant (cap $50k/yr), 4x us_supermarket (cap $25k/yr), 3x airline_direct (verify), 5x amex_travel_prepaid_hotel | 1x |
+| Amex Gold | Amex | amex_mr | 0% | 4x restaurant (cap $50k/yr), 4x us_supermarket (cap $25k/yr), 3x airline_direct, 5x amex_travel_prepaid_hotel | 1x |
 | Chase Sapphire Preferred | Visa | chase_ur | 0% | 5x chase_travel, 3x restaurant, online_grocery, gas_ev, streaming, vacation_rental, 2x other travel (hotel_direct, airline_direct, rideshare_transit, rental_car) | 1x |
 | Chase Freedom Unlimited | Visa | chase_ur | 3% | 5x chase_travel, 3x restaurant, 3x drugstore | 1.5x |
 | United Explorer | Visa | united_miles | 0% | 3x airline_united, 2x restaurant, 2x hotel_direct | 1x |
-| Citi AAdvantage Platinum Select | Mastercard | aa_miles | 0% (verify) | 2x airline_aa, 2x restaurant, 2x gas_ev | 1x |
+| Citi AAdvantage Platinum Select | Mastercard | aa_miles | 0% | 2x airline_aa, 2x restaurant, 2x gas_ev | 1x |
 | Amex Blue Cash Everyday | Amex | cash | 2.7% | 3% us_supermarket, 3% us_online_retail, 3% gas_ev (US only), each capped at $6k/yr | 1% |
 
 Point values are defaults the user can change in settings. Chase Freedom Unlimited points are valued as chase_ur because David pools them into his Sapphire account. United and AA mile values are placeholders.
