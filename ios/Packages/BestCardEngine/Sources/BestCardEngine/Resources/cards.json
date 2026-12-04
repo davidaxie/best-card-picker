@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-03",
+  "updated": "2027-01-24",
   "pointValuesCents": {
     "amex_mr": 2.0,
     "chase_ur": 2.0,
@@ -100,8 +100,8 @@
         { "category": "airline_aa", "rate": 2 },
         { "category": "restaurant", "rate": 2 },
         { "category": "gas_ev", "rate": 2, "note": "Gas stations and EV charging (EV charging from 2027-01-24)." },
-        { "category": "streaming", "rate": 2, "note": "Select streaming services only, from 2027-01-24." },
-        { "category": "rideshare_transit", "rate": 2, "note": "Rides and Rails from 2027-01-24: taxis, rideshare and public transit. Parking may not count." },
+        { "category": "streaming", "rate": 2, "verify": true, "note": "Select streaming services only, from 2027-01-24." },
+        { "category": "rideshare_transit", "rate": 2, "verify": true, "note": "Rides and Rails from 2027-01-24: taxis, rideshare and public transit. Parking may not count." },
         { "category": "aa_hotels_cars", "rate": 3, "note": "Hotels and cars booked through aadvantagehotels.com and aadvantagecars.com, from 2027-01-24." }
       ]
     },

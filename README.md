@@ -14,8 +14,8 @@ follow, and `SCHEMA_CHANGES.md` for fields added beyond the PRD.
 |---|---|
 | `data/cards.json` | Your six cards, earn rates, caps, point values. The only place rates live. |
 | `data/merchants.json` | Starter map of ~270 shopping sites and ~40 store brands to categories. |
-| `data/golden_tests.json` | 47 purchase cases with expected answers. Both engines must pass them. |
-| `data/categories.json` | Labels for the 18 categories. |
+| `data/golden_tests.json` | Purchase cases with expected answers. Both engines must pass every one. |
+| `data/categories.json` | Labels for the 19 categories. |
 | `data/*.schema.json` | JSON Schema for the two data files. |
 | `data/public_suffix.dat` | Bundled Public Suffix List (MPL 2.0), used to turn `shop.example.co.uk` into `example.co.uk`. |
 | `src/engine/` | Pure TypeScript engine and validator, no dependencies. |

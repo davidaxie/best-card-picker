@@ -69,7 +69,7 @@ All card knowledge lives in one human-editable JSON file. No rate is hard-coded 
 
 ### Seed data: David's six cards
 
-Rates come from issuer and review pages checked on November 18, 2026, and were checked again on the issuer pages on December 3, 2026 (Blue Cash Everyday's card page could not be read that day, so its row was checked against its Card Member Agreement dated September 30, 2026). Verify each against the issuer's terms before relying on it, and flag any rule marked "verify".
+Rates come from issuer and review pages checked on November 18, 2026, and were checked again on the issuer pages on December 3, 2026 (Blue Cash Everyday's card page could not be read that day, so its row was checked against its Card Member Agreement dated September 30, 2026). The AA row has the terms that start on January 24, 2027, from the Citi and American announcement of October 27, 2026; citi.com did not show them yet on December 3, 2026. Verify each against the issuer's terms before relying on it, and flag any rule marked "verify".
 
 | Card | Network | Currency | Foreign fee | Bonus rules | Everything else |
 |---|---|---|---|---|---|

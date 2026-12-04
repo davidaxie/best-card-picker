@@ -2579,6 +2579,67 @@
       ]
     },
     {
+      "id": "accept-no-amex",
+      "cardId": "chase-sapphire-preferred",
+      "rate": 3,
+      "centsPerDollar": 6,
+      "basis": "bonus",
+      "category": "restaurant",
+      "foreign": false,
+      "reason": "3x at restaurants, about 6 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-freedom-unlimited",
+        "centsPerDollar": 6
+      },
+      "warnings": [],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 3,
+          "centsPerDollar": 6,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 3,
+          "centsPerDollar": 6,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 2,
+          "centsPerDollar": 2.9,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 2,
+          "centsPerDollar": 2.4,
+          "basis": "bonus"
+        }
+      ]
+    },
+    {
+      "id": "accept-none",
+      "cardId": null,
+      "rate": null,
+      "centsPerDollar": null,
+      "basis": null,
+      "category": "general",
+      "foreign": false,
+      "reason": "None of your cards are accepted here.",
+      "runnerUp": null,
+      "warnings": [
+        {
+          "code": "no_accepted_card",
+          "message": "None of your cards are accepted here."
+        }
+      ],
+      "merchantMatch": null,
+      "ranked": []
+    },
+    {
       "id": "map-aadvantage-hotels",
       "cardId": "citi-aa-platinum",
       "rate": 3,
@@ -2697,6 +2758,10 @@
         {
           "code": "foreign_fees",
           "message": "Foreign purchase: avoid Chase Freedom Unlimited (3% fee), Amex Blue Cash Everyday (2.7% fee)."
+        },
+        {
+          "code": "verify_rule",
+          "message": "Citi AAdvantage Platinum Select 2x on rideshare and transit is marked verify. Check the issuer's terms."
         }
       ],
       "merchantMatch": null,
@@ -2732,67 +2797,6 @@
           "basis": "base"
         }
       ]
-    },
-    {
-      "id": "accept-no-amex",
-      "cardId": "chase-sapphire-preferred",
-      "rate": 3,
-      "centsPerDollar": 6,
-      "basis": "bonus",
-      "category": "restaurant",
-      "foreign": false,
-      "reason": "3x at restaurants, about 6 cents per dollar",
-      "runnerUp": {
-        "cardId": "chase-freedom-unlimited",
-        "centsPerDollar": 6
-      },
-      "warnings": [],
-      "merchantMatch": null,
-      "ranked": [
-        {
-          "cardId": "chase-sapphire-preferred",
-          "rate": 3,
-          "centsPerDollar": 6,
-          "basis": "bonus"
-        },
-        {
-          "cardId": "chase-freedom-unlimited",
-          "rate": 3,
-          "centsPerDollar": 6,
-          "basis": "bonus"
-        },
-        {
-          "cardId": "citi-aa-platinum",
-          "rate": 2,
-          "centsPerDollar": 2.9,
-          "basis": "bonus"
-        },
-        {
-          "cardId": "united-explorer",
-          "rate": 2,
-          "centsPerDollar": 2.4,
-          "basis": "bonus"
-        }
-      ]
-    },
-    {
-      "id": "accept-none",
-      "cardId": null,
-      "rate": null,
-      "centsPerDollar": null,
-      "basis": null,
-      "category": "general",
-      "foreign": false,
-      "reason": "None of your cards are accepted here.",
-      "runnerUp": null,
-      "warnings": [
-        {
-          "code": "no_accepted_card",
-          "message": "None of your cards are accepted here."
-        }
-      ],
-      "merchantMatch": null,
-      "ranked": []
     }
   ]
 }
