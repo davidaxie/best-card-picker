@@ -28,7 +28,7 @@ ios/scripts/swift-test.sh
 
 This runs on macOS with no simulator, with full Xcode or with only the Command
 Line Tools (plain `cd ios/Packages/BestCardEngine && swift test` also works
-under full Xcode). It covers all 47 golden cases, full
+under full Xcode). It covers every golden case, full
 parity with the TypeScript output (reason text, warning messages, ranking), the
 MapKit mapping, storage round trips and the card number guard.
 

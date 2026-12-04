@@ -92,6 +92,32 @@ struct EngineTests {
         #expect(again.cards[0].last4 == "98765")
     }
 
+    /// The bundled data has no rule or card marked verify (issuer pages checked
+    /// 2026-12-03), so these add the flags to a copy. tests/engine.test.ts checks
+    /// the same messages on the TypeScript side.
+    @Test func verifyWarningsOnFlaggedCopy() throws {
+        #expect(!engine.file.cards.contains { ($0.verify?.isEmpty == false) || $0.rules.contains { $0.verify == true } })
+        var file = engine.file
+        let gold = try #require(file.cards.firstIndex { $0.id == "amex-gold" })
+        let rule = try #require(file.cards[gold].rules.firstIndex { $0.category == "airline_direct" })
+        file.cards[gold].rules[rule].verify = true
+        let aa = try #require(file.cards.firstIndex { $0.id == "citi-aa-platinum" })
+        file.cards[aa].verify = ["foreignFeePct"]
+        let flagged = Engine(file: file, extraMerchants: engine.merchantLists[1])
+
+        let delta = flagged.recommend(PurchaseContext(merchant: "delta.com", channel: .online))
+        #expect(delta.cardId == "amex-gold")
+        #expect(delta.warnings == [EngineWarning(code: .verifyRule, message: "Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms.")])
+        let fallback = flagged.recommend(PurchaseContext(merchant: "united.com", channel: .online), options: .init(disabledCards: ["united-explorer"]))
+        #expect(fallback.warnings.map(\.message) == ["Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms."])
+
+        let abroad = flagged.recommend(PurchaseContext(merchant: "aa.com", channel: .online, currency: "GBP"))
+        #expect(abroad.cardId == "citi-aa-platinum")
+        #expect(abroad.warnings.first { $0.code == .verifyCard }?.message == "Citi AAdvantage Platinum Select's 0% foreign fee is marked verify.")
+        let home = flagged.recommend(PurchaseContext(merchant: "aa.com", channel: .online))
+        #expect(!home.warnings.contains { $0.code == .verifyCard })
+    }
+
     /// Same text as tests/engine.test.ts: the no-fee cards are turned off here,
     /// so the message says "can be used", not "accepted".
     @Test func onlyFeeCardsLeftWarningNamesThePick() {

@@ -53,6 +53,10 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Card Picker
+        # XcodeGen otherwise writes a fixed 1.0 / 1, and bumping the settings
+        # above would change nothing. The widget maps the same two settings.
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -94,6 +98,8 @@ targets:
       path: Widget/Info.plist
       properties:
         CFBundleDisplayName: Card Picker
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

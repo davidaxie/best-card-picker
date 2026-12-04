@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-18",
+  "updated": "2026-12-03",
   "pointValuesCents": {
     "amex_mr": 2.0,
     "chase_ur": 2.0,
@@ -21,8 +21,8 @@
       "rules": [
         { "category": "restaurant", "rate": 4, "capUsdPerYear": 50000 },
         { "category": "us_supermarket", "rate": 4, "capUsdPerYear": 25000, "usOnly": true },
-        { "category": "airline_direct", "rate": 3, "verify": true, "note": "PRD marks 3x on flights booked directly with airlines as verify." },
-        { "category": "amex_travel_prepaid_hotel", "rate": 5, "verify": true, "note": "Some issuer pages show a lower rate for prepaid hotels on AmexTravel.com; confirm before relying on 5x." }
+        { "category": "airline_direct", "rate": 3, "note": "Issuer page (americanexpress.com Gold Card, checked 2026-12-03): 3X on flights booked directly with airlines or on AmexTravel.com." },
+        { "category": "amex_travel_prepaid_hotel", "rate": 5, "note": "Issuer page (americanexpress.com Gold Card, checked 2026-12-03): 5X on prepaid hotels booked on AmexTravel.com or the Amex Travel App." }
       ]
     },
     {
@@ -92,8 +92,7 @@
       "currency": "aa_miles",
       "foreignFeePct": 0,
       "baseRate": 1,
-      "verify": ["foreignFeePct"],
-      "note": "Fee rises to $150 and earning rates change on 2027-01-24. Update this card then.",
+      "note": "No foreign transaction fee per citi.com (checked 2026-12-03). Fee rises to $150 and earning rates change on 2027-01-24; Citi's public card page did not show that change yet on 2026-12-03. Update this card then.",
       "preferredFor": [
         { "category": "airline_aa", "reason": "free first checked bag and boarding perks on American" }
       ],
@@ -122,7 +121,7 @@
   "merchants": [
     { "match": "costco", "name": "Costco", "category": "wholesale_club", "inStoreNetworks": ["visa"] },
     { "match": "costco gasoline", "name": "Costco Gas", "category": "gas_ev", "inStoreNetworks": ["visa"] },
-    { "match": "costco.com", "name": "Costco", "category": "wholesale_club", "onlineNetworks": ["visa", "mastercard", "discover"], "verify": true, "note": "costco.com is believed not to take Amex; confirm." },
+    { "match": "costco.com", "name": "Costco", "category": "wholesale_club", "onlineNetworks": ["visa", "mastercard"], "note": "Costco customer service (answer 719, checked 2026-12-03): costco.com takes Visa and Mastercard, not Amex or Discover." },
     { "match": "united.com", "name": "United Airlines", "category": "airline_united" }
   ]
 }

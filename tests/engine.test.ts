@@ -125,3 +125,38 @@ describe('recommend', () => {
     expect(JSON.stringify(C)).toBe(before);
   });
 });
+
+// The bundled data has no rule or card marked verify (issuer pages checked 2026-12-03),
+// so these tests add the flags to a copy. EngineTests.swift checks the same messages.
+describe('verify warnings', () => {
+  const flagged = (): CardsFile => {
+    const f = structuredClone(C);
+    const gold = f.cards.find((c) => c.id === 'amex-gold')!;
+    gold.rules.find((r) => r.category === 'airline_direct')!.verify = true;
+    f.cards.find((c) => c.id === 'citi-aa-platinum')!.verify = ['foreignFeePct'];
+    return f;
+  };
+  it('the bundled cards carry no verify flags', () => {
+    expect(C.cards.some((c) => c.verify?.length || c.rules.some((r) => r.verify))).toBe(false);
+  });
+  it('warns when the rule that sets the rate is marked verify, including the airline_direct fallback', () => {
+    const r = recommend(flagged(), M, { merchant: 'delta.com', channel: 'online' });
+    expect(r.cardId).toBe('amex-gold');
+    expect(r.warnings).toEqual([
+      { code: 'verify_rule', message: "Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms." },
+    ]);
+    const fallback = recommend(flagged(), M, { merchant: 'united.com', channel: 'online' }, { disabledCards: ['united-explorer'] });
+    expect(fallback.warnings.map((w) => w.message)).toEqual([
+      "Amex Gold 3x on flights booked with the airline is marked verify. Check the issuer's terms.",
+    ]);
+  });
+  it("warns about a card's verify-flagged foreign fee only abroad", () => {
+    const abroad = recommend(flagged(), M, { merchant: 'aa.com', channel: 'online', currency: 'GBP' });
+    expect(abroad.cardId).toBe('citi-aa-platinum');
+    expect(abroad.warnings.find((w) => w.code === 'verify_card')?.message).toBe(
+      "Citi AAdvantage Platinum Select's 0% foreign fee is marked verify.",
+    );
+    const home = recommend(flagged(), M, { merchant: 'aa.com', channel: 'online' });
+    expect(home.warnings.map((w) => w.code)).not.toContain('verify_card');
+  });
+});

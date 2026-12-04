@@ -33,12 +33,11 @@ describe('bundled data', () => {
       'amex-gold', 'chase-sapphire-preferred', 'chase-freedom-unlimited', 'united-explorer', 'citi-aa-platinum', 'amex-blue-cash-everyday',
     ]);
   });
-  it('keeps the PRD verify flags', () => {
-    const gold = (cards as CardsFile).cards.find((c) => c.id === 'amex-gold')!;
-    expect(gold.rules.find((r) => r.category === 'airline_direct')?.verify).toBe(true);
-    expect((cards as CardsFile).cards.find((c) => c.id === 'citi-aa-platinum')?.verify).toContain('foreignFeePct');
+  // The card-level PRD verify marks (Gold 3x airline_direct, AA 0% foreign fee) were
+  // cleared on 2026-12-03 after checking the issuer pages; see SCHEMA_CHANGES.md.
+  it('keeps the PRD merchant verify flags', () => {
     const m = merchants.merchants;
-    for (const match of ['safeway.com', 'cvs.com', 'walgreens.com']) expect(m.find((x) => x.match === match)?.verify).toBe(true);
+    for (const match of ['safeway.com', 'cvs.com', 'walgreens.com', 'amextravel.com']) expect(m.find((x) => x.match === match)?.verify).toBe(true);
   });
   it('merchant map is about 200 sites and covers the PRD starter map', () => {
     const domains = merchants.merchants.filter((m) => m.match.includes('.'));
