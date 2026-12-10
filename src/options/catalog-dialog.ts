@@ -18,7 +18,7 @@ import {
 import { cardArt, entryArt } from '../shared/art';
 import { h } from '../shared/dom';
 import { setEnabled, undoAdd, type AddedCard } from '../shared/mycards';
-import { CARD_NUMBER_RE } from '../engine/validate';
+import { looksLikeCardNumber } from '../engine/validate';
 import { checkLastDigitsInput, NICKNAME_CARD_NUMBER } from '../shared/state';
 import { centsText, currencyLabel, parseNumberInput } from '../shared/view';
 import { walletOf, type Ctx } from './ctx';
@@ -347,7 +347,7 @@ async function finishJustGot(): Promise<boolean> {
   if (!jg) return true;
   // Both fields are checked at once, so a pasted card number leaves every field it is in.
   const check = checkLastDigitsInput(jg.digits);
-  const badName = CARD_NUMBER_RE.test(jg.nickname);
+  const badName = looksLikeCardNumber(jg.nickname);
   if (check.error || badName) {
     if (badName) jg.nickname = '';
     if (check.error) jg.digits = '';

@@ -122,11 +122,5 @@
         { "category": "gas", "rate": 3, "capUsdPerYear": 6000, "usOnly": true, "note": "Gasoline at U.S. gas stations only. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%." }
       ]
     }
-  ],
-  "merchants": [
-    { "match": "costco", "name": "Costco", "category": "costco", "inStoreNetworks": ["visa"] },
-    { "match": "costco gasoline", "name": "Costco Gas", "category": "costco_gas", "inStoreNetworks": ["visa"] },
-    { "match": "costco.com", "name": "Costco", "category": "costco", "onlineNetworks": ["visa", "mastercard"], "note": "Costco customer service (answer 719, checked 2026-12-03): costco.com takes Visa and Mastercard, not Amex or Discover." },
-    { "match": "united.com", "name": "United Airlines", "category": "airline_united" }
   ]
 }

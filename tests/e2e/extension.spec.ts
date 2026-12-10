@@ -429,6 +429,41 @@ test('options: editing a rate changes the next recommendation without a reload; 
   await ext.ctx.close();
 });
 
+test('options: a blank cap saves on a rule with a yearly period; a retyped quarterly cap stays quarterly; a card turned off while its editor is open stays off', async () => {
+  const ext = await launch(newProfile());
+  type StoredCards = { cards: { id: string; enabled?: boolean; rules: { category: string; capUsdPerYear?: number; capPeriod?: string; capGroup?: string }[] }[] };
+  // Catalog rules name their cap period even when it is yearly. The supermarket cap is made quarterly, in a group.
+  await ext.sw.evaluate(async () => {
+    const { cardsFile } = (await chrome.storage.local.get('cardsFile')) as { cardsFile: StoredCards };
+    for (const r of cardsFile.cards.find((c) => c.id === 'amex-gold')!.rules) {
+      if (r.capUsdPerYear !== undefined) r.capPeriod = 'year';
+      if (r.category === 'us_supermarket') Object.assign(r, { capPeriod: 'quarter', capGroup: 'grocery' });
+    }
+    await chrome.storage.local.set({ cardsFile });
+  });
+  const options = await openOptions(ext);
+  await editCard(options, 'amex-gold');
+  const row = options.locator('form[data-editor="amex-gold"] tr', { has: options.locator('[data-testid="rate-amex-gold-restaurant"]') });
+  await row.getByLabel('Cap ($, blank for none)').fill('');
+  await expect(row.getByLabel('Cap resets')).toBeDisabled();
+  const grocery = options.locator('form[data-editor="amex-gold"] tr', { has: options.locator('[data-testid="rate-amex-gold-us_supermarket"]') });
+  await grocery.getByLabel('Cap ($, blank for none)').fill(''); // cleared to retype
+  await grocery.getByLabel('Cap ($, blank for none)').fill('30000');
+  await expect(grocery.getByLabel('Cap resets')).toHaveValue('quarter');
+  await options.locator('[data-testid="toggle-amex-gold"]').click(); // from the card's row, editor still open
+  await expect(options.locator('#status')).toContainText('Amex Gold turned off');
+  await options.locator('[data-testid="save-card"]').click();
+  await expect(options.locator('#status')).toContainText('Saved Amex Gold');
+  const gold = ((await storage(ext, 'cardsFile')) as StoredCards).cards.find((c) => c.id === 'amex-gold')!;
+  const restaurant = gold.rules.find((r) => r.category === 'restaurant')!;
+  expect(restaurant).not.toHaveProperty('capUsdPerYear');
+  expect(restaurant).not.toHaveProperty('capPeriod');
+  expect(gold.rules.find((r) => r.category === 'us_supermarket')).toMatchObject({ capUsdPerYear: 30000, capPeriod: 'quarter', capGroup: 'grocery' });
+  expect(gold.enabled).toBe(false);
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
 test('options: exporting and re-importing cards.json changes nothing; Remove all cards can be undone', async () => {
   const ext = await launch(newProfile());
   const options = await openOptions(ext);

@@ -44,7 +44,7 @@ let package = Package(
         .testTarget(
             name: "CardPickerCoreTests",
             dependencies: ["CardPickerCore"],
-            resources: [.copy("Resources/ts_app.json")],
+            resources: [.copy("Resources/ts_app.json"), .copy("Resources/cards_main.json")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
     ]

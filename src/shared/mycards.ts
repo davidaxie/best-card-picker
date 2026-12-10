@@ -9,6 +9,7 @@ import {
   findEntry,
   hasUpdate,
   keepMine,
+  linkCatalog,
   markEdited,
   setQuarterActive,
   uniqueCardId,
@@ -18,7 +19,7 @@ import {
   type CatalogEntry,
   type CatalogFile,
 } from '../engine';
-import type { StoredState } from './state';
+import { splitLast4, type StoredState } from './state';
 
 /** The part of the stored state that My cards changes. */
 export type Wallet = Pick<StoredState, 'cardsFile' | 'capState' | 'last4' | 'pendingReview'>;
@@ -151,12 +152,28 @@ export function setEnabled(w: Wallet, id: string, on: boolean): Wallet {
  * Save from the card editor. A catalog card whose earn fields changed is
  * marked "Edited by you" (PRD 6.7); a new card is added at the end. `last4`
  * replaces the card's saved digits (null clears them). A currency without a
- * point value gets the catalog default.
+ * point value gets the catalog default. A rule without a cap loses its cap
+ * period and group. `opened` is the card as the editor
+ * opened it: Turn off or on from the card's row while the editor is open
+ * stays, unless "Use this card" was changed in the editor too.
  */
-export function saveCard(w: Wallet, card: Card, last4: string | null, catalog: CatalogFile | null): Wallet {
+export function saveCard(w: Wallet, card: Card, last4: string | null, catalog: CatalogFile | null, opened?: Card): Wallet {
   const i = w.cardsFile.cards.findIndex((c) => c.id === card.id);
   const saved = clone(card);
   delete saved.last4;
+  // A cap period or group without an amount fails the validator. The editor
+  // keeps them while the amount is cleared to be retyped, so a quarterly cap
+  // stays quarterly; they go here, at Save, as AppData.save does on iPhone.
+  for (const r of saved.rules) {
+    if (r.capUsdPerYear !== undefined) continue;
+    delete r.capPeriod;
+    delete r.capGroup;
+  }
+  const stored = w.cardsFile.cards[i];
+  if (stored && opened && (saved.enabled !== false) === (opened.enabled !== false)) {
+    if (stored.enabled === false) saved.enabled = false;
+    else delete saved.enabled;
+  }
   const cards = [...w.cardsFile.cards];
   const capState = i >= 0 ? carryCapState(w.capState, cards[i]!, saved) : w.capState;
   if (i >= 0) cards[i] = markEdited(cards[i]!, saved);
@@ -177,6 +194,27 @@ export function applyCatalogTo(w: Wallet, id: string, catalog: CatalogFile, choi
   const updated = applyCatalog(card, entry, choices ?? card.catalogChoices);
   const next = { ...withCard(w, id, () => updated), capState: carryCapState(w.capState, card, updated) };
   return clearReview({ ...next, cardsFile: fillPointValue(next.cardsFile, updated.currency, catalog) }, id);
+}
+
+/**
+ * Replace the card rules with an imported cards.json that passed validation,
+ * as AppModel.importCards does on iPhone. Last digits in the file move to
+ * their own storage. Cap switches, saved digits and Review flags stay for card
+ * ids that still exist, and a card the import links to the catalog with
+ * different rules waits for Review too. `differs` counts those new links.
+ */
+export function importCards(w: Wallet, file: CardsFile, catalog: CatalogFile): { wallet: Wallet; differs: number } {
+  const split = splitLast4(file);
+  const link = linkCatalog(split.cardsFile, catalog);
+  const ids = new Set(link.file.cards.map((c) => c.id));
+  const kept = <T>(map: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(map).filter(([id]) => ids.has(id)));
+  const pendingReview = w.pendingReview.filter((id) => ids.has(id));
+  const differs = link.linked.filter((l) => l.differs).map((l) => l.cardId);
+  for (const id of differs) if (!pendingReview.includes(id)) pendingReview.push(id);
+  return {
+    wallet: { cardsFile: link.file, capState: kept(w.capState), last4: kept({ ...w.last4, ...split.last4 }), pendingReview },
+    differs: differs.length,
+  };
 }
 
 /** Keep mine: no prompt until the catalog's next revision. */

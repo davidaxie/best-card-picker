@@ -169,3 +169,27 @@ No change to `cards.json`, `catalog.json` or the engine. Stored app state gains 
 **New files**
 - `scripts/catalog-report.mjs` and `data/CATALOG_CHANGES.md` (PRD 9.5); see the README's catalog refresh checklist. Its revision check compares earn fields only (rule rates, caps, dates, network, currency, fees, perk categories, answers, and the quarters both versions have): notes, verify flags, perk reasons, labels and adding or dropping a quarter need no bump. Its verify and dated-rule lists include rules inside quarters and answers.
 - `ios/scripts/parity/app.test.ts` writes `ts_app.json`: every catalog entry's facts, fee, status, source line, unconfirmed fields, card face and alias matches, plus cap switch, currency, pick and rounding text. `AppParityTests.swift` checks the iPhone shows the same words and colours.
+
+## 2026-12-10 (catalog session): review fixes before merge (both apps)
+
+Who asked: the coordinator's review of `feature/card-catalog` at 0dbf350.
+
+**Data files**
+- The merchant entries the bundled `data/cards.json` carried move to `data/merchants.json`: `costco` and `costco.com` (category `costco`), `costco gasoline` (`costco_gas`), `united.com` (`airline_united`), with the same networks and note. `data/cards.json` now holds David's six cards and no `merchants` list, so a fresh install (whose card file never had one) knows Costco: Visa only in store, Visa and Mastercard on costco.com.
+- No schema change: a card file may still carry its own `merchants`, and those still win over merchants.json.
+
+**Migration (both apps, on load and on import)**
+- A stored or imported card file drops the four entries every build before the catalog stored, matched by `match` and old category: (`costco`, `wholesale_club`), (`costco gasoline`, `gas_ev`), (`costco.com`, `wholesale_club`), (`united.com`, `airline_united`). Any other merchant entry on `gas_ev` moves to `gas`. A list this empties is removed. TypeScript `migrateMerchants` in `src/engine/merchant.ts`, Swift `CardsFile.migratingMerchants()`. Without this, an update kept `gas_ev` on a merchant (every editor Save then failed validation), and the old entries outranked merchants.json, so Costco Anywhere's `costco` and `costco_gas` rules never applied.
+- Remembered categories (extension per-site, iPhone per-place and saved places) come up to date. Saved places kept the category the merchant lists gave them when saved (on main a saved Costco was `wholesale_club`, Costco Gasoline `gas_ev`), and an explicit category beats the merchant's. So where the merchant lists (and on iPhone, the brand list) now know the site or place under a category inside the stored one, that one is used: Costco becomes `costco`, Costco Gasoline `costco_gas`, a charger on `gas_ev` `ev_charging`, Whole Foods on `us_supermarket` `whole_foods`. Rules on the stored category still apply through the parent chain. Otherwise the stored category stays, except `gas_ev`, which becomes `gas`.
+
+**Behaviour**
+- iPhone answers (arrival alert, Siri, Shortcuts, Here, the tiles) leave out a quarterly or monthly cap switch from an earlier period even before the app comes to the front to clear it: `AppData.options(today:)` rolls them. The stored switch clears at the next roll, as before.
+- Card editors (both apps): Save drops the cap period and group of a rule whose cap is blank. The editors keep them while the amount is cleared to be retyped, so a quarterly cap stays quarterly. Before, the extension kept a catalog rule's explicit `"capPeriod": "year"` and Save failed; the iPhone dropped them on every keystroke.
+- Extension card editor: turning a card off or on from its row while its editor is open is kept at Save, unless "Use this card" was changed in the editor too.
+- Extension import keeps Review flags and cap switches for card ids still in the file, as the iPhone does, plus Review for newly linked cards that differ. Saved last digits for those ids stay too (the iPhone keeps digits inside each card, so its import takes them from the file).
+- The card-number check (both apps) leaves out real YYYY-MM-DD dates that touch no other digit, so "2026-10-01 - 2026-12-31" in a note is allowed. Twelve or more remaining digits with only spaces and dashes between them are still refused. TypeScript `looksLikeCardNumber` replaces `CARD_NUMBER_RE`; Swift `containsCardNumber` and `redactCardNumbers` follow the same steps.
+
+**Tests**
+- Golden tests: same 71 cases and results (the golden runs already load merchants.json); one description fixed.
+- New fixture `tests/fixtures/cards-main.json` (main's bundled card file), copied for the Swift tests by `ios/scripts/sync-shared-data.sh`. Migration and import tests start from it in both apps.
+- `ts_last_digits.json` gains a `cardNumbers` list (looksLikeCardNumber and redactCardNumbers on date ranges and made-up card-shaped runs) that the Swift tests check word for word.

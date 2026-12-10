@@ -1,7 +1,8 @@
 // Everything the extension stores. chrome.storage.local only (never sync).
 import fixtureCards from '../../data/cards.json';
-import { linkCatalog, rollCapPeriods, type CatalogFile } from '../engine';
-import type { CapState, CardsFile, Category } from '../engine';
+import bundledMerchants from '../../data/merchants.json';
+import { categoryChain, linkCatalog, migrateMerchants, resolveMerchant, rollCapPeriods, type CatalogFile } from '../engine';
+import type { CapState, CardsFile, Category, Merchant, MerchantsFile } from '../engine';
 import { BUNDLED_CATALOG } from './catalog';
 
 export interface Settings {
@@ -66,28 +67,52 @@ export const STATE_KEYS = ['cardsFile', 'siteCategories', 'siteForeign', 'capSta
 /** Keys a migration may rewrite. */
 type MigratedKeys = 'cardsFile' | 'siteCategories' | 'capState' | 'pendingReview';
 
+const BUNDLED_MERCHANTS = (bundledMerchants as MerchantsFile).merchants;
+
+/**
+ * A remembered site category brought up to date, the same rule as
+ * AppData.purchaseCategory for places on iPhone. An explicit category beats
+ * the merchant's, so where the merchant lists now know the site under a
+ * category inside the stored one, that one is used (costco.com on
+ * "wholesale_club" becomes "costco", a charger on "gas_ev" becomes
+ * "ev_charging"); rules on the stored category still apply through the parent
+ * chain. Otherwise the stored category stays, except the old umbrella
+ * "gas_ev", which becomes "gas".
+ */
+function siteCategory(stored: Category, known: Category | undefined): Category {
+  if (known && known !== stored && categoryChain(known).includes(stored)) return known;
+  return stored === 'gas_ev' ? 'gas' : stored;
+}
+
 /**
  * Brings stored data up to date with the catalog, the same steps as
  * AppData.migrate and the cap roll on the iPhone:
+ * - the merchant entries every card file carried before the catalog go
+ *   (merchants.json has them now; see migrateMerchants);
  * - cards from before the catalog link to their entry; one whose rules differ
  *   waits for Review;
- * - per-site choices of the old umbrella "gas_ev" become "gas";
+ * - per-site choices come up to date (see siteCategory);
  * - quarterly and monthly cap switches from an earlier period clear.
  * Pure. Returns only the keys that changed.
  */
-export function migrateState(state: StoredState, catalog: CatalogFile, today: string): Partial<Pick<StoredState, MigratedKeys>> {
+export function migrateState(
+  state: StoredState,
+  catalog: CatalogFile,
+  today: string,
+  merchants: Merchant[] = BUNDLED_MERCHANTS,
+): Partial<Pick<StoredState, MigratedKeys>> {
   const out: Partial<Pick<StoredState, MigratedKeys>> = {};
-  const link = linkCatalog(state.cardsFile, catalog);
-  if (link.linked.length) {
-    out.cardsFile = link.file;
-    const review = [...state.pendingReview];
-    for (const l of link.linked) if (l.differs && !review.includes(l.cardId)) review.push(l.cardId);
-    if (review.length !== state.pendingReview.length) out.pendingReview = review;
-  }
-  if (Object.values(state.siteCategories).includes('gas_ev')) {
-    out.siteCategories = Object.fromEntries(Object.entries(state.siteCategories).map(([d, c]) => [d, c === 'gas_ev' ? 'gas' : c]));
-  }
-  const capState = rollCapPeriods(state.capState, (out.cardsFile ?? state.cardsFile).cards, today);
+  const fixed = migrateMerchants(state.cardsFile);
+  const link = linkCatalog(fixed, catalog);
+  const cardsFile = link.linked.length ? link.file : fixed;
+  if (cardsFile !== state.cardsFile) out.cardsFile = cardsFile;
+  const review = [...state.pendingReview];
+  for (const l of link.linked) if (l.differs && !review.includes(l.cardId)) review.push(l.cardId);
+  if (review.length !== state.pendingReview.length) out.pendingReview = review;
+  const lists = [cardsFile.merchants ?? [], merchants];
+  const sites = Object.entries(state.siteCategories).map(([site, c]) => [site, siteCategory(c, resolveMerchant(site, lists)?.category)] as const);
+  if (sites.some(([site, c]) => c !== state.siteCategories[site])) out.siteCategories = Object.fromEntries(sites);
+  const capState = rollCapPeriods(state.capState, cardsFile.cards, today);
   if (capState !== state.capState) out.capState = capState;
   return out;
 }

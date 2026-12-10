@@ -83,17 +83,131 @@ struct MyCardsTests {
         #expect(d.cardsFile.cards[bce].rules.contains { $0.category == "gas_ev" }, "Keep mine keeps the rules")
     }
 
-    @Test func gasEvPlaceChoicesMoveToGas() {
+    /// Remembered "gas and EV charging" choices move to EV charging at a place
+    /// the merchant or brand lists know as a charger, else to gas: after
+    /// 2027-01-24 the AA card's EV charging rule applies there, and Blue Cash
+    /// Everyday's gas 3% (its terms exclude EV charging) does not.
+    @Test func gasEvPlaceChoicesSplitIntoGasAndCharging() {
         var d = AppData.fixture()
-        d.placeCategories = ["shell|1.0|2.0": "gas_ev", "cafe|1.0|2.0": "restaurant"]
+        d.placeCategories = ["shell|1.0|2.0": "gas_ev", "cafe|1.0|2.0": "restaurant", "chargepoint|1.0|2.0": "gas_ev",
+                             "tesla supercharger|1.0|2.0": "gas_ev"]
         d.savedPlaces = [SavedPlace(name: "Shell", latitude: 1, longitude: 2, category: "gas_ev"),
-                         SavedPlace(name: "Cafe", latitude: 1, longitude: 2, category: "restaurant")]
+                         SavedPlace(name: "Cafe", latitude: 1, longitude: 2, category: "restaurant"),
+                         SavedPlace(name: "EVgo", latitude: 1, longitude: 2, category: "gas_ev"),
+                         SavedPlace(name: "Mall garage", latitude: 1, longitude: 2, category: "gas_ev", merchant: "Electrify America")]
         let changed4 = d.migrate(catalog: nil)
         #expect(changed4)
-        #expect(d.placeCategories == ["shell|1.0|2.0": "gas", "cafe|1.0|2.0": "restaurant"])
-        #expect(d.savedPlaces.map(\.category) == ["gas", "restaurant"])
+        #expect(d.placeCategories == ["shell|1.0|2.0": "gas", "cafe|1.0|2.0": "restaurant", "chargepoint|1.0|2.0": "ev_charging",
+                                      "tesla supercharger|1.0|2.0": "ev_charging"])
+        #expect(d.savedPlaces.map(\.category) == ["gas", "restaurant", "ev_charging", "ev_charging"])
         let changed5 = d.migrate(catalog: nil)
         #expect(!changed5)
+        #expect(PlaceKey.name(PlaceKey.make(name: "A|B", latitude: 1, longitude: 2)) == "a|b")
+    }
+
+    /// Saved places kept the category the merchant lists gave them when saved
+    /// (on main, Costco was "wholesale_club" and Costco Gasoline "gas_ev"), and
+    /// an explicit category beats the merchant's. They move to the category
+    /// the lists now know, when it is inside the stored one, so Costco
+    /// Anywhere's Costco rules apply there; your own unrelated choice stays.
+    @Test func savedPlacesMoveToTheBrandCategory() throws {
+        var d = AppData.defaults(today: today)
+        _ = d.add(entry("costco-anywhere-visa"), choices: nil, catalog: catalog, today: today)
+        d.savedPlaces = [SavedPlace(name: "Costco Wholesale", latitude: 1, longitude: 2, category: "wholesale_club", merchant: "Costco"),
+                         SavedPlace(name: "Costco Gasoline", latitude: 1, longitude: 2, category: "gas_ev"),
+                         SavedPlace(name: "Costco", latitude: 1, longitude: 2, category: "restaurant")]
+        d.placeCategories = ["whole foods|1.0|2.0": "us_supermarket", "costco|1.0|2.0": "costco"]
+        d.migrate(catalog: catalog)
+        #expect(d.savedPlaces.map(\.category) == ["costco", "costco_gas", "restaurant"])
+        #expect(d.placeCategories == ["whole foods|1.0|2.0": "whole_foods", "costco|1.0|2.0": "costco"])
+        let store = try #require(d.answer(for: d.savedPlaces[0].context, today: today))
+        #expect(store.recommendation.category == "costco")
+        #expect(store.recommendation.rate == 2)
+        let gas = try #require(d.answer(for: d.savedPlaces[1].context, today: today))
+        #expect(gas.recommendation.rate == 5)
+        let changedAgain = d.migrate(catalog: catalog)
+        #expect(!changedAgain)
+    }
+
+    /// The card file builds before the catalog stored (always on iPhone),
+    /// read from the extension's tests/fixtures/cards-main.json.
+    func mainStoredCardsFile() throws -> CardsFile {
+        let url = try #require(Bundle.module.url(forResource: "cards_main", withExtension: "json"))
+        return try JSONDecoder().decode(CardsFile.self, from: Data(contentsOf: url))
+    }
+
+    /// An update from main: its stored Costco and United entries go, so the
+    /// file passes the validator again (every editor Save checks it), and
+    /// Costco answers come from merchants.json with Costco Anywhere's rules.
+    @Test func mainStoredMerchantsMigrate() throws {
+        var d = AppData.defaults(today: today)
+        d.cardsFile = try mainStoredCardsFile()
+        #expect(CardsValidator.validate(d.cardsFile).contains { $0.message.contains("gas_ev groups other categories") }, "main's file no longer validates as it is")
+        d.migrate(catalog: catalog)
+        #expect(d.cardsFile.merchants == nil)
+        #expect(CardsValidator.validate(d.cardsFile).isEmpty)
+        #expect(d.pendingReview == ["citi-aa-platinum", "amex-blue-cash-everyday"], "main's gas_ev rules wait for Review")
+        _ = d.add(entry("costco-anywhere-visa"), choices: nil, catalog: catalog, today: today)
+        #expect(CardsValidator.validate(d.cardsFile).isEmpty)
+        let gas = try #require(d.answer(for: PurchaseContext(merchant: "Costco Gasoline"), today: today))
+        #expect(gas.recommendation.category == "costco_gas")
+        #expect(gas.recommendation.ranked.first { $0.cardId == "costco-anywhere-visa" }?.rate == 5)
+        let store = try #require(d.answer(for: PurchaseContext(merchant: "Costco"), today: today))
+        #expect(store.recommendation.category == "costco")
+        #expect(store.recommendation.ranked.first { $0.cardId == "costco-anywhere-visa" }?.rate == 2)
+        let changedAgain = d.migrate(catalog: catalog)
+        #expect(!changedAgain, "a second launch changes nothing")
+    }
+
+    /// Re-importing an export made before the catalog works: the old entries
+    /// go before the checks.
+    @Test func mainExportImports() throws {
+        let url = try #require(Bundle.module.url(forResource: "cards_main", withExtension: "json"))
+        let file = try CardsValidator.decode(Data(contentsOf: url))
+        #expect(file.merchants == nil)
+        #expect(file.cards.count == 6)
+    }
+
+    /// A fresh install has no merchant entries of its own: the Costco tile,
+    /// Siri's Costco answer and costco.com use merchants.json, which keeps
+    /// Amex out at Costco.
+    @Test func freshInstallKnowsCostco() throws {
+        var d = AppData.defaults(today: today)
+        for id in ["amex-gold", "chase-freedom-unlimited"] { _ = d.add(entry(id), choices: nil, catalog: catalog, today: today) }
+        let store = try #require(d.answer(for: PurchaseContext(merchant: "Costco"), today: today))
+        #expect(store.recommendation.category == "costco")
+        #expect(store.recommendation.ranked.map(\.cardId) == ["chase-freedom-unlimited"])
+        let online = try #require(d.answer(for: PurchaseContext(merchant: "costco.com", channel: .online), today: today))
+        #expect(online.recommendation.category == "costco")
+        #expect(online.recommendation.ranked.map(\.cardId) == ["chase-freedom-unlimited"])
+    }
+
+    /// The editor keeps a cap's period and group while its amount is cleared to
+    /// be retyped; Save drops them only if the amount is still blank.
+    @Test func saveDropsCapFieldsWithoutAnAmount() throws {
+        var d = AppData.defaults(today: today)
+        var gold = d.add(entry("amex-gold"), choices: nil, catalog: catalog, today: today).card
+        let i = try #require(gold.rules.firstIndex { $0.category == "restaurant" })
+        #expect(gold.rules[i].capPeriod == .year)
+        gold.rules[i].capUsdPerYear = nil
+        gold.rules[i].capGroup = "dining"
+        d.save(gold, catalog: catalog)
+        let saved = try #require(d.cardsFile.cards.first { $0.id == gold.id }?.rules[i])
+        #expect(saved.capPeriod == nil && saved.capGroup == nil)
+        #expect(CardsValidator.validate(d.cardsFile).isEmpty)
+        let bofa = d.add(entry("bofa-customized-cash"), choices: nil, catalog: catalog, today: today).card
+        d.save(bofa, catalog: catalog)
+        let quarterly = try #require(d.cardsFile.cards.first { $0.id == bofa.id }?.rules.first { $0.capPeriod != nil })
+        #expect(quarterly.capPeriod == .quarter && quarterly.capGroup == "q" && quarterly.capUsdPerYear == 2500)
+    }
+
+    @Test func migratingMerchantsKeepsYourOwnEntries() {
+        let mine = Merchant(match: "costco", category: "us_supermarket")
+        let file = CardsFile(version: 1, updated: today, pointValuesCents: [:], cards: [],
+                             merchants: [mine, Merchant(match: "my charger", category: "gas_ev"), Merchant(match: "united.com", category: "airline_united")])
+        #expect(file.migratingMerchants().merchants == [mine, Merchant(match: "my charger", category: "gas")])
+        let clean = CardsFile(version: 1, updated: today, pointValuesCents: [:], cards: [], merchants: [mine])
+        #expect(clean.migratingMerchants() == clean)
     }
 
     /// An AppData file written before this release has no pendingReview key.
@@ -365,6 +479,21 @@ struct MyCardsTests {
         d.rollCaps(today: "2027-01-01")
         #expect(!Caps.isOn(d.capState, sw))
         #expect(d.capState.isEmpty)
+    }
+
+    /// The arrival alert, Siri and Shortcuts answer without the app coming to
+    /// the front, so a monthly cap marked in December must not count in January.
+    @Test func backgroundAnswersIgnoreAnEarlierPeriodsCap() throws {
+        var d = AppData.defaults(today: "2026-12-20")
+        let card = d.add(entry("citi-custom-cash"), choices: nil, catalog: catalog, today: "2026-12-20").card
+        let sw = try #require(d.capSwitches(today: "2026-12-20").first)
+        d.setCapSwitch(sw, reached: true, today: "2026-12-20")
+        let restaurant = PurchaseContext(category: "restaurant")
+        #expect(d.answer(for: restaurant, today: "2026-12-28")?.recommendation.rate == 1)
+        let january = try #require(d.answer(for: restaurant, today: "2027-01-03"))
+        #expect(january.card.id == card.id)
+        #expect(january.recommendation.rate == 5)
+        #expect(d.capState[card.id] != nil, "answering leaves the stored switch for the next roll")
     }
 
     // MARK: Card faces

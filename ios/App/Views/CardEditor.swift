@@ -130,9 +130,9 @@ struct RuleEditor: View {
             NumberField(title: "Cap ($, blank for none)", value: Binding(
                 get: { rule.capUsdPerYear ?? 0 },
                 set: {
+                    // A blank amount keeps the period and group while it is retyped;
+                    // AppData.save drops them if it is still blank at Save.
                     rule.capUsdPerYear = $0 > 0 ? $0 : nil
-                    // A period or group without an amount is refused at Save.
-                    if rule.capUsdPerYear == nil { rule.capPeriod = nil; rule.capGroup = nil }
                 }))
             if rule.capUsdPerYear != nil {
                 Picker("Cap resets", selection: Binding(get: { rule.capPeriod ?? .year }, set: { rule.capPeriod = $0 == .year ? nil : $0 })) {

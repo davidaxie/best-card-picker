@@ -25,7 +25,7 @@ import handChecked from '../data/catalog_tests.json';
 import cardsSchema from '../data/cards.schema.json';
 import catalogSchema from '../data/catalog.schema.json';
 import catalogFixture from './fixtures/catalog-fixture.json';
-import { CARD_NUMBER_RE } from '../src/engine/validate';
+import { looksLikeCardNumber } from '../src/engine/validate';
 
 const path = process.env.CATALOG_PATH ?? new URL('../data/catalog.json', import.meta.url).pathname;
 const raw: unknown = JSON.parse(readFileSync(path, 'utf8'));
@@ -79,7 +79,7 @@ describe('data/catalog.json', () => {
     const all = strings(raw);
     expect(all.length).toBeGreaterThan(1000);
     // The rule both apps use: 12 digits or more, spaces and dashes between them skipped.
-    expect(all.filter(([, s]) => CARD_NUMBER_RE.test(s))).toEqual([]);
+    expect(all.filter(([, s]) => looksLikeCardNumber(s))).toEqual([]);
   });
 
   it('has 56 personal cards with unique names', () => {

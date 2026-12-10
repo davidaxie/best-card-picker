@@ -53,30 +53,51 @@ extension AppData {
 
     // MARK: Migration
 
-    /// On launch and after an import: link cards to the catalog (PRD 7.6)
-    /// and move remembered "gas and EV charging" place choices to gas, now
-    /// that the two are separate categories (Q14). Returns true if anything changed.
+    /// On launch and after an import: drop the merchant entries card files
+    /// carried before the catalog (merchants.json has them now), link cards
+    /// to the catalog (PRD 7.6), and bring remembered place categories up to
+    /// date (see purchaseCategory). The same steps as migrateState in
+    /// src/shared/state.ts. Returns true if anything changed.
     @discardableResult
-    public mutating func migrate(catalog: CatalogFile?) -> Bool {
+    public mutating func migrate(catalog: CatalogFile?, brands: @autoclosure () -> BrandIndex = .shared) -> Bool {
         let before = self
+        cardsFile = cardsFile.migratingMerchants()
         if let catalog {
             let result = Catalog.link(cardsFile, catalog: catalog)
             cardsFile = result.file
             for link in result.linked where link.differs { markForReview(link.cardId) }
         }
-        placeCategories = placeCategories.mapValues(Self.purchaseCategory)
-        savedPlaces = savedPlaces.map { place in
-            var p = place
-            p.category = Self.purchaseCategory(place.category)
-            return p
+        if !placeCategories.isEmpty || !savedPlaces.isEmpty {
+            let engine = self.engine, brands = brands()
+            for (key, category) in placeCategories {
+                placeCategories[key] = Self.purchaseCategory(category, placeName: PlaceKey.name(key), engine: engine, brands: brands)
+            }
+            for i in savedPlaces.indices {
+                let place = savedPlaces[i]
+                savedPlaces[i].category = Self.purchaseCategory(place.category, placeName: place.merchant ?? place.name, engine: engine, brands: brands)
+            }
         }
         return self != before
     }
 
-    /// A stored place category as a purchase category: the old umbrella
-    /// "gas_ev" becomes "gas".
-    public static func purchaseCategory(_ category: String) -> String {
-        category == "gas_ev" ? "gas" : category
+    /// The umbrella that joined gas and EV charging before Q14 split them.
+    static let oldGasCategory = "gas_ev"
+
+    /// A remembered place category brought up to date. Saved places kept the
+    /// category the merchant lists gave them when saved, and an explicit
+    /// category beats the merchant's, so where the merchant or brand lists
+    /// (in the order PlaceCategoryMapper uses) now know the place under a
+    /// category inside the stored one, that one is used: a saved Costco on
+    /// "wholesale_club" becomes "costco", Costco Gasoline on "gas_ev" becomes
+    /// "costco_gas", a charger on "gas_ev" becomes "ev_charging". Rules on the
+    /// stored category still apply through the parent chain. Otherwise the
+    /// stored category stays, except the old umbrella "gas_ev", which becomes "gas".
+    public static func purchaseCategory(_ category: String, placeName: String?, engine: Engine, brands: BrandIndex) -> String {
+        if let placeName, let known = (engine.merchant(for: placeName) ?? brands.lookup(placeName))?.category,
+           known != category, Categories.chain(known).contains(category) {
+            return known
+        }
+        return category == oldGasCategory ? "gas" : category
     }
 
     public func needsReview(_ cardId: String) -> Bool { pendingReview?.contains(cardId) == true }
@@ -154,6 +175,14 @@ extension AppData {
     /// marked "Edited by you" (PRD 6.7). A currency without a point value gets
     /// the catalog default.
     public mutating func save(_ card: Card, catalog: CatalogFile?) {
+        var card = card
+        // A cap period or group without an amount fails the validator. The
+        // editor keeps them while the amount is cleared to be retyped, so a
+        // quarterly cap stays quarterly; they go here, at Save.
+        for i in card.rules.indices where card.rules[i].capUsdPerYear == nil {
+            card.rules[i].capPeriod = nil
+            card.rules[i].capGroup = nil
+        }
         if let i = cardsFile.cards.firstIndex(where: { $0.id == card.id }) {
             capState = Caps.carry(capState, before: cardsFile.cards[i], after: card)
             cardsFile.cards[i] = Catalog.markEdited(before: cardsFile.cards[i], after: card)

@@ -44,7 +44,7 @@ export async function saveEditor(ctx: Ctx, ed: EditorState): Promise<boolean> {
     errors.push(`${ed.draft.name || 'This card'}: ${digits.error}`);
     ed.last4 = ''; // a pasted card number leaves the page at once
   }
-  const wallet = saveCard(walletOf(ctx.state), { ...clone(ed.draft), name: ed.draft.name.trim() }, digits.digits, ctx.catalog);
+  const wallet = saveCard(walletOf(ctx.state), { ...clone(ed.draft), name: ed.draft.name.trim() }, digits.digits, ctx.catalog, ed.original);
   if (!errors.length) {
     const result = validateCardsFile({ ...wallet.cardsFile, updated: ctx.today() });
     errors.push(...result.errors);
@@ -105,6 +105,7 @@ function ruleRow(card: Card, rule: Rule, i: number, redraw: () => void): HTMLTab
     h('td', {}, categorySelect(rule.category, (c) => (rule.category = c), { 'aria-label': 'Category' }), dates ? h('div', { class: 'muted small' }, `Applies ${dates}`) : null),
     h('td', {}, numberInput(rule.rate, (v) => (rule.rate = v ?? NaN), { step: '0.5', min: '0', 'aria-label': `Rate (${unit})`, 'data-testid': `rate-${card.id}-${rule.category}` })),
     h('td', {}, numberInput(rule.capUsdPerYear, (v) => {
+      // Blank keeps the period and group while the amount is retyped; saveCard drops them if it is still blank.
       if (v === undefined) delete rule.capUsdPerYear;
       else rule.capUsdPerYear = v;
       period.disabled = v === undefined;

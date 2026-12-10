@@ -7,6 +7,7 @@ import {
   capSwitchOn,
   changeLines,
   instantiate,
+  migrateMerchants,
   recommend,
   rollCapPeriods,
   setCapSwitch,
@@ -15,7 +16,10 @@ import {
   type CardsFile,
   type CatalogFile,
   type Category,
+  type MerchantsFile,
 } from '../src/engine';
+import merchantsData from '../data/merchants.json';
+import cardsMain from './fixtures/cards-main.json';
 import { cardArt, contrast, CUSTOM_COLOR, entryArt, artLabel, networkText, parseHex } from '../src/shared/art';
 import { BUNDLED_CATALOG } from '../src/shared/catalog';
 import { decide } from '../src/shared/decide';
@@ -23,6 +27,7 @@ import {
   addCard,
   applyCatalogTo,
   cardsWithUpdates,
+  importCards,
   keepMineFor,
   newCustomCard,
   removeCards,
@@ -34,6 +39,7 @@ import {
   type Wallet,
 } from '../src/shared/mycards';
 import { clearAllData, defaultState, emptyCardsFile, fixtureCardsFile, loadState, migrateState, onInstalledState, type StoredState } from '../src/shared/state';
+import { exportCardsJson, importCardsJson } from '../src/shared/io';
 import { hasEnabledCards } from '../src/shared/view';
 
 const catalog = BUNDLED_CATALOG;
@@ -54,6 +60,13 @@ function linked(): Wallet {
 function empty(): Wallet {
   const s = defaultState(TODAY);
   return { cardsFile: s.cardsFile, capState: {}, last4: {}, pendingReview: [] };
+}
+
+const merchants = merchantsData as MerchantsFile;
+
+/** What builds before the catalog stored: the bundled cards.json of main, Costco and United entries included. */
+function mainState(): StoredState {
+  return { ...defaultState(TODAY), cardsFile: structuredClone(cardsMain) as CardsFile };
 }
 
 function pick(file: CardsFile, category: Category, date: string): string | null {
@@ -98,11 +111,66 @@ describe('fresh install and migration', () => {
     expect(card(w, 'amex-blue-cash-everyday')!.rules.some((r) => r.category === 'gas_ev')).toBe(true);
   });
 
-  it('per-site gas_ev choices move to gas', () => {
-    const s = { ...fixtureState(), siteCategories: { 'shell.com': 'gas_ev' as const, 'cafe.com': 'restaurant' as const } };
+  it('per-site choices move to the category the merchant lists now know, inside the stored one; other gas_ev ones to gas', () => {
+    const siteCategories = {
+      'shell.com': 'gas_ev', 'cafe.com': 'restaurant', 'chargepoint.com': 'gas_ev', 'www.evgo.com': 'gas_ev',
+      'costco.com': 'wholesale_club', 'amazon.com': 'us_online_retail', 'target.com': 'restaurant',
+    } as const;
+    const s = { ...fixtureState(), siteCategories };
     const m = migrateState(s, catalog, TODAY);
-    expect(m.siteCategories).toEqual({ 'shell.com': 'gas', 'cafe.com': 'restaurant' });
+    expect(m.siteCategories).toEqual({
+      'shell.com': 'gas', 'cafe.com': 'restaurant', 'chargepoint.com': 'ev_charging', 'www.evgo.com': 'ev_charging',
+      'costco.com': 'costco', 'amazon.com': 'amazon', 'target.com': 'restaurant', // your own unrelated choice stays
+    });
     expect(migrateState({ ...s, ...m }, catalog, TODAY).siteCategories).toBeUndefined();
+    expect(migrateState({ ...fixtureState(), siteCategories: { 'cafe.com': 'restaurant' } }, catalog, TODAY).siteCategories).toBeUndefined();
+  });
+
+  it("an install from main: its stored Costco and United entries go, cards save again, and Costco Anywhere's rules apply", () => {
+    const s = mainState();
+    expect(validateCardsFile(s.cardsFile).errors.join()).toContain('"gas_ev" groups other categories');
+    const m = migrateState(s, catalog, TODAY);
+    expect('merchants' in m.cardsFile!).toBe(false);
+    expect(validateCardsFile(m.cardsFile!).ok).toBe(true);
+    expect(m.pendingReview).toEqual(['citi-aa-platinum', 'amex-blue-cash-everyday']); // main's gas_ev rules
+    expect(migrateState({ ...s, ...m }, catalog, TODAY)).toEqual({});
+    let w: Wallet = { cardsFile: m.cardsFile!, capState: {}, last4: {}, pendingReview: m.pendingReview! };
+    w = addCard(w, entry('costco-anywhere-visa'), undefined, catalog, TODAY).wallet;
+    const gold = structuredClone(card(w, 'amex-gold')!);
+    gold.name = 'My Gold';
+    expect(validateCardsFile(saveCard(w, gold, null, catalog).cardsFile).ok).toBe(true); // what the editor checks at Save
+    const gas = recommend(w.cardsFile, merchants, { merchant: 'Costco Gasoline', channel: 'in_store', date: TODAY });
+    expect(gas.category).toBe('costco_gas');
+    expect(gas.ranked.find((r) => r.cardId === 'costco-anywhere-visa')?.rate).toBe(5);
+    const store = recommend(w.cardsFile, merchants, { merchant: 'Costco', channel: 'in_store', date: TODAY });
+    expect(store.category).toBe('costco');
+    expect(store.ranked.find((r) => r.cardId === 'costco-anywhere-visa')?.rate).toBe(2);
+  });
+
+  it("an export from main imports: its old merchant entries go before the checks", () => {
+    const r = importCardsJson(JSON.stringify(cardsMain));
+    expect(r.ok, r.ok ? '' : r.errors.join()).toBe(true);
+    expect('merchants' in r.value!).toBe(false);
+    expect(importCardsJson('[1]').ok).toBe(false);
+  });
+
+  it('a fresh install knows Costco from merchants.json: Visa only in store, no Amex on costco.com', () => {
+    let w = empty();
+    for (const id of ['amex-gold', 'chase-freedom-unlimited']) w = addCard(w, entry(id), undefined, catalog, TODAY).wallet;
+    expect(w.cardsFile.merchants).toBeUndefined();
+    for (const [merchant, channel] of [['Costco', 'in_store'], ['costco.com', 'online']] as const) {
+      const r = recommend(w.cardsFile, merchants, { merchant, channel, date: TODAY });
+      expect(r.category, merchant).toBe('costco');
+      expect(r.ranked.map((x) => x.cardId), merchant).toEqual(['chase-freedom-unlimited']);
+    }
+  });
+
+  it("migrateMerchants keeps your own entries, moves a gas_ev one to gas, and changes nothing when there's nothing to do", () => {
+    const mine = { match: 'costco', category: 'us_supermarket' as const };
+    const file: CardsFile = { ...emptyCardsFile(TODAY), merchants: [mine, { match: 'my charger', category: 'gas_ev' }, { match: 'united.com', category: 'airline_united' }] };
+    expect(migrateMerchants(file).merchants).toEqual([mine, { match: 'my charger', category: 'gas' }]);
+    const clean: CardsFile = { ...emptyCardsFile(TODAY), merchants: [mine] };
+    expect(migrateMerchants(clean)).toBe(clean);
   });
 
   it('a quarterly cap switch from an earlier quarter clears on load; a yearly one stays', () => {
@@ -297,6 +365,65 @@ describe('edit, reset and update', () => {
     expect(reset.name).toBe('My Gold');
     expect(w.last4['amex-gold']).toBe('12345');
     expect(saveCard(w, reset, null, catalog).last4['amex-gold']).toBeUndefined();
+  });
+
+  it('turning a card off from its row while its editor is open stays off after Save', () => {
+    let w = linked();
+    const opened = structuredClone(card(w, 'amex-gold')!);
+    const draft = structuredClone(opened);
+    draft.name = 'My Gold';
+    w = setEnabled(w, 'amex-gold', false); // from the row, editor still open
+    w = saveCard(w, draft, null, catalog, opened);
+    expect(card(w, 'amex-gold')!.enabled).toBe(false);
+    expect(card(w, 'amex-gold')!.name).toBe('My Gold');
+    // "Use this card" changed in the editor wins.
+    const off = structuredClone(card(w, 'amex-gold')!);
+    const on = structuredClone(off);
+    delete on.enabled;
+    expect('enabled' in card(saveCard(w, on, null, catalog, off), 'amex-gold')!).toBe(false);
+  });
+
+  it("saving a rule with no cap drops its period and group, so a catalog card's cap can be removed", () => {
+    let w = addCard(empty(), entry('amex-gold'), undefined, catalog, TODAY).wallet;
+    const gold = structuredClone(w.cardsFile.cards[0]!);
+    const rule = gold.rules.find((r) => r.category === 'restaurant')!;
+    expect(rule.capPeriod).toBe('year');
+    delete rule.capUsdPerYear; // the cap field left blank
+    rule.capGroup = 'dining';
+    w = saveCard(w, gold, null, catalog, w.cardsFile.cards[0]);
+    const saved = card(w, gold.id)!.rules.find((r) => r.category === 'restaurant')!;
+    expect(saved).not.toHaveProperty('capPeriod');
+    expect(saved).not.toHaveProperty('capGroup');
+    expect(validateCardsFile(w.cardsFile).errors).toEqual([]);
+    expect(rule.capPeriod).toBe('year'); // the editor's draft is not changed
+    // A cap that is there keeps its period and group.
+    const bofa = addCard(empty(), entry('bofa-customized-cash'), undefined, catalog, TODAY).wallet;
+    const quarterly = card(saveCard(bofa, bofa.cardsFile.cards[0]!, null, catalog), bofa.cardsFile.cards[0]!.id)!.rules.find((r) => r.capPeriod);
+    expect(quarterly).toMatchObject({ capPeriod: 'quarter', capGroup: 'q', capUsdPerYear: 2500 });
+  });
+
+  it('importing your own export keeps Review flags, cap switches and digits for cards that are still there', () => {
+    const s = fixtureState();
+    const bce = s.cardsFile.cards.find((c) => c.id === 'amex-blue-cash-everyday')!;
+    bce.rules = bce.rules.map((r) => (r.category === 'gas' ? { ...r, category: 'gas_ev' } : r));
+    const m = migrateState(s, catalog, TODAY);
+    const w: Wallet = {
+      cardsFile: m.cardsFile!,
+      capState: { 'amex-gold': { restaurant: { reached: true } }, gone: { gas: { reached: true } } },
+      last4: { 'amex-gold': '0001', gone: '0002' },
+      pendingReview: [...m.pendingReview!, 'gone'],
+    };
+    expect(w.pendingReview).toEqual(['amex-blue-cash-everyday', 'gone']);
+    const exported = JSON.parse(exportCardsJson(w.cardsFile)) as CardsFile;
+    const { wallet, differs } = importCards(w, exported, catalog);
+    expect(differs).toBe(0); // already linked: nothing new differs
+    expect(wallet.pendingReview).toEqual(['amex-blue-cash-everyday']);
+    expect(wallet.capState).toEqual({ 'amex-gold': { restaurant: { reached: true } } });
+    expect(wallet.last4).toEqual({ 'amex-gold': '0001' });
+    // A file from before the catalog links on import; a card that differs waits for Review.
+    const fresh = importCards({ ...w, pendingReview: [] }, structuredClone(cardsMain) as CardsFile, catalog);
+    expect(fresh.differs).toBe(2);
+    expect(fresh.wallet.pendingReview).toEqual(['citi-aa-platinum', 'amex-blue-cash-everyday']);
   });
 
   it('saving a custom card fills its point value from the catalog, and a card.last4 never reaches the file', () => {

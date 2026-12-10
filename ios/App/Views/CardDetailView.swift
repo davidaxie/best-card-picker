@@ -275,7 +275,7 @@ struct CardDetailView: View {
     }
 
     private func pickSection(_ card: Card) -> some View {
-        var options = model.data.options
+        var options = model.data.options(today: today)
         if model.data.cardsFile.pointValuesCents[card.currency] == nil {
             // A currency you don't hold yet counts at the catalog default (the "estimate" above).
             options.pointValuesCents = (options.pointValuesCents ?? [:])

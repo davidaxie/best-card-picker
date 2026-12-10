@@ -7,7 +7,7 @@ import cardsSchema from '../data/cards.schema.json';
 import merchantsSchema from '../data/merchants.schema.json';
 import { CATEGORIES, validateCardsFile, validateMerchantsFile } from '../src/engine';
 import type { CardsFile } from '../src/engine';
-import { CARD_NUMBER_RE, redactCardNumbers } from '../src/engine/validate';
+import { looksLikeCardNumber, redactCardNumbers } from '../src/engine/validate';
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
@@ -65,10 +65,16 @@ describe('bundled data', () => {
       'airbnb.com': 'vacation_rental', 'vrbo.com': 'vacation_rental', 'amextravel.com': 'amex_travel_prepaid_hotel',
       'netflix.com': 'streaming', 'spotify.com': 'streaming', 'hulu.com': 'streaming', 'cvs.com': 'drugstore',
       'walgreens.com': 'drugstore', 'uber.com': 'rideshare_transit', 'lyft.com': 'rideshare_transit', 'hertz.com': 'rental_car',
-      'enterprise.com': 'rental_car',
+      'enterprise.com': 'rental_car', 'united.com': 'airline_united', 'costco.com': 'costco',
     };
     for (const [d, cat] of Object.entries(want)) expect(merchants.merchants.find((m) => m.match === d)?.category, d).toBe(cat);
-    expect(cards.merchants.find((m) => m.match === 'united.com')?.category).toBe('airline_united');
+  });
+  it('every bundled merchant is in merchants.json: the fixture cards.json carries none', () => {
+    expect('merchants' in cards).toBe(false);
+    const byMatch = new Map(merchants.merchants.map((m) => [m.match, m]));
+    expect(byMatch.get('costco')).toMatchObject({ category: 'costco', inStoreNetworks: ['visa'] });
+    expect(byMatch.get('costco gasoline')).toMatchObject({ category: 'costco_gas', inStoreNetworks: ['visa'] });
+    expect(byMatch.get('costco.com')).toMatchObject({ category: 'costco', onlineNetworks: ['visa', 'mastercard'] });
   });
   it('categories.json lists exactly the canonical categories', () => {
     expect(categories.categories.map((c) => c.id)).toEqual([...CATEGORIES]);
@@ -98,12 +104,23 @@ describe('validator rejects bad input', () => {
     const groups = ['4000', '0000', '0000']; // built at runtime: card-shaped, not a real number
     const shaped = [groups.join(''), groups.join('  '), groups.join('--'), groups.join(' - '), `${groups.join(' ')} 0002`];
     for (const text of shaped) {
-      expect(CARD_NUMBER_RE.test(`note ${text}`), text).toBe(true);
+      expect(looksLikeCardNumber(`note ${text}`), text).toBe(true);
       expect(redactCardNumbers(`a ${text} b`), text).toBe('a [card number removed] b');
     }
     for (const text of ['2026-12-10', '1-800-432-1000', 'ends 1234 - 56, 2026-12-10', '$50,000 a year', '12345678901']) {
-      expect(CARD_NUMBER_RE.test(text), text).toBe(false);
+      expect(looksLikeCardNumber(text), text).toBe(false);
       expect(redactCardNumbers(text)).toBe(text);
+    }
+  });
+  it('date ranges in a note are dates, not a card number; a card number beside a date still is', () => {
+    const c = clone(cards) as unknown as { cards: Record<string, unknown>[] };
+    c.cards[0]!.note = 'Bonus from 2026-10-01 - 2026-12-31, then 2027-01-01-2027-03-31';
+    expect(validateCardsFile(c).errors).toEqual([]);
+    const number = ['4000', '0000', '0000', '0002'].join(' '); // built at runtime: card-shaped, not a real number
+    expect(redactCardNumbers(`2026-10-01 ${number} 2026-12-31`)).toBe('2026-10-01 [card number removed] 2026-12-31');
+    // Not real dates, or touching other digits: still counted as digits.
+    for (const text of ['2026-13-01 - 2026-14-31', '2026-10-32 - 2026-12-32', '12026-10-01 - 12026-12-31', '2026-10-011 - 2026-12-311']) {
+      expect(looksLikeCardNumber(text), text).toBe(true);
     }
   });
   it('a field name that looks like a card number, without repeating it in the message', () => {

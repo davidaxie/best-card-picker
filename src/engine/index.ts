@@ -13,7 +13,7 @@ export {
   CATEGORY_INFO,
 } from './recommend';
 export type { CategoryInfo } from './recommend';
-export { resolveMerchant, normalizeName, toHost } from './merchant';
+export { resolveMerchant, normalizeName, toHost, migrateMerchants } from './merchant';
 export { validateCardsFile, validateMerchantsFile } from './validate';
 export type { ValidationResult } from './validate';
 export * from './catalog';

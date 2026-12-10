@@ -1,4 +1,4 @@
-import type { Merchant } from './types';
+import type { CardsFile, Merchant } from './types';
 
 /** Lowercase, drop apostrophes, turn every other non [a-z0-9] char into a space, collapse spaces. */
 export function normalizeName(s: string): string {
@@ -62,4 +62,48 @@ export function resolveMerchant(input: string | undefined, lists: Merchant[][]):
     }
   }
   return best;
+}
+
+/**
+ * The merchant entries every card file carried before the catalog (the
+ * bundled data/cards.json had them then). They now live in merchants.json,
+ * Costco under its own categories, so a stored or imported copy is dropped:
+ * left in place it would win over merchants.json, and "gas_ev" no longer
+ * passes the validator.
+ */
+const PRE_CATALOG_MERCHANTS: ReadonlyArray<{ match: string; category: string }> = [
+  { match: 'costco', category: 'wholesale_club' },
+  { match: 'costco gasoline', category: 'gas_ev' },
+  { match: 'costco.com', category: 'wholesale_club' },
+  { match: 'united.com', category: 'airline_united' },
+];
+
+/**
+ * A card file's own merchant list brought up to date, for stored data and
+ * imports: the entries builds before the catalog stored go, and any other
+ * entry on the old umbrella "gas_ev" moves to "gas". A list this empties is
+ * removed. Entries are read defensively, since an import runs this before
+ * validation. Returns the same file when nothing
+ * changes. Same steps as CardsFile.migratingMerchants() in Swift.
+ */
+export function migrateMerchants(file: CardsFile): CardsFile {
+  const list: unknown = file.merchants;
+  if (!Array.isArray(list)) return file;
+  let changed = false;
+  const kept: unknown[] = [];
+  for (const m of list) {
+    const entry = m && typeof m === 'object' ? (m as { match?: unknown; category?: unknown }) : null;
+    if (entry && PRE_CATALOG_MERCHANTS.some((old) => old.match === entry.match && old.category === entry.category)) {
+      changed = true;
+      continue;
+    }
+    if (entry?.category === 'gas_ev') {
+      kept.push({ ...entry, category: 'gas' });
+      changed = true;
+    } else kept.push(m);
+  }
+  if (!changed) return file;
+  const next: CardsFile = { ...file, merchants: kept as Merchant[] };
+  if (!kept.length) delete next.merchants;
+  return next;
 }

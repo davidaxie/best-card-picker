@@ -9,11 +9,15 @@ public enum CardsValidator {
 
     public static let networks: Set<String> = ["amex", "visa", "mastercard", "discover"]
 
+    /// An export from a build before the catalog carries the merchant entries
+    /// every card file had then (one on "gas_ev", which no longer validates),
+    /// so they are brought up to date before the checks, as the extension's
+    /// importCardsJson does.
     public static func decode(_ data: Data) throws -> CardsFile {
         try rejectCardNumbers(data)
         let file: CardsFile
         do {
-            file = try JSONDecoder().decode(CardsFile.self, from: data)
+            file = try JSONDecoder().decode(CardsFile.self, from: data).migratingMerchants()
         } catch {
             throw Problem(message: "Not a cards.json file: \(error.localizedDescription)")
         }
@@ -198,7 +202,8 @@ public enum CardsValidator {
     }
 
     /// Privacy rule 1: never accept anything that looks like a card number
-    /// (a run of 12 or more digits, allowing spaces or dashes between groups).
+    /// (a run of 12 or more digits, allowing spaces or dashes between groups;
+    /// real YYYY-MM-DD dates are left out, see containsCardNumber).
     public static func rejectCardNumbers(_ data: Data) throws {
         guard let text = String(data: data, encoding: .utf8) else { return }
         if containsCardNumber(text) {
@@ -210,16 +215,17 @@ public enum CardsValidator {
     /// so a pasted number never reaches the screen or a log (same idea as
     /// redactCardNumbers in src/engine/validate.ts).
     public static func redactCardNumbers(_ text: String) -> String {
+        let chars = Array(text), inDate = dateMask(chars)
         var out = "", run = "", gap = "", digits = 0
         func flush() {
             out += digits >= 12 ? "[card number removed]" : run
             out += gap
             run = ""; gap = ""; digits = 0
         }
-        for ch in text {
-            if ch.isASCII && ch.isNumber {
+        for (i, ch) in chars.enumerated() {
+            if isDigit(ch) && !inDate[i] {
                 run += gap; gap = ""; run.append(ch); digits += 1
-            } else if (ch == " " || ch == "-") && !run.isEmpty {
+            } else if (ch == " " || ch == "-") && !inDate[i] && !run.isEmpty {
                 gap.append(ch)
             } else {
                 flush(); out.append(ch)
@@ -229,13 +235,52 @@ public enum CardsValidator {
         return out
     }
 
+    /// Twelve or more digits with only spaces and dashes between them, real
+    /// YYYY-MM-DD dates left out, so "2026-10-01 - 2026-12-31" in a note is
+    /// two dates. Same rule as looksLikeCardNumber in src/engine/validate.ts.
     public static func containsCardNumber(_ text: String) -> Bool {
+        let chars = Array(text), inDate = dateMask(chars)
         var digits = 0
-        for ch in text {
-            if ch.isASCII && ch.isNumber { digits += 1; if digits >= 12 { return true } }
+        for (i, ch) in chars.enumerated() {
+            if inDate[i] { digits = 0 }
+            else if isDigit(ch) { digits += 1; if digits >= 12 { return true } }
             else if ch == " " || ch == "-" { continue }
             else { digits = 0 }
         }
         return false
+    }
+
+    static func isDigit(_ ch: Character) -> Bool { ch.isASCII && ch.isNumber }
+
+    /// Marks each real YYYY-MM-DD date that touches no other digit, scanning
+    /// left to right like ISO_DATE_ALL in src/engine/validate.ts. A 4-4-4-4 or
+    /// 4-6-5 card number never holds one.
+    static func dateMask(_ chars: [Character]) -> [Bool] {
+        var mask = Array(repeating: false, count: chars.count)
+        var i = 0
+        while i + 10 <= chars.count {
+            if isDate(chars, at: i) {
+                for j in i..<(i + 10) { mask[j] = true }
+                i += 10
+            } else {
+                i += 1
+            }
+        }
+        return mask
+    }
+
+    static func isDate(_ c: [Character], at i: Int) -> Bool {
+        if i > 0, isDigit(c[i - 1]) { return false }
+        if i + 10 < c.count, isDigit(c[i + 10]) { return false }
+        func number(_ range: Range<Int>) -> Int? {
+            var value = 0
+            for k in range {
+                guard isDigit(c[i + k]), let d = c[i + k].wholeNumberValue else { return nil }
+                value = value * 10 + d
+            }
+            return value
+        }
+        guard c[i + 4] == "-", c[i + 7] == "-", let year = number(0..<4), let month = number(5..<7), let day = number(8..<10) else { return false }
+        return (1900...2099).contains(year) && (1...12).contains(month) && (1...31).contains(day)
     }
 }

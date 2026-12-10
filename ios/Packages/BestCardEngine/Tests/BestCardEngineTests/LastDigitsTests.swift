@@ -21,6 +21,18 @@ struct LastDigitsFile: Decodable, Sendable {
     }
     var cases: [Case]
 
+    /// Text that may hold a card number: the extension's looksLikeCardNumber
+    /// and redactCardNumbers answers.
+    struct CardNumberCase: Decodable, Sendable, CustomTestStringConvertible {
+        var input: String
+        var flagged: Bool
+        var redacted: String
+        var testDescription: String {
+            input.unicodeScalars.map { $0.isASCII && $0.value >= 0x20 ? String($0) : "\\u{\(String($0.value, radix: 16))}" }.joined()
+        }
+    }
+    var cardNumbers: [CardNumberCase]
+
     static let shared: LastDigitsFile = {
         let url = Bundle.module.url(forResource: "ts_last_digits", withExtension: "json")!
         return try! JSONDecoder().decode(LastDigitsFile.self, from: Data(contentsOf: url))
@@ -34,6 +46,12 @@ struct LastDigitsTests {
         let cases = LastDigitsFile.shared.cases
         #expect(cases.count >= 10)
         #expect(cases.contains { $0.valid } && cases.contains { !$0.valid })
+    }
+
+    @Test("card-number check and redaction give the extension's answers", arguments: LastDigitsFile.shared.cardNumbers)
+    func sameCardNumberVerdict(_ c: LastDigitsFile.CardNumberCase) {
+        #expect(CardsValidator.containsCardNumber(c.input) == c.flagged)
+        #expect(CardsValidator.redactCardNumbers(c.input) == c.redacted)
     }
 
     @Test("validator gives the extension's answer", arguments: LastDigitsFile.shared.cases)

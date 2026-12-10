@@ -55,8 +55,11 @@ public struct AppData: Codable, Equatable, Sendable {
         AppData(cardsFile: DefaultData.cardsFile())
     }
 
-    public var options: EngineOptions {
-        EngineOptions(preferCashOnTie: preferCashOnTie, capState: capState)
+    /// Engine options on `today`. Quarterly and monthly cap switches set in an
+    /// earlier period count as cleared even before the app comes to the front
+    /// to roll them: an arrival alert, Siri or a Shortcut can answer first.
+    public func options(today: String) -> EngineOptions {
+        EngineOptions(preferCashOnTie: preferCashOnTie, capState: Caps.roll(capState, cards: cardsFile.cards, date: today))
     }
 
     public var engine: Engine {
@@ -110,6 +113,12 @@ public enum PlaceKey {
     public static func make(name: String, latitude: Double, longitude: Double) -> String {
         String(format: "%@|%.4f|%.4f", name.lowercased(), latitude, longitude)
     }
+
+    /// The (lowercased) place name a key was made from. A name may itself
+    /// contain "|", so only the two coordinates are taken off the end.
+    public static func name(_ key: String) -> String {
+        key.split(separator: "|", omittingEmptySubsequences: false).dropLast(2).joined(separator: "|")
+    }
 }
 
 /// Bundled defaults, read from the engine's copy of data/.
@@ -138,8 +147,8 @@ public enum DefaultData {
         return file.merchants
     }
 
-    /// Hand-reviewed store brands (not domains) from cards.json and
-    /// merchants.json, for store search.
+    /// Hand-reviewed store brands (not domains) from merchants.json (and any
+    /// in the bundled cards.json), for store search.
     public static func curatedBrands() -> [Merchant] {
         ((cardsFile().merchants ?? []) + merchants()).filter { !$0.match.contains(".") }
     }

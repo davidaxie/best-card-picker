@@ -14,7 +14,7 @@ See `../PRD.md`, `../docs/ENGINE_SPEC.md` and the catalog PRD.
 | `Widget/` | Lock screen widget, plus a Control Center control on iOS 18 and later. |
 | `Shared/` | Code built into both the app and the widget: App Group names and the Control Center intent. |
 | `AppTests/`, `UITests/` | XCTest unit tests and UI tests for the app. |
-| `scripts/sync-shared-data.sh` | Copies `../data/{cards,merchants,categories,catalog,golden_tests,catalog_tests}.json` into the package. It also runs as an Xcode build phase. It never edits `data/`. |
+| `scripts/sync-shared-data.sh` | Copies `../data/{cards,merchants,categories,catalog,golden_tests,catalog_tests}.json` into the package, and `../tests/fixtures/cards-main.json` (the card file builds before the catalog stored) into the `CardPickerCore` tests. It also runs as an Xcode build phase. It never edits `data/`. |
 | `scripts/build-brands.py` | Builds the bundled store list `CardPickerCore/Resources/brands.json` (about 3,900 US chains) from the name-suggestion-index. Rerun it to refresh the list; see the header of the script. |
 | `scripts/preflight.sh` | TestFlight pre-flight check, read-only, needs no Xcode: plists parse, build numbers follow `project.yml`, privacy manifests, bundle IDs and App Group, iPhone only, no team ID committed. See [TESTFLIGHT.md](TESTFLIGHT.md). |
 | `scripts/swift-test.sh` | Runs the Swift package tests, adding the framework paths the Command Line Tools need when Xcode isn't installed. |

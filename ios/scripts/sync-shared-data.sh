@@ -10,6 +10,7 @@ SRC="$REPO_DIR/data"
 PKG="$IOS_DIR/Packages/BestCardEngine"
 ENGINE_RES="$PKG/Sources/BestCardEngine/Resources"
 TEST_RES="$PKG/Tests/BestCardEngineTests/Resources"
+CORE_TEST_RES="$PKG/Tests/CardPickerCoreTests/Resources"
 
 copy_if_changed() {
   from="$1"; to="$2"
@@ -23,10 +24,12 @@ copy_if_changed() {
   fi
 }
 
-mkdir -p "$ENGINE_RES" "$TEST_RES"
+mkdir -p "$ENGINE_RES" "$TEST_RES" "$CORE_TEST_RES"
 copy_if_changed "$SRC/cards.json" "$ENGINE_RES/cards.json"
 copy_if_changed "$SRC/merchants.json" "$ENGINE_RES/merchants.json"
 copy_if_changed "$SRC/categories.json" "$ENGINE_RES/categories.json"
 copy_if_changed "$SRC/catalog.json" "$ENGINE_RES/catalog.json"
 copy_if_changed "$SRC/golden_tests.json" "$TEST_RES/golden_tests.json"
 copy_if_changed "$SRC/catalog_tests.json" "$TEST_RES/catalog_tests.json"
+# The card file builds before the catalog stored, for the migration tests.
+copy_if_changed "$REPO_DIR/tests/fixtures/cards-main.json" "$CORE_TEST_RES/cards_main.json"

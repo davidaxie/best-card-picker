@@ -43,7 +43,7 @@ extension AppData {
     public func answer(for context: PurchaseContext, likely: Bool = false, today: String = Today.string()) -> Answer? {
         var context = context
         if context.date == nil { context.date = today }
-        let rec = engine.recommend(context, options: options)
+        let rec = engine.recommend(context, options: options(today: today))
         guard let id = rec.cardId, let card = card(id) else { return nil }
         return Answer(
             recommendation: rec,

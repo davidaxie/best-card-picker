@@ -1,13 +1,13 @@
 // Options page: My cards (add from the catalog, edit, remove with Undo,
 // review and update), point values, caps, per-site choices, import/export,
 // remove all, clear, pause. Everything stays in chrome.storage.local.
-import { capSwitches, capSwitchOn, dateText, earnSummary, hasUpdate, linkCatalog, setCapSwitch, type Card, type CardsFile, type Category } from '../engine';
+import { capSwitches, capSwitchOn, dateText, earnSummary, hasUpdate, setCapSwitch, type Card, type CardsFile, type Category } from '../engine';
 import { cardArt } from '../shared/art';
 import { BUNDLED_CATALOG } from '../shared/catalog';
 import { h } from '../shared/dom';
 import { exportCardsJson, importCardsJson } from '../shared/io';
-import { cardsWithUpdates, needsReview, newCustomCard, setEnabled } from '../shared/mycards';
-import { clearAllData, loadState, saveState, splitLast4, todayString, type StoredState } from '../shared/state';
+import { cardsWithUpdates, importCards as importIntoWallet, needsReview, newCustomCard, setEnabled } from '../shared/mycards';
+import { clearAllData, loadState, saveState, todayString, type StoredState } from '../shared/state';
 import { ADD_CARDS_MESSAGE, capDomKey, capSwitchText, categoryInSentence, currencyLabel, parseNumberInput, PURCHASE_CATEGORY_OPTIONS } from '../shared/view';
 import { catalogDialogOpen, initCatalogDialog, openCatalogDialog, renderCatalog } from './catalog-dialog';
 import { walletOf, type Ctx, type StatusOptions } from './ctx';
@@ -433,18 +433,13 @@ async function importCards(input: HTMLInputElement): Promise<void> {
     return status('Import failed: the file did not pass validation. Nothing changed.', { error: true });
   }
   $('importErrors').replaceChildren();
-  // Digits in an imported file move to their own storage key, never into cardsFile.
-  const split = splitLast4(result.value);
-  const link = linkCatalog(split.cardsFile, catalog);
-  const ids = new Set(link.file.cards.map((c) => c.id));
-  const last4 = Object.fromEntries(Object.entries({ ...state.last4, ...split.last4 }).filter(([id]) => ids.has(id)));
-  const pendingReview = link.linked.filter((l) => l.differs).map((l) => l.cardId);
+  const { wallet, differs } = importIntoWallet(walletOf(state), result.value, catalog);
   editor = null;
   editorEl = null;
   pointDraft = null;
-  await ctx.saveWallet({ cardsFile: link.file, capState: state.capState, last4, pendingReview });
-  const n = link.file.cards.length;
-  status(`Imported ${n} card${n === 1 ? '' : 's'}.` + (pendingReview.length ? ` ${pendingReview.length} differ from the catalog: open each to review.` : ''));
+  await ctx.saveWallet(wallet);
+  const n = wallet.cardsFile.cards.length;
+  status(`Imported ${n} card${n === 1 ? '' : 's'}.` + (differs ? ` ${differs} differ from the catalog: open each to review.` : ''));
 }
 
 function wireData(): void {

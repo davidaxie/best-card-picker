@@ -20,6 +20,40 @@ public struct CardsFile: Codable, Equatable, Sendable {
         self.cards = cards
         self.merchants = merchants
     }
+
+    /// The merchant entries every card file carried before the catalog (the
+    /// bundled cards.json had them then). They now live in merchants.json,
+    /// Costco under its own categories, so a stored or imported copy is
+    /// dropped: left in place it would win over merchants.json, and "gas_ev"
+    /// no longer passes the validator.
+    static let preCatalogMerchants: [(match: String, category: String)] = [
+        ("costco", "wholesale_club"), ("costco gasoline", "gas_ev"), ("costco.com", "wholesale_club"), ("united.com", "airline_united"),
+    ]
+
+    /// The merchant list brought up to date, for stored data and imports: the
+    /// entries builds before the catalog stored go, and any other entry on the
+    /// old umbrella "gas_ev" moves to "gas". A list this empties is removed.
+    /// Same steps as migrateMerchants in src/engine/merchant.ts.
+    public func migratingMerchants() -> CardsFile {
+        guard let list = merchants else { return self }
+        var changed = false
+        var kept: [Merchant] = []
+        for var m in list {
+            if Self.preCatalogMerchants.contains(where: { $0.match == m.match && $0.category == m.category }) {
+                changed = true
+                continue
+            }
+            if m.category == "gas_ev" {
+                m.category = "gas"
+                changed = true
+            }
+            kept.append(m)
+        }
+        guard changed else { return self }
+        var next = self
+        next.merchants = kept.isEmpty ? nil : kept
+        return next
+    }
 }
 
 public struct Card: Codable, Equatable, Identifiable, Hashable, Sendable {

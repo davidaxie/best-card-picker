@@ -16,20 +16,40 @@ export const isNum = (v: unknown): v is number => typeof v === 'number' && Numbe
 const CATS = new Set<string>(CATEGORIES);
 const NETS = new Set<string>(NETWORKS);
 
-/** Any run of 13 to 19 digits (spaces or dashes allowed between) looks like a card number. */
 /**
  * Twelve or more digits with only spaces and dashes between them, however
- * many: "1234  5678 -- 9012". Same rule as CardsValidator.containsCardNumber
- * in the Swift package. A date or a phone number has fewer digits.
+ * many: "1234  5678 -- 9012". A phone number has fewer digits.
  */
-export const CARD_NUMBER_RE = /\d(?:[ -]*\d){11,}/;
-const FORBIDDEN_KEYS = /^(number|cardnumber|card_number|pan|cvv|cvc|csc|cvv2|exp|expiry|expiration|expirationdate|billingaddress|billing_address|address|zip|postalcode)$/i;
+const CARD_NUMBER_ALL = /\d(?:[ -]*\d){11,}/g;
+/**
+ * A real YYYY-MM-DD date that touches no other digit. Dates are taken out
+ * before the check, so "2026-10-01 - 2026-12-31" in a note is two dates, not
+ * a card number. A 4-4-4-4 or 4-6-5 card number never holds one.
+ */
+const ISO_DATE_ALL = /(?<!\d)(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?!\d)/g;
 
-const CARD_NUMBER_ALL = new RegExp(CARD_NUMBER_RE.source, 'g');
+/** Card-number runs in `text`, dates left out. Indexes are into `text`. */
+function cardNumberRuns(text: string): RegExpMatchArray[] {
+  const masked = text.replace(ISO_DATE_ALL, (date) => '_'.repeat(date.length));
+  return [...masked.matchAll(CARD_NUMBER_ALL)];
+}
+
+/** Same rule as CardsValidator.containsCardNumber in the Swift package. */
+export function looksLikeCardNumber(text: string): boolean {
+  return cardNumberRuns(text).length > 0;
+}
+
+const FORBIDDEN_KEYS = /^(number|cardnumber|card_number|pan|cvv|cvc|csc|cvv2|exp|expiry|expiration|expirationdate|billingaddress|billing_address|address|zip|postalcode)$/i;
 
 /** Error text quotes the input, so mask anything card-shaped: a pasted number never reaches the screen or a log. */
 export function redactCardNumbers(text: string): string {
-  return text.replace(CARD_NUMBER_ALL, '[card number removed]');
+  let out = '';
+  let last = 0;
+  for (const run of cardNumberRuns(text)) {
+    out += `${text.slice(last, run.index)}[card number removed]`;
+    last = run.index! + run[0].length;
+  }
+  return out + text.slice(last);
 }
 
 /** The validators' common ending: redacted errors, and the value only when there are none. */
@@ -40,13 +60,13 @@ export function finish<T>(errors: string[], value: unknown): ValidationResult<T>
 
 export function privacyScan(v: unknown, path: string, errors: string[]): void {
   if (typeof v === 'string') {
-    if (CARD_NUMBER_RE.test(v)) errors.push(`${path}: looks like a card number; card numbers are never stored`);
+    if (looksLikeCardNumber(v)) errors.push(`${path}: looks like a card number; card numbers are never stored`);
   } else if (Array.isArray(v)) {
     v.forEach((x, i) => privacyScan(x, `${path}[${i}]`, errors));
   } else if (isObj(v)) {
     for (const [k, x] of Object.entries(v)) {
       // The name is left out of the message: it may be the number itself.
-      if (CARD_NUMBER_RE.test(k)) {
+      if (looksLikeCardNumber(k)) {
         errors.push(`${path}: a field name looks like a card number; card numbers are never stored`);
         continue;
       }
