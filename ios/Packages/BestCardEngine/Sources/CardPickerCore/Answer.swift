@@ -33,14 +33,17 @@ public struct Answer: Equatable, Sendable {
     }
 
     public func lastAnswer(placeName: String, date: Date = Date()) -> LastAnswer {
-        LastAnswer(placeName: placeName, cardName: card.name, shortCode: card.shortCode, rateText: rateText, centsText: centsText, reason: reasonLine, date: date)
+        LastAnswer(placeName: placeName, cardId: card.id, cardName: card.name, shortCode: card.shortCode, rateText: rateText, centsText: centsText, reason: reasonLine, date: date)
     }
 }
 
 extension AppData {
-    public func answer(for context: PurchaseContext, likely: Bool = false) -> Answer? {
-        let engine = self.engine
-        let rec = engine.recommend(context, options: options)
+    /// The pick for a purchase on `today` (the device's local date unless
+    /// given), so dated rules switch on the right day.
+    public func answer(for context: PurchaseContext, likely: Bool = false, today: String = Today.string()) -> Answer? {
+        var context = context
+        if context.date == nil { context.date = today }
+        let rec = engine.recommend(context, options: options(today: today))
         guard let id = rec.cardId, let card = card(id) else { return nil }
         return Answer(
             recommendation: rec,
@@ -49,6 +52,13 @@ extension AppData {
             context: context,
             likely: likely
         )
+    }
+
+    /// What an answer surface says when there is no answer: "Add your cards"
+    /// (or "turn one on") with no card on, else that no card is accepted.
+    public func noAnswerText(at place: String? = nil) -> String {
+        guard hasEnabledCards else { return noCardsMessage }
+        return place.map { "None of your cards is accepted at \($0)." } ?? "None of your cards is accepted there."
     }
 
     /// Saved place within the alert radius of a coordinate, nearest first.

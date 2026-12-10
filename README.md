@@ -1,22 +1,28 @@
 # Best Card Picker
 
 Private, local-only tools that tell you which of your credit cards earns the most on a purchase.
-One shared rules file (`data/cards.json`) and one scoring engine, used by a Chrome extension (this
-folder) and a SwiftUI iPhone app (`ios/`, see `ios/README.md`). No accounts, no servers, no analytics,
-no network requests from the extension.
+You add your cards from a bundled catalog of 56 US personal cards (`data/catalog.json`), and one
+scoring engine, written in TypeScript and Swift, picks the best one. It is used by a Chrome extension
+(this folder) and a SwiftUI iPhone app (`ios/`, see `ios/README.md`). No accounts, no servers, no
+analytics, no network requests from the extension.
 
 See `PRD.md` for the product spec, `docs/ENGINE_SPEC.md` for the exact scoring rules both engines
-follow, and `SCHEMA_CHANGES.md` for fields added beyond the PRD.
+follow, `SCHEMA_CHANGES.md` for fields added beyond the PRD, and `data/CATALOG_CHANGES.md` for what
+changed in each catalog release.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `data/cards.json` | Your six cards, earn rates, caps, point values. The only place rates live. |
-| `data/merchants.json` | Starter map of ~270 shopping sites and ~40 store brands to categories. |
-| `data/golden_tests.json` | 47 purchase cases with expected answers. Both engines must pass them. |
-| `data/categories.json` | Labels for the 18 categories. |
-| `data/*.schema.json` | JSON Schema for the two data files. |
+| `data/catalog.json` | The card catalog: 56 cards with earn rates, caps, questions, rotating quarters, fees, perks, sources and drawn card colours. |
+| `data/catalog_tests.json` | 208 hand-checked earn rates covering all 56 cards. Both engines must pass them. |
+| `data/CATALOG_CHANGES.md` | Append-only log of catalog releases. |
+| `data/cards.json` | Six example cards: the golden-test fixture. Not installed for new users. |
+| `data/merchants.json` | Map of about 300 shopping sites and store brands to categories. |
+| `data/golden_tests.json` | 71 purchase cases with expected answers. Both engines must pass them. |
+| `data/categories.json` | Labels, parents and phrases for the 34 categories (20 shown in pickers). |
+| `data/*.schema.json` | JSON Schema for the data files. |
+| `scripts/catalog-report.mjs` | Catalog refresh report and release check (see below). |
 | `data/public_suffix.dat` | Bundled Public Suffix List (MPL 2.0), used to turn `shop.example.co.uk` into `example.co.uk`. |
 | `src/engine/` | Pure TypeScript engine and validator, no dependencies. |
 | `src/background/service-worker.ts` | Runs the engine, caches one result per tab, sets the toolbar badge. |
@@ -73,8 +79,26 @@ that, each click on the icon reads that one page and outlines your card right aw
    buttons). It only checks that fields exist; it never reads what you type.
 4. Foreign: a country domain (.co.uk, .de, .jp), prices in another currency, or a non-US page
    language. You can override it per site in the popup.
-5. Engine: see `docs/ENGINE_SPEC.md`. Defaults: Amex MR and Chase UR at 2.0 cents, cash wins ties,
-   manual "cap reached" toggles.
+5. Engine: see `docs/ENGINE_SPEC.md`. Uses today's date (for dated rules and rotating quarters),
+   your point values, cash winning ties (a setting) and your manual "cap reached" switches.
+
+## My cards
+
+A new install has no cards; the popup says "Add your cards to get answers." and links to options.
+
+- **Add a card** opens the catalog: type a card, bank or nickname ("CSP", "Amex Plat"), use the
+  arrow keys and Enter, or filter by no annual fee, no foreign fee, cash back, travel, airline or
+  hotel. The preview shows the card's earn rates, what it would be your pick for, and where the rules
+  came from. Cards with a choice (BofA Customized Cash's 3% category) ask before adding.
+- Adding saves at once, with Undo. "Just got this card?" then asks, all optional, for a nickname,
+  the last 4 or 5 digits, what a new rewards currency is worth to you, and whether it replaces a card.
+- Each card has Details, Edit (its own Save and Cancel), Turn off, Remove (with Undo for 10 seconds)
+  and order buttons. Editing an earn rate marks it "Edited by you"; Use catalog rules puts it back
+  and keeps your nickname and digits.
+- When a catalog release changes a card you hold, it shows **Update** with the list of changes;
+  nothing changes until you choose Update card or Keep mine.
+- Point values start at the issuer's cash value (1.0¢ a point for most bank points) and are yours to
+  change. Can't find a card? Create a custom card.
 
 ## Pointing at your saved card
 
@@ -113,3 +137,24 @@ when your Amex ends in 1234) is not a match.
 - "Clear all data" in options wipes per-site choices, cap toggles, settings and the
   saved last four digits.
 - Do not commit exported `cards.json` files or anything with your own history in it.
+
+## Catalog refresh checklist
+
+The apps make no network requests, so catalog updates ship in builds: a quarterly refresh around the
+16th of March, June, September and December (Chase opens the next Freedom Flex quarter on the 15th),
+plus a release whenever an issuer announces a change that affects picks.
+
+1. `node scripts/catalog-report.mjs` lists cards by check date, unconfirmed (`verify`) fields, rotating
+   cards missing next quarter, dated rules starting or ending within 45 days, closed and discontinued
+   cards, and revision changes against the last commit.
+2. Re-read each `open` card's issuer page or terms by hand (issuers block automated fetching and their
+   terms forbid it). Update `source.checkedOn`; a re-check that finds nothing new changes nothing else.
+3. Add the next quarter's rotating categories, remove dated rules and quarters that have ended, and
+   mark cards `closed_to_new` or `discontinued` (with `replacedBy`); never delete an entry.
+4. Any change to an entry's `card`, `options` or `quarters` bumps its `revision`, so holders get Update.
+   Announced changes go in early as dated rules (`from`/`until`) so they need no prompt.
+5. Update `data/catalog_tests.json` for changed rates, run `npm test`, `ios/scripts/ts-parity.sh` and
+   `node scripts/catalog-report.mjs --check` (it fails on an unbumped change, a lowered revision or a
+   removed entry).
+6. Add an entry to `data/CATALOG_CHANGES.md`: what changed, sources and dates read, revisions bumped,
+   and every field still not confirmed on an open card.

@@ -20,3 +20,6 @@ button.link:focus-visible { outline: 2px solid var(--accent); }
 .foot { display: flex; justify-content: space-between; margin-top: 12px; }
 .saved { background: var(--chip); border-radius: 6px; padding: 6px 8px; margin: 8px 0 0; }
 #point { display: inline-block; margin-top: 8px; }
+button.primary { font: inherit; margin-top: 8px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+button.primary:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+#caps label { align-items: flex-start; }

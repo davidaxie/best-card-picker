@@ -2,15 +2,19 @@
 """Build the iPhone app's bundled brand list (brands.json) from the
 name-suggestion-index (NSI), the open brand database OpenStreetMap editors use.
 
-    curl -sSfL -o /tmp/nsi/nsi.json \
+    mkdir -p /Volumes/1TB/ClaudeWork/card-picker/nsi   # any folder outside the repo
+    curl -sSfL -o /Volumes/1TB/ClaudeWork/card-picker/nsi/nsi.json \
       https://cdn.jsdelivr.net/npm/name-suggestion-index@8.0.20261101/dist/json/nsi.json
-    python3 -I ios/scripts/build-brands.py /tmp/nsi/nsi.json
+    python3 -I ios/scripts/build-brands.py /Volumes/1TB/ClaudeWork/card-picker/nsi/nsi.json
 
 What it does:
 - Keeps brands whose NSI locationSet covers the US (us, us-<state>, or a world
   or Americas region that doesn't exclude the US).
 - Maps the OSM tag group to a card category (CATEGORY_BY_GROUP), skipping
-  places nobody pays at with a card (banks, ATMs, offices, schools...).
+  places nobody pays at with a card (banks, ATMs, offices, schools...). Fuel
+  is `gas` and charging is `ev_charging` (the two halves of `gas_ev`).
+- Puts Marriott, Hilton, Hyatt and IHG hotels, every sub-brand included, in
+  their brand categories (HOTEL_BRANDS), which fall back to `hotel_direct`.
 - Applies reviewed fixes for card-network quirks (OVERRIDES).
 - Drops names that are one ordinary English word ("Express", "Market")
   unless reviewed in KEEP_WORDS. The app only matches a bundled brand to a
@@ -36,10 +40,55 @@ OUT = os.path.join(HERE, "..", "Packages", "BestCardEngine", "Sources", "CardPic
 PRIORITY = {
     # Supermarkets beat drugstores: chains like Giant or Times run pharmacies
     # under the same name, and the pharmacy counter codes as grocery anyway.
-    "us_supermarket": 9, "drugstore": 8, "restaurant": 7, "gas_ev": 6,
-    "wholesale_club": 5, "hotel_direct": 4, "rental_car": 3,
-    "rideshare_transit": 2, "general": 1,
+    # A name listed as both fuel and charging (Shell) is a gas station.
+    "us_supermarket": 9, "drugstore": 8, "restaurant": 7, "gas": 6.5, "ev_charging": 6,
+    "wholesale_club": 5, "costco": 5, "hotel_direct": 4, "rental_car": 3,
+    "rideshare_transit": 2, "general": 1, "apple": 1,
 }
+
+# Hotel sub-brands by parent, as normalized names. A hotel whose name is one of
+# these or starts with one plus a space ("holiday inn express suites") takes the
+# parent's brand category. Names keep NSI's spelling after normalize(), which
+# drops accented letters ("le m ridien" is Le Méridien). Timeshare clubs
+# ("Marriott Vacation Club") stay hotel_direct: their sales are not hotel stays.
+HOTEL_BRANDS = {
+    "hotel_marriott": [
+        "marriott", "jw marriott", "courtyard", "residence inn", "springhill suites", "fairfield inn",
+        "fairfield by marriott", "towneplace suites", "sheraton", "westin", "w hotels", "le meridien",
+        "renaissance hotels", "renaissance hotel", "the westin", "le m ridien", "towneplace marriott", "autograph collection", "aloft", "element by westin", "ac hotel", "moxy",
+        "four points", "delta hotels", "ritz carlton", "the ritz carlton", "st regis", "the st regis",
+        "edition", "the luxury collection", "gaylord", "tribute portfolio", "design hotels", "protea hotel",
+        "city express by marriott", "apartments by marriott bonvoy",
+    ],
+    "hotel_hilton": [
+        "hilton", "hilton garden inn", "hampton inn", "hampton by hilton", "homewood suites", "home2 suites",
+        "doubletree", "embassy suites", "waldorf astoria", "conrad", "canopy by hilton", "curio collection",
+        "tapestry collection", "tru by hilton", "tru", "hampton", "home2", "signia", "lxr", "motto by hilton", "signia by hilton", "lxr hotels", "spark by hilton",
+        "tempo by hilton", "livsmart studios",
+    ],
+    "hotel_hyatt": [
+        "hyatt", "hyatt regency", "grand hyatt", "park hyatt", "hyatt place", "hyatt house", "hyatt centric",
+        "hyatt studios", "andaz", "alila", "thompson hotels", "caption by hyatt", "destination by hyatt",
+        "joie de vivre", "jdv by hyatt", "the unbound collection by hyatt", "unbound collection", "unbound hyatt", "urcove", "miraval", "hyatt ziva", "hyatt zilara",
+    ],
+    "hotel_ihg": [
+        "holiday inn", "crowne plaza", "intercontinental", "kimpton", "hotel indigo", "staybridge suites",
+        "candlewood suites", "avid hotel", "even hotel", "even hotels", "voco", "six senses", "regent", "vignette collection",
+        "atwell suites", "garner", "hualuxe",
+    ],
+}
+
+
+TIMESHARE_WORDS = ("vacation", "vacations", "residence club")
+
+
+def hotel_brand(n: str):
+    if any(w in n for w in TIMESHARE_WORDS):
+        return None
+    for cat, names in HOTEL_BRANDS.items():
+        if any(n == b or n.startswith(b + " ") for b in names):
+            return cat
+    return None
 
 CATEGORY_BY_GROUP = {
     "amenity/fast_food": "restaurant", "amenity/restaurant": "restaurant",
@@ -48,8 +97,8 @@ CATEGORY_BY_GROUP = {
     "amenity/pub": "restaurant", "shop/bakery": "restaurant",
     "shop/coffee": "restaurant", "shop/pastry": "restaurant",
     "shop/supermarket": "us_supermarket",
-    "amenity/fuel": "gas_ev", "amenity/charging_station": "gas_ev",
-    "man_made/charge_point": "gas_ev",
+    "amenity/fuel": "gas", "amenity/charging_station": "ev_charging",
+    "man_made/charge_point": "ev_charging",
     "amenity/pharmacy": "drugstore", "shop/chemist": "drugstore",
     "shop/wholesale": "wholesale_club",
     "tourism/hotel": "hotel_direct", "tourism/motel": "hotel_direct",
@@ -74,15 +123,17 @@ OVERRIDES = {
     "five below": "general", "big lots": "general", "kmart": "general",
     "ollies bargain outlet": "general",
     # Convenience chains that are mostly gas stations in the US.
-    "7 eleven": "gas_ev", "circle k": "gas_ev", "quiktrip": "gas_ev",
-    "racetrac": "gas_ev", "caseys": "gas_ev", "kum go": "gas_ev",
-    "loves": "gas_ev", "pilot": "gas_ev", "flying j": "gas_ev",
-    "maverik": "gas_ev", "kwik trip": "gas_ev", "buc ees": "gas_ev",
-    "stewarts shops": "gas_ev", "cumberland farms": "gas_ev",
-    "holiday stationstores": "gas_ev", "thorntons": "gas_ev",
-    "murphy usa": "gas_ev", "murphy express": "gas_ev",
+    "7 eleven": "gas", "circle k": "gas", "quiktrip": "gas",
+    "racetrac": "gas", "caseys": "gas", "kum go": "gas",
+    "loves": "gas", "pilot": "gas", "flying j": "gas",
+    "maverik": "gas", "kwik trip": "gas", "buc ees": "gas",
+    "stewarts shops": "gas", "cumberland farms": "gas",
+    "holiday stationstores": "gas", "thorntons": "gas",
+    "murphy usa": "gas", "murphy express": "gas",
     # Warehouse clubs.
-    "costco": "wholesale_club",
+    "costco": "costco",
+    # Apple's own stores (Apple Card pays 3% at Apple).
+    "apple store": "apple", "apple": "apple",
     # Walmart and Target never count as supermarkets, under any store name.
     "super target": "general", "dollar general market": "general",
     # Stores with an in-store cafe that NSI also lists as a restaurant.
@@ -109,7 +160,8 @@ DROP = {"express", "market", "pizza", "food", "fuel", "gas", "hotel", "inn",
         # "Mercedes-Benz of ..." must not count as gas.
         "mercedes benz", "tesla", "porsche", "metro", "astro"}
 
-FUEL_WORDS = {"gas", "fuel", "petrol", "gasoline", "station", "charging"}
+FUEL_WORDS = {"gas", "fuel", "petrol", "gasoline", "station"}
+CHARGING_WORDS = {"charging", "recharge", "charger", "chargers"}
 US_REGIONS = {"us", "001", "019", "021"}
 
 
@@ -214,9 +266,12 @@ def main():
     for n, owner, base, display in aliases:
         if len(n) < 3 or n.isdigit() or n in DROP or n in best:
             continue
-        if any(w in FUEL_WORDS for w in n.split()):
-            cat = "gas_ev"
-            if owner in best and best[owner][0] != "gas_ev":
+        words_in = n.split()
+        if any(w in CHARGING_WORDS for w in words_in):
+            cat = "ev_charging"
+        elif any(w in FUEL_WORDS for w in words_in):
+            cat = "gas"
+            if owner in best and best[owner][0] != "gas":
                 display = clean_display(best[owner][1]) + " gas"  # "Kroger gas"
         elif owner in best:
             cat = best[owner][0]
@@ -231,10 +286,12 @@ def main():
         cat = OVERRIDES.get(n, cat)
         if any(w in n.split() for w in ALWAYS_GENERAL_WORDS):
             cat = "general"
+        if cat == "hotel_direct":
+            cat = hotel_brand(n) or cat
         if " " not in n and n in words and n not in KEEP_WORDS:
             dropped_word += 1
             continue
-        if any(n == c or n.startswith(c + " ") for c in curated) and cat != "gas_ev":
+        if any(n == c or n.startswith(c + " ") for c in curated) and cat not in ("gas", "ev_charging"):
             dropped_curated += 1
             continue
         if n in curated:
@@ -251,7 +308,7 @@ def main():
         counts[e["category"]] = counts.get(e["category"], 0) + 1
     doc = {
         "version": 1,
-        "updated": "2026-11-19",
+        "updated": "2026-12-10",
         "source": f"name-suggestion-index {NSI_VERSION} (BSD-3-Clause, see brands-LICENSE.md); US brands mapped to card categories by ios/scripts/build-brands.py",
         "merchants": out,
     }

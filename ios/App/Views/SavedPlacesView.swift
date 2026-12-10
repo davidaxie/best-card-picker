@@ -28,7 +28,11 @@ struct SavedPlacesSection: View {
                         }
                     }
                     Text(Categories.label(place.category)).font(.caption).foregroundStyle(.secondary)
-                    if let answer { Text(answer.notificationText(placeName: place.name)).font(.subheadline) }
+                    if let answer {
+                        Text(answer.notificationText(placeName: place.name)).font(.subheadline)
+                    } else {
+                        Text(model.data.noAnswerText(at: place.name)).font(.subheadline).foregroundStyle(.secondary)
+                    }
                 }
                 .accessibilityIdentifier("saved-\(place.name)")
                 .swipeActions {
@@ -94,7 +98,10 @@ struct AddPlaceHere: View {
                 TextField("Name (e.g. Trader Joe's)", text: $name)
                     .accessibilityIdentifier("placeName")
                 Picker("Category", selection: $category) {
-                    ForEach(Categories.all, id: \.self) { Text(Categories.label($0)).tag($0) }
+                    // A brand found from the name (Marriott hotels) is hidden from
+                    // pickers, so it is listed while selected.
+                    let options = Categories.purchasable.contains(category) ? Categories.purchasable : [category] + Categories.purchasable
+                    ForEach(options, id: \.self) { Text(Categories.label($0)).tag($0) }
                 }
                 Section {
                     if let location {

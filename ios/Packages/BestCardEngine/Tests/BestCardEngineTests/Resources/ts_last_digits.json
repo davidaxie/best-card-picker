@@ -1,5 +1,5 @@
 {
-  "generatedFrom": "src/engine/validate.ts, LAST4_RE and checkLastDigitsInput in src/shared/state.ts",
+  "generatedFrom": "src/engine/validate.ts (validateCardsFile, looksLikeCardNumber, redactCardNumbers), LAST4_RE and checkLastDigitsInput in src/shared/state.ts",
   "cases": [
     {
       "input": "1234",
@@ -224,6 +224,103 @@
         "digits": null,
         "error": "Last digits must be 4 or 5 digits (0-9), or empty."
       }
+    }
+  ],
+  "cardNumbers": [
+    {
+      "input": "Bonus from 2026-10-01 - 2026-12-31",
+      "flagged": false,
+      "redacted": "Bonus from 2026-10-01 - 2026-12-31"
+    },
+    {
+      "input": "2026-10-01 - 2026-12-31",
+      "flagged": false,
+      "redacted": "2026-10-01 - 2026-12-31"
+    },
+    {
+      "input": "2026-10-01-2026-12-31",
+      "flagged": false,
+      "redacted": "2026-10-01-2026-12-31"
+    },
+    {
+      "input": "2026-10-01 2026-12-31 0000",
+      "flagged": false,
+      "redacted": "2026-10-01 2026-12-31 0000"
+    },
+    {
+      "input": "1900-01-01 2099-12-31",
+      "flagged": false,
+      "redacted": "1900-01-01 2099-12-31"
+    },
+    {
+      "input": "2026-02-31 - 2026-04-31",
+      "flagged": false,
+      "redacted": "2026-02-31 - 2026-04-31"
+    },
+    {
+      "input": "1899-12-31 2100-01-01",
+      "flagged": true,
+      "redacted": "[card number removed]"
+    },
+    {
+      "input": "2026-13-01 - 2026-14-31",
+      "flagged": true,
+      "redacted": "[card number removed]"
+    },
+    {
+      "input": "2026-10-32 - 2026-12-32",
+      "flagged": true,
+      "redacted": "[card number removed]"
+    },
+    {
+      "input": "12026-10-01 - 12026-12-31",
+      "flagged": true,
+      "redacted": "[card number removed]"
+    },
+    {
+      "input": "2026-10-011 - 2026-12-311",
+      "flagged": true,
+      "redacted": "[card number removed]"
+    },
+    {
+      "input": "0000 1111 2222 3333",
+      "flagged": true,
+      "redacted": "[card number removed]"
+    },
+    {
+      "input": "0000-1111-2222-3333 2026-12-31",
+      "flagged": true,
+      "redacted": "[card number removed] 2026-12-31"
+    },
+    {
+      "input": "2026-10-01 0000 1111 2222 3333",
+      "flagged": true,
+      "redacted": "2026-10-01 [card number removed]"
+    },
+    {
+      "input": "0000 2026-10-01 1111 2222 3333",
+      "flagged": true,
+      "redacted": "0000 2026-10-01 [card number removed]"
+    },
+    {
+      "input": "1-800-432-1000",
+      "flagged": false,
+      "redacted": "1-800-432-1000"
+    },
+    {
+      "input": "\u0662\u0660\u0662\u0666-\u0661\u0660-\u0660\u0661 - \u0662\u0660\u0662\u0666-\u0661\u0662-\u0663\u0661",
+      "flagged": false,
+      "redacted": "\u0662\u0660\u0662\u0666-\u0661\u0660-\u0660\u0661 - \u0662\u0660\u0662\u0666-\u0661\u0662-\u0663\u0661"
+    },
+    {
+      "input": "2026\u201110\u201101 \u2011 2026\u201112\u201131",
+      "flagged": false,
+      "redacted": "2026\u201110\u201101 \u2011 2026\u201112\u201131"
+    },
+    {
+      "input": "",
+      "flagged": false,
+      "redacted": ""
     }
   ]
 }

@@ -115,9 +115,9 @@
       "rate": 3,
       "centsPerDollar": 6,
       "basis": "bonus",
-      "category": "gas_ev",
+      "category": "gas",
       "foreign": false,
-      "reason": "3x on gas and EV charging, about 6 cents per dollar",
+      "reason": "3x at gas stations, about 6 cents per dollar",
       "runnerUp": {
         "cardId": "amex-blue-cash-everyday",
         "centsPerDollar": 3
@@ -169,9 +169,9 @@
       "rate": 3,
       "centsPerDollar": 3,
       "basis": "bonus",
-      "category": "us_online_retail",
+      "category": "amazon",
       "foreign": false,
-      "reason": "3% cash back on US online retail, about 3 cents per dollar",
+      "reason": "3% cash back at Amazon, about 3 cents per dollar",
       "runnerUp": {
         "cardId": "chase-freedom-unlimited",
         "centsPerDollar": 3
@@ -331,7 +331,7 @@
       "rate": 1.5,
       "centsPerDollar": 3,
       "basis": "base",
-      "category": "wholesale_club",
+      "category": "costco",
       "foreign": false,
       "reason": "1.5x on everything else, about 3 cents per dollar",
       "runnerUp": {
@@ -760,9 +760,9 @@
       "rate": 3,
       "centsPerDollar": 6,
       "basis": "bonus",
-      "category": "airline_direct",
+      "category": "airline_delta",
       "foreign": false,
-      "reason": "3x on flights booked with the airline, about 6 cents per dollar",
+      "reason": "3x on Delta, about 6 cents per dollar",
       "runnerUp": {
         "cardId": "chase-sapphire-preferred",
         "centsPerDollar": 4
@@ -814,9 +814,9 @@
       "rate": 2,
       "centsPerDollar": 4,
       "basis": "bonus",
-      "category": "hotel_direct",
+      "category": "hotel_marriott",
       "foreign": false,
-      "reason": "2x on hotels, about 4 cents per dollar",
+      "reason": "2x at Marriott hotels, about 4 cents per dollar",
       "runnerUp": {
         "cardId": "chase-freedom-unlimited",
         "centsPerDollar": 3
@@ -1261,9 +1261,9 @@
       "rate": 3,
       "centsPerDollar": 3,
       "basis": "bonus",
-      "category": "us_online_retail",
+      "category": "amazon",
       "foreign": false,
-      "reason": "3% cash back on US online retail, about 3 cents per dollar",
+      "reason": "3% cash back at Amazon, about 3 cents per dollar",
       "runnerUp": {
         "cardId": "chase-freedom-unlimited",
         "centsPerDollar": 3
@@ -1531,9 +1531,9 @@
       "rate": 3,
       "centsPerDollar": 6,
       "basis": "bonus",
-      "category": "gas_ev",
+      "category": "costco_gas",
       "foreign": false,
-      "reason": "3x on gas and EV charging, about 6 cents per dollar",
+      "reason": "3x at Costco gas stations, about 6 cents per dollar",
       "runnerUp": {
         "cardId": "chase-freedom-unlimited",
         "centsPerDollar": 3
@@ -1567,7 +1567,7 @@
       "rate": 1.5,
       "centsPerDollar": 3,
       "basis": "base",
-      "category": "wholesale_club",
+      "category": "costco",
       "foreign": false,
       "reason": "1.5x on everything else, about 3 cents per dollar",
       "runnerUp": {
@@ -1609,7 +1609,7 @@
       "rate": 1.5,
       "centsPerDollar": 3,
       "basis": "base",
-      "category": "us_online_retail",
+      "category": "amazon",
       "foreign": false,
       "reason": "1.5x on everything else, about 3 cents per dollar",
       "runnerUp": {
@@ -1663,7 +1663,7 @@
       "rate": 1.5,
       "centsPerDollar": 3,
       "basis": "base",
-      "category": "us_online_retail",
+      "category": "amazon",
       "foreign": false,
       "reason": "1.5x on everything else, about 3 cents per dollar",
       "runnerUp": {
@@ -1717,9 +1717,9 @@
       "rate": 3,
       "centsPerDollar": 3,
       "basis": "bonus",
-      "category": "us_online_retail",
+      "category": "amazon",
       "foreign": false,
-      "reason": "3% cash back on US online retail, about 3 cents per dollar",
+      "reason": "3% cash back at Amazon, about 3 cents per dollar",
       "runnerUp": {
         "cardId": "chase-freedom-unlimited",
         "centsPerDollar": 3
@@ -1727,7 +1727,7 @@
       "warnings": [
         {
           "code": "cap_near_limit",
-          "message": "Amex Blue Cash Everyday is near its $6000 yearly cap on US online retail."
+          "message": "Amex Blue Cash Everyday is near its $6000 yearly cap at Amazon."
         }
       ],
       "merchantMatch": "amazon.com",
@@ -1997,9 +1997,9 @@
       "rate": 3,
       "centsPerDollar": 6,
       "basis": "bonus",
-      "category": "gas_ev",
+      "category": "gas",
       "foreign": true,
-      "reason": "3x on gas and EV charging, about 6 cents per dollar",
+      "reason": "3x at gas stations, about 6 cents per dollar",
       "runnerUp": {
         "cardId": "citi-aa-platinum",
         "centsPerDollar": 2.9
@@ -2417,7 +2417,7 @@
       "rate": 1.5,
       "centsPerDollar": 3,
       "basis": "base",
-      "category": "us_online_retail",
+      "category": "amazon",
       "foreign": false,
       "reason": "1.5x on everything else, about 3 cents per dollar",
       "runnerUp": {
@@ -2638,6 +2638,1113 @@
       ],
       "merchantMatch": null,
       "ranked": []
+    },
+    {
+      "id": "dated-aa-hotels-cars-day-before",
+      "cardId": "chase-freedom-unlimited",
+      "rate": 1.5,
+      "centsPerDollar": 3,
+      "basis": "base",
+      "category": "aa_hotels_cars",
+      "foreign": false,
+      "reason": "1.5x on everything else, about 3 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-sapphire-preferred",
+        "centsPerDollar": 2
+      },
+      "warnings": [],
+      "merchantMatch": "aadvantagehotels.com",
+      "ranked": [
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "dated-aa-hotels-cars-first-day",
+      "cardId": "citi-aa-platinum",
+      "rate": 3,
+      "centsPerDollar": 4.35,
+      "basis": "bonus",
+      "category": "aa_hotels_cars",
+      "foreign": false,
+      "reason": "3x on AAdvantage Hotels and Cars bookings, about 4.35 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-freedom-unlimited",
+        "centsPerDollar": 3
+      },
+      "warnings": [],
+      "merchantMatch": "aadvantagehotels.com",
+      "ranked": [
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 3,
+          "centsPerDollar": 4.35,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "dated-aa-hotels-cars-no-date",
+      "cardId": "chase-freedom-unlimited",
+      "rate": 1.5,
+      "centsPerDollar": 3,
+      "basis": "base",
+      "category": "aa_hotels_cars",
+      "foreign": false,
+      "reason": "1.5x on everything else, about 3 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-sapphire-preferred",
+        "centsPerDollar": 2
+      },
+      "warnings": [],
+      "merchantMatch": "aadvantagehotels.com",
+      "ranked": [
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "dated-aa-hotels-cars-bad-date",
+      "cardId": "chase-freedom-unlimited",
+      "rate": 1.5,
+      "centsPerDollar": 3,
+      "basis": "base",
+      "category": "aa_hotels_cars",
+      "foreign": false,
+      "reason": "1.5x on everything else, about 3 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-sapphire-preferred",
+        "centsPerDollar": 2
+      },
+      "warnings": [],
+      "merchantMatch": "aadvantagehotels.com",
+      "ranked": [
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "dated-aa-streaming-no-csp",
+      "cardId": "chase-freedom-unlimited",
+      "rate": 1.5,
+      "centsPerDollar": 3,
+      "basis": "base",
+      "category": "streaming",
+      "foreign": false,
+      "reason": "1.5x on everything else, about 3 cents per dollar",
+      "runnerUp": {
+        "cardId": "citi-aa-platinum",
+        "centsPerDollar": 2.9
+      },
+      "warnings": [],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 2,
+          "centsPerDollar": 2.9,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "dated-aa-foreign-rides-no-csp",
+      "cardId": "citi-aa-platinum",
+      "rate": 2,
+      "centsPerDollar": 2.9,
+      "basis": "bonus",
+      "category": "rideshare_transit",
+      "foreign": true,
+      "reason": "2x on rideshare and transit, about 2.9 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-gold",
+        "centsPerDollar": 2
+      },
+      "warnings": [
+        {
+          "code": "foreign_fees",
+          "message": "Foreign purchase: avoid Chase Freedom Unlimited (3% fee), Amex Blue Cash Everyday (2.7% fee)."
+        },
+        {
+          "code": "verify_rule",
+          "message": "Citi AAdvantage Platinum Select 2x on rideshare and transit is marked verify. Check the issuer's terms."
+        }
+      ],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 2,
+          "centsPerDollar": 2.9,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 0,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": -1.7,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "brand-delta-cobrand",
+      "cardId": "delta-gold",
+      "rate": 2,
+      "centsPerDollar": 3.2,
+      "basis": "bonus",
+      "category": "airline_delta",
+      "foreign": false,
+      "reason": "2x on Delta, about 3.2 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-freedom-unlimited",
+        "centsPerDollar": 3
+      },
+      "warnings": [],
+      "merchantMatch": "delta.com",
+      "ranked": [
+        {
+          "cardId": "delta-gold",
+          "rate": 2,
+          "centsPerDollar": 3.2,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "brand-hilton-beats-hotel-direct",
+      "cardId": "hilton-surpass",
+      "rate": 12,
+      "centsPerDollar": 6,
+      "basis": "bonus",
+      "category": "hotel_hilton",
+      "foreign": false,
+      "reason": "12x at Hilton hotels, about 6 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-sapphire-preferred",
+        "centsPerDollar": 4
+      },
+      "warnings": [],
+      "merchantMatch": "hilton.com",
+      "ranked": [
+        {
+          "cardId": "hilton-surpass",
+          "rate": 12,
+          "centsPerDollar": 6,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 2,
+          "centsPerDollar": 4,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 2,
+          "centsPerDollar": 2.4,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "brand-hilton-card-at-hyatt",
+      "cardId": "chase-sapphire-preferred",
+      "rate": 2,
+      "centsPerDollar": 4,
+      "basis": "bonus",
+      "category": "hotel_hyatt",
+      "foreign": false,
+      "reason": "2x at Hyatt hotels, about 4 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-freedom-unlimited",
+        "centsPerDollar": 3
+      },
+      "warnings": [],
+      "merchantMatch": "hyatt.com",
+      "ranked": [
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 2,
+          "centsPerDollar": 4,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 2,
+          "centsPerDollar": 2.4,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "hilton-surpass",
+          "rate": 3,
+          "centsPerDollar": 1.5,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "brand-costco-gas-csp-wins",
+      "cardId": "chase-sapphire-preferred",
+      "rate": 3,
+      "centsPerDollar": 6,
+      "basis": "bonus",
+      "category": "costco_gas",
+      "foreign": false,
+      "reason": "3x at Costco gas stations, about 6 cents per dollar",
+      "runnerUp": {
+        "cardId": "costco-anywhere-visa",
+        "centsPerDollar": 5
+      },
+      "warnings": [],
+      "merchantMatch": "costco gasoline",
+      "ranked": [
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 3,
+          "centsPerDollar": 6,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "costco-anywhere-visa",
+          "rate": 5,
+          "centsPerDollar": 5,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "brand-costco-gas-costco-card",
+      "cardId": "costco-anywhere-visa",
+      "rate": 5,
+      "centsPerDollar": 5,
+      "basis": "bonus",
+      "category": "costco_gas",
+      "foreign": false,
+      "reason": "5% cash back at Costco gas stations, about 5 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-freedom-unlimited",
+        "centsPerDollar": 3
+      },
+      "warnings": [],
+      "merchantMatch": "costco gasoline",
+      "ranked": [
+        {
+          "cardId": "costco-anywhere-visa",
+          "rate": 5,
+          "centsPerDollar": 5,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "cap-group-costco-gas-reached",
+      "cardId": "chase-freedom-unlimited",
+      "rate": 1.5,
+      "centsPerDollar": 3,
+      "basis": "base",
+      "category": "costco_gas",
+      "foreign": false,
+      "reason": "1.5x on everything else, about 3 cents per dollar",
+      "runnerUp": {
+        "cardId": "united-explorer",
+        "centsPerDollar": 1.2
+      },
+      "warnings": [],
+      "merchantMatch": "costco gasoline",
+      "ranked": [
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        },
+        {
+          "cardId": "costco-anywhere-visa",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "brand-costco-warehouse",
+      "cardId": "chase-freedom-unlimited",
+      "rate": 1.5,
+      "centsPerDollar": 3,
+      "basis": "base",
+      "category": "costco",
+      "foreign": false,
+      "reason": "1.5x on everything else, about 3 cents per dollar",
+      "runnerUp": {
+        "cardId": "costco-anywhere-visa",
+        "centsPerDollar": 2
+      },
+      "warnings": [],
+      "merchantMatch": "costco",
+      "ranked": [
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "costco-anywhere-visa",
+          "rate": 2,
+          "centsPerDollar": 2,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "dated-quarter-day-before",
+      "cardId": "amex-gold",
+      "rate": 4,
+      "centsPerDollar": 8,
+      "basis": "bonus",
+      "category": "us_supermarket",
+      "foreign": false,
+      "reason": "4x at US supermarkets, about 8 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-blue-cash-everyday",
+        "centsPerDollar": 3
+      },
+      "warnings": [],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "amex-gold",
+          "rate": 4,
+          "centsPerDollar": 8,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 3,
+          "centsPerDollar": 3,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-freedom-flex",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "dated-quarter-first-day",
+      "cardId": "chase-freedom-flex",
+      "rate": 5,
+      "centsPerDollar": 10,
+      "basis": "bonus",
+      "category": "us_supermarket",
+      "foreign": false,
+      "reason": "5x at US supermarkets, about 10 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-gold",
+        "centsPerDollar": 8
+      },
+      "warnings": [],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "chase-freedom-flex",
+          "rate": 5,
+          "centsPerDollar": 10,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 4,
+          "centsPerDollar": 8,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 3,
+          "centsPerDollar": 3,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "dated-quarter-last-day",
+      "cardId": "chase-freedom-flex",
+      "rate": 5,
+      "centsPerDollar": 10,
+      "basis": "bonus",
+      "category": "us_supermarket",
+      "foreign": false,
+      "reason": "5x at US supermarkets, about 10 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-gold",
+        "centsPerDollar": 8
+      },
+      "warnings": [],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "chase-freedom-flex",
+          "rate": 5,
+          "centsPerDollar": 10,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 4,
+          "centsPerDollar": 8,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 3,
+          "centsPerDollar": 3,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "dated-quarter-day-after",
+      "cardId": "amex-gold",
+      "rate": 4,
+      "centsPerDollar": 8,
+      "basis": "bonus",
+      "category": "us_supermarket",
+      "foreign": false,
+      "reason": "4x at US supermarkets, about 8 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-blue-cash-everyday",
+        "centsPerDollar": 3
+      },
+      "warnings": [],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "amex-gold",
+          "rate": 4,
+          "centsPerDollar": 8,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 3,
+          "centsPerDollar": 3,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-freedom-flex",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "cap-quarter-keeps-uncapped-rule",
+      "cardId": "amex-gold",
+      "rate": 4,
+      "centsPerDollar": 8,
+      "basis": "bonus",
+      "category": "restaurant",
+      "foreign": false,
+      "reason": "4x at restaurants, about 8 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-freedom-flex",
+        "centsPerDollar": 6
+      },
+      "warnings": [],
+      "merchantMatch": null,
+      "ranked": [
+        {
+          "cardId": "amex-gold",
+          "rate": 4,
+          "centsPerDollar": 8,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-flex",
+          "rate": 3,
+          "centsPerDollar": 6,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 2,
+          "centsPerDollar": 2.9,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 2,
+          "centsPerDollar": 2.4,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 1,
+          "centsPerDollar": 1,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "brand-whole-foods-parent",
+      "cardId": "amex-gold",
+      "rate": 4,
+      "centsPerDollar": 8,
+      "basis": "bonus",
+      "category": "whole_foods",
+      "foreign": false,
+      "reason": "4x at Whole Foods Market, about 8 cents per dollar",
+      "runnerUp": {
+        "cardId": "chase-prime-visa",
+        "centsPerDollar": 5
+      },
+      "warnings": [],
+      "merchantMatch": "whole foods",
+      "ranked": [
+        {
+          "cardId": "amex-gold",
+          "rate": 4,
+          "centsPerDollar": 8,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-prime-visa",
+          "rate": 5,
+          "centsPerDollar": 5,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 3,
+          "centsPerDollar": 3,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "brand-amazon-prime-visa",
+      "cardId": "chase-prime-visa",
+      "rate": 5,
+      "centsPerDollar": 5,
+      "basis": "bonus",
+      "category": "amazon",
+      "foreign": false,
+      "reason": "5% cash back at Amazon, about 5 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-blue-cash-everyday",
+        "centsPerDollar": 3
+      },
+      "warnings": [],
+      "merchantMatch": "amazon.com",
+      "ranked": [
+        {
+          "cardId": "chase-prime-visa",
+          "rate": 5,
+          "centsPerDollar": 5,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 3,
+          "centsPerDollar": 3,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
+    },
+    {
+      "id": "cash-currency-bofa",
+      "cardId": "bofa-customized-cash",
+      "rate": 3,
+      "centsPerDollar": 5.25,
+      "basis": "bonus",
+      "category": "us_online_retail",
+      "foreign": false,
+      "reason": "3% cash back on US online retail, about 5.25 cents per dollar",
+      "runnerUp": {
+        "cardId": "amex-blue-cash-everyday",
+        "centsPerDollar": 3
+      },
+      "warnings": [],
+      "merchantMatch": "walmart.com",
+      "ranked": [
+        {
+          "cardId": "bofa-customized-cash",
+          "rate": 3,
+          "centsPerDollar": 5.25,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "amex-blue-cash-everyday",
+          "rate": 3,
+          "centsPerDollar": 3,
+          "basis": "bonus"
+        },
+        {
+          "cardId": "chase-freedom-unlimited",
+          "rate": 1.5,
+          "centsPerDollar": 3,
+          "basis": "base"
+        },
+        {
+          "cardId": "chase-sapphire-preferred",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "amex-gold",
+          "rate": 1,
+          "centsPerDollar": 2,
+          "basis": "base"
+        },
+        {
+          "cardId": "citi-aa-platinum",
+          "rate": 1,
+          "centsPerDollar": 1.45,
+          "basis": "base"
+        },
+        {
+          "cardId": "united-explorer",
+          "rate": 1,
+          "centsPerDollar": 1.2,
+          "basis": "base"
+        }
+      ]
     }
   ]
 }

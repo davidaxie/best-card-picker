@@ -7,7 +7,7 @@ import BestCardEngine
 @Suite("Bundled brand list (brands.json)")
 struct BrandIndexTests {
     let brands = BrandIndex.shared
-    let engine = AppData.defaults().engine
+    let engine = AppData.fixture().engine
 
     @Test func loadsThousandsOfBrands() {
         #expect(brands.count > 3000)
@@ -35,20 +35,20 @@ struct BrandIndexTests {
 
     @Test func wholeNameOnly() {
         #expect(brands.lookup("McDonald's")?.category == "restaurant")
-        #expect(brands.lookup("Circle K")?.category == "gas_ev")
-        #expect(brands.lookup("Circle K 2741")?.category == "gas_ev")      // store number
+        #expect(brands.lookup("Circle K")?.category == "gas")
+        #expect(brands.lookup("Circle K 2741")?.category == "gas")      // store number
         #expect(brands.lookup("Home Depot")?.category == "general")        // stored as "The Home Depot"
         #expect(brands.lookup("Kings")?.category == "us_supermarket")
         #expect(brands.lookup("Kings BBQ") == nil)                           // no prefix match
         // An NSI alias takes its brand's main category, unless it names fuel.
         #expect(brands.lookup("Tops Friendly Markets")?.category == "us_supermarket")
-        #expect(brands.lookup("Tops Gas")?.category == "gas_ev")
+        #expect(brands.lookup("Tops Gas")?.category == "gas")
     }
 
     @Test func resolverOrder() {
         // A bundled brand beats the MapKit guess...
         let k = PlaceCategoryMapper.resolve(name: "Circle K", poi: .store, rememberedCategory: nil, engine: engine)
-        #expect(k.category == "gas_ev" && k.source == .brand)
+        #expect(k.category == "gas" && k.source == .brand)
         // ...but an unknown name falls through to MapKit.
         let bbq = PlaceCategoryMapper.resolve(name: "Kings BBQ", poi: .restaurant, rememberedCategory: nil, engine: engine)
         #expect(bbq.category == "restaurant" && bbq.source == .mapKit)
@@ -62,15 +62,17 @@ struct BrandIndexTests {
         #expect(tj.first?.name == "Trader Joe's" && tj.first?.curated == true)
         let mc = brands.search("mcdon")
         #expect(mc.first?.name == "McDonald's" && mc.first?.category == "restaurant")
-        #expect(brands.search("chevr").first?.category == "gas_ev")
+        #expect(brands.search("chevr").first?.category == "gas")
         // "Mac's" is an NSI alias of Circle K (general); search lists Circle K once.
-        #expect(brands.search("circle k").filter { $0.name == "Circle K" }.map(\.category) == ["gas_ev"])
+        #expect(brands.search("circle k").filter { $0.name == "Circle K" }.map(\.category) == ["gas"])
+        #expect(brands.search("electrify").first?.category == "ev_charging")
+        #expect(brands.search("hampton inn").first?.category == "hotel_hilton")
         #expect(brands.search("x").isEmpty)                  // too short
         #expect(brands.search("cafe rio").contains { $0.category == "restaurant" })
     }
 
     @Test func searchAnswerUsesTheHitCategory() throws {
-        let data = AppData.defaults()
+        let data = AppData.fixture()
         let hit = try #require(brands.search("safeway").first)
         let answer = try #require(data.answer(for: PurchaseContext(category: hit.category, merchant: hit.name, channel: .inStore)))
         #expect(answer.card.id == data.cardsFile.cards.first { $0.shortCode == "GOLD" }?.id)

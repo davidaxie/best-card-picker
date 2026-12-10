@@ -1,5 +1,5 @@
 // cards.json import and export. Export is a local file download made from a blob URL; no network.
-import { validateCardsFile } from '../engine';
+import { migrateMerchants, validateCardsFile } from '../engine';
 import type { CardsFile, ValidationResult } from '../engine';
 
 /**
@@ -16,6 +16,11 @@ export function exportCardsJson(file: CardsFile, includeLast4?: Record<string, s
   return JSON.stringify(copy, null, 2) + '\n';
 }
 
+/**
+ * An export from a build before the catalog carries the merchant entries every
+ * card file had then (one on "gas_ev", which no longer validates), so they are
+ * brought up to date first, as CardsValidator.decode does on iPhone.
+ */
 export function importCardsJson(text: string): ValidationResult<CardsFile> {
   let parsed: unknown;
   try {
@@ -23,5 +28,6 @@ export function importCardsJson(text: string): ValidationResult<CardsFile> {
   } catch (e) {
     return { ok: false, errors: [`Not valid JSON: ${(e as Error).message}`] };
   }
-  return validateCardsFile(parsed);
+  const isFile = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
+  return validateCardsFile(isFile ? migrateMerchants(parsed as CardsFile) : parsed);
 }

@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "best-card-picker/catalog.schema.json",
+  "title": "Best Card Picker catalog.json",
+  "description": "The cards users can add. Cross-field rules the schema can't express (option defaults, cap groups, every card an entry can produce passing the cards.json rules, renames, card-number guard) are in validateCatalogFile (src/engine/catalog.ts) and CatalogValidator (Swift).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "updated", "currencies", "cards"],
+  "properties": {
+    "version": { "const": 1 },
+    "updated": { "$ref": "cards.schema.json#/$defs/date" },
+    "currencies": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9_]+$" },
+      "additionalProperties": { "$ref": "#/$defs/currency" }
+    },
+    "issuerAliases": {
+      "type": "object",
+      "description": "Extra search words per issuer: \"American Express\" -> [\"Amex\"].",
+      "additionalProperties": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+    },
+    "cards": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,40}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,40}$" },
+    "text": { "type": "string", "minLength": 1 },
+    "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "perks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "reason"],
+        "properties": { "category": { "$ref": "cards.schema.json#/$defs/category" }, "reason": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "currency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "defaultCents"],
+      "properties": {
+        "label": { "$ref": "#/$defs/text" },
+        "defaultCents": { "type": "number", "minimum": 0, "maximum": 100, "description": "Used when the user has no value yet; never overwrites one." },
+        "note": { "type": "string" },
+        "estimate": { "type": "boolean", "description": "No issuer cash value: the default is a placeholder and the app asks." },
+        "tiers": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Values that depend on a bank relationship tier. The first must equal defaultCents.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "cents"],
+            "properties": { "label": { "$ref": "#/$defs/text" }, "cents": { "type": "number", "minimum": 0, "maximum": 100 } }
+          }
+        }
+      }
+    },
+    "catalogCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "network", "currency", "foreignFeePct", "baseRate", "rules"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "shortCode": { "type": "string", "pattern": "^[A-Z0-9]{1,4}$" },
+        "color": { "$ref": "#/$defs/hex" },
+        "network": { "$ref": "cards.schema.json#/$defs/network" },
+        "currency": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "foreignFeePct": { "type": "number", "minimum": 0, "maximum": 10 },
+        "baseRate": { "type": "number", "minimum": 0, "maximum": 100 },
+        "rules": { "type": "array", "items": { "$ref": "cards.schema.json#/$defs/rule" } },
+        "preferredFor": { "$ref": "#/$defs/perks" },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/text" },
+        "addRules": { "type": "array", "items": { "$ref": "cards.schema.json#/$defs/rule" } },
+        "set": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "network": { "$ref": "cards.schema.json#/$defs/network" },
+            "baseRate": { "type": "number", "minimum": 0, "maximum": 100 },
+            "currency": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+          }
+        },
+        "addPreferredFor": { "$ref": "#/$defs/perks" },
+        "unscored": { "$ref": "#/$defs/text", "description": "A bonus this choice gives that the app can't score." }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "question", "pick", "default", "choices"],
+      "properties": {
+        "id": { "allOf": [{ "$ref": "#/$defs/key" }, { "not": { "const": "quarters" } }] },
+        "question": { "$ref": "#/$defs/text" },
+        "pick": { "type": "integer", "minimum": 1, "description": "How many choices to pick: fewer than the number of choices." },
+        "default": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/key" }, "description": "Exactly pick of the choice ids." },
+        "choices": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/choice" } }
+      }
+    },
+    "quarter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "from", "until", "text", "rules"],
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/text" },
+        "from": { "$ref": "cards.schema.json#/$defs/date" },
+        "until": { "$ref": "cards.schema.json#/$defs/date" },
+        "text": { "$ref": "#/$defs/text" },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Undated: activating the quarter dates them from..until.",
+          "items": { "allOf": [{ "$ref": "cards.schema.json#/$defs/rule" }, { "not": { "anyOf": [{ "required": ["from"] }, { "required": ["until"] }] } }] }
+        },
+        "activateBy": { "$ref": "cards.schema.json#/$defs/date" }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogId", "revision", "status", "issuer", "kind", "annualFeeUsd", "source", "art", "card"],
+      "properties": {
+        "catalogId": { "$ref": "#/$defs/id" },
+        "revision": { "type": "integer", "minimum": 1, "description": "Raised when the entry's earn fields change; the app then offers Update." },
+        "status": { "enum": ["open", "closed_to_new", "discontinued"] },
+        "issuer": { "$ref": "#/$defs/text" },
+        "kind": { "enum": ["cash", "travel", "airline", "hotel"] },
+        "aliases": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "annualFeeUsd": { "type": "number", "minimum": 0 },
+        "feeChange": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "annualFeeUsd"],
+          "properties": { "from": { "$ref": "cards.schema.json#/$defs/date" }, "annualFeeUsd": { "type": "number", "minimum": 0 } }
+        },
+        "perks": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "unscored": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": { "$ref": "#/$defs/text" },
+              "from": { "$ref": "cards.schema.json#/$defs/date" },
+              "until": { "$ref": "cards.schema.json#/$defs/date" }
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "checkedOn", "kind"],
+          "properties": {
+            "url": { "type": "string", "pattern": "^https://[^\\s/]+\\.[^\\s]+$" },
+            "checkedOn": { "$ref": "cards.schema.json#/$defs/date" },
+            "kind": { "enum": ["issuer", "mixed", "secondary"] }
+          }
+        },
+        "art": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["color", "color2", "text"],
+          "description": "The drawn card face: a gradient from color to color2, with text in the text colour.",
+          "properties": { "color": { "$ref": "#/$defs/hex" }, "color2": { "$ref": "#/$defs/hex" }, "text": { "$ref": "#/$defs/hex" } }
+        },
+        "card": { "$ref": "#/$defs/catalogCard" },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/option" } },
+        "quarters": { "type": "array", "items": { "$ref": "#/$defs/quarter" } },
+        "verify": { "type": "array", "items": { "type": "string" }, "description": "Card fields not confirmed on an issuer source." },
+        "replacedBy": { "$ref": "#/$defs/id", "description": "Discontinued: the catalog id it became." },
+        "replacedOn": { "$ref": "cards.schema.json#/$defs/date" },
+        "replaces": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Older catalog or card ids that link to this entry." }
+      }
+    }
+  }
+}

@@ -60,7 +60,17 @@ interface Ext {
   unexpected: string[];
 }
 
-async function launch(profile: string): Promise<Ext> {
+/** David's six cards (data/cards.json). A fresh install starts empty, so most tests store these first. */
+const FIXTURE_CARDS = JSON.parse(readFileSync(join(ROOT, 'data/cards.json'), 'utf8'));
+
+/**
+ * Starts Chromium with the extension. A new profile gets the empty card file a
+ * fresh install stores; this waits for it, so a test's own writes can't race
+ * it. `cards: 'fixture'` (the default) then stores David's six cards when the
+ * profile has none, as a profile from before the catalog would; 'none' keeps
+ * the fresh, empty install.
+ */
+async function launch(profile: string, opts: { cards?: 'fixture' | 'none' } = {}): Promise<Ext> {
   const ctx = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
     headless: true,
@@ -93,7 +103,27 @@ async function launch(profile: string): Promise<Ext> {
   let [sw] = ctx.serviceWorkers();
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const id = new URL(sw.url()).host;
+  await expect.poll(() => sw.evaluate(async () => (await chrome.storage.local.get('cardsFile')).cardsFile !== undefined)).toBe(true);
+  if ((opts.cards ?? 'fixture') === 'fixture') {
+    await sw.evaluate(async (file) => {
+      const { cardsFile } = (await chrome.storage.local.get('cardsFile')) as { cardsFile: { cards: unknown[] } };
+      if (!cardsFile.cards.length) await chrome.storage.local.set({ cardsFile: file });
+    }, FIXTURE_CARDS);
+  }
   return { ctx, sw, id, extensionNetwork, unexpected };
+}
+
+async function openOptions(ext: Ext, hash = ''): Promise<Page> {
+  const options = await ext.ctx.newPage();
+  await options.goto(`chrome-extension://${ext.id}/options/index.html${hash}`);
+  await expect(options.locator('#cardList, #noCards:not([hidden])').first()).toBeAttached();
+  return options;
+}
+
+/** Opens a card's editor on the options page. */
+async function editCard(options: Page, id: string): Promise<void> {
+  await options.locator(`[data-testid="edit-${id}"]`).click();
+  await expect(options.locator(`form[data-editor="${id}"]`)).toBeVisible();
 }
 
 // Every browser profile and browser this file starts, so the hooks below can close and delete
@@ -359,11 +389,12 @@ test('options: editing a rate changes the next recommendation without a reload; 
   await expect(popup.locator('#best')).toContainText('Amex Gold');
   await popup.close();
 
-  const options = await ext.ctx.newPage();
-  await options.goto(`chrome-extension://${ext.id}/options/index.html`);
+  const options = await openOptions(ext);
+  await editCard(options, 'amex-gold');
   await options.locator('[data-testid="rate-amex-gold-restaurant"]').fill('1');
-  await options.locator('#save').click();
-  await expect(options.locator('#status')).toContainText('Saved');
+  await options.locator('[data-testid="save-card"]').click();
+  await expect(options.locator('#status')).toContainText('Saved Amex Gold');
+  await expect(options.locator('[data-testid="tags-amex-gold"]')).toContainText('Edited by you');
 
   popup = await openPopup(ext, tabId); // same tab, page not reloaded
   await expect(popup.locator('#best')).toContainText('Chase Sapphire Preferred');
@@ -379,24 +410,69 @@ test('options: editing a rate changes the next recommendation without a reload; 
   await expect(popup.locator('#best')).toContainText('Chase Freedom Unlimited');
   expect(await storage(ext, 'capState')).toEqual({ 'amex-blue-cash-everyday': { us_online_retail: { reached: true } } });
 
-  // Bad edits are refused with a readable error.
+  // Bad edits are refused with a readable error, and nothing is saved.
   await options.reload();
+  const before = await storage(ext, 'cardsFile');
+  await editCard(options, 'amex-gold');
   await options.locator('[data-testid="base-amex-gold"]').fill('-5');
-  await options.locator('#save').click();
-  await expect(options.locator('#errors li').first()).toContainText('baseRate');
+  await options.locator('[data-testid="save-card"]').click();
+  await expect(options.locator('#editorErrors li').first()).toContainText('baseRate');
+  await options.locator('[data-testid="base-amex-gold"]').fill('');
+  await options.locator('[data-testid="save-card"]').click();
+  await expect(options.locator('#editorErrors')).toContainText('Amex Gold: enter a base rate.');
+  expect(await storage(ext, 'cardsFile')).toEqual(before);
+  // Cancel leaves the card as it was.
+  await options.locator('[data-testid="cancel-edit"]').click();
+  await expect(options.locator('form[data-editor]')).toHaveCount(0);
+  expect(await storage(ext, 'cardsFile')).toEqual(before);
   assertNoExtensionNetwork(ext);
   await ext.ctx.close();
 });
 
-test('options: exporting and re-importing cards.json changes nothing; reset restores defaults', async () => {
+test('options: a blank cap saves on a rule with a yearly period; a retyped quarterly cap stays quarterly; a card turned off while its editor is open stays off', async () => {
   const ext = await launch(newProfile());
-  const options = await ext.ctx.newPage();
-  await options.goto(`chrome-extension://${ext.id}/options/index.html`);
-  // Make a non-default edit first so the round trip is meaningful.
+  type StoredCards = { cards: { id: string; enabled?: boolean; rules: { category: string; capUsdPerYear?: number; capPeriod?: string; capGroup?: string }[] }[] };
+  // Catalog rules name their cap period even when it is yearly. The supermarket cap is made quarterly, in a group.
+  await ext.sw.evaluate(async () => {
+    const { cardsFile } = (await chrome.storage.local.get('cardsFile')) as { cardsFile: StoredCards };
+    for (const r of cardsFile.cards.find((c) => c.id === 'amex-gold')!.rules) {
+      if (r.capUsdPerYear !== undefined) r.capPeriod = 'year';
+      if (r.category === 'us_supermarket') Object.assign(r, { capPeriod: 'quarter', capGroup: 'grocery' });
+    }
+    await chrome.storage.local.set({ cardsFile });
+  });
+  const options = await openOptions(ext);
+  await editCard(options, 'amex-gold');
+  const row = options.locator('form[data-editor="amex-gold"] tr', { has: options.locator('[data-testid="rate-amex-gold-restaurant"]') });
+  await row.getByLabel('Cap ($, blank for none)').fill('');
+  await expect(row.getByLabel('Cap resets')).toBeDisabled();
+  const grocery = options.locator('form[data-editor="amex-gold"] tr', { has: options.locator('[data-testid="rate-amex-gold-us_supermarket"]') });
+  await grocery.getByLabel('Cap ($, blank for none)').fill(''); // cleared to retype
+  await grocery.getByLabel('Cap ($, blank for none)').fill('30000');
+  await expect(grocery.getByLabel('Cap resets')).toHaveValue('quarter');
+  await options.locator('[data-testid="toggle-amex-gold"]').click(); // from the card's row, editor still open
+  await expect(options.locator('#status')).toContainText('Amex Gold turned off');
+  await options.locator('[data-testid="save-card"]').click();
+  await expect(options.locator('#status')).toContainText('Saved Amex Gold');
+  const gold = ((await storage(ext, 'cardsFile')) as StoredCards).cards.find((c) => c.id === 'amex-gold')!;
+  const restaurant = gold.rules.find((r) => r.category === 'restaurant')!;
+  expect(restaurant).not.toHaveProperty('capUsdPerYear');
+  expect(restaurant).not.toHaveProperty('capPeriod');
+  expect(gold.rules.find((r) => r.category === 'us_supermarket')).toMatchObject({ capUsdPerYear: 30000, capPeriod: 'quarter', capGroup: 'grocery' });
+  expect(gold.enabled).toBe(false);
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+test('options: exporting and re-importing cards.json changes nothing; Remove all cards can be undone', async () => {
+  const ext = await launch(newProfile());
+  const options = await openOptions(ext);
+  // Make a non-default edit first so the round trip is meaningful. Point values have their own Save.
   await options.locator('[data-testid="pv-united_miles"]').fill('1.35');
-  await options.locator('#save').click();
-  await expect(options.locator('#status')).toContainText('Saved');
+  await options.locator('#savePoints').click();
+  await expect(options.locator('#status')).toContainText('Point values saved');
   const before = await storage(ext, 'cardsFile');
+  expect((before as { pointValuesCents: Record<string, number> }).pointValuesCents.united_miles).toBe(1.35);
 
   const [download] = await Promise.all([options.waitForEvent('download'), options.locator('#export').click()]);
   expect(download.suggestedFilename()).toBe('cards.json');
@@ -414,10 +490,13 @@ test('options: exporting and re-importing cards.json changes nothing; reset rest
   expect(await storage(ext, 'cardsFile')).toEqual(before);
 
   options.on('dialog', (d) => void d.accept());
-  await options.locator('#reset').click();
-  await expect(options.locator('#status')).toContainText('reset');
-  const reset = (await storage(ext, 'cardsFile')) as { pointValuesCents: Record<string, number> };
-  expect(reset.pointValuesCents.united_miles).toBe(1.2);
+  await options.locator('#removeAll').click();
+  await expect(options.locator('#status')).toContainText('Removed all your cards.');
+  expect(((await storage(ext, 'cardsFile')) as { cards: unknown[] }).cards).toEqual([]);
+  await expect(options.locator('#noCards')).toBeVisible();
+  await options.locator('#undo').click();
+  await expect(options.locator('#cardList li.card-row')).toHaveCount(6);
+  expect(await storage(ext, 'cardsFile')).toEqual(before);
   assertNoExtensionNetwork(ext);
   await ext.ctx.close();
 });
@@ -541,18 +620,20 @@ test('saved cards: a 5-digit Amex ending matches a page that prints only the las
 
 test('saved cards: last four live outside cardsFile and leave exports unless opted in', async () => {
   const ext = await launch(newProfile());
-  const options = await ext.ctx.newPage();
+  const options = await openOptions(ext);
   options.on('dialog', (d) => void d.accept());
-  await options.goto(`chrome-extension://${ext.id}/options/index.html`);
 
+  await editCard(options, 'amex-gold');
   await options.locator('[data-testid="last4-amex-gold"]').fill('12');
-  await options.locator('#save').click();
-  await expect(options.locator('#errors')).toContainText('4 or 5 digits');
+  await options.locator('[data-testid="save-card"]').click();
+  await expect(options.locator('#editorErrors')).toContainText('4 or 5 digits');
+  await expect(options.locator('[data-testid="last4-amex-gold"]')).toHaveValue('');
   expect(await storage(ext, 'last4')).toBeUndefined();
 
   await options.locator('[data-testid="last4-amex-gold"]').fill('0001');
-  await options.locator('#save').click();
+  await options.locator('[data-testid="save-card"]').click();
   await expect(options.locator('#status')).toContainText('Saved');
+  await expect(options.locator('[data-testid="ending-amex-gold"]')).toHaveText(' ••0001');
   expect(await storage(ext, 'last4')).toEqual({ 'amex-gold': '0001' });
   expect(JSON.stringify(await storage(ext, 'cardsFile'))).not.toContain('last4');
 
@@ -575,11 +656,12 @@ test('saved cards: last four live outside cardsFile and leave exports unless opt
   await expect(options.locator('#status')).toContainText('Imported 6 cards');
   expect(await storage(ext, 'last4')).toEqual({ 'amex-gold': '0001' });
   expect(JSON.stringify(await storage(ext, 'cardsFile'))).not.toContain('last4');
-  await expect(options.locator('[data-testid="last4-amex-gold"]')).toHaveValue('0001');
+  await expect(options.locator('[data-testid="ending-amex-gold"]')).toHaveText(' ••0001');
 
   // Five digits (Amex prints a 5-digit ending on its own site) are accepted too.
+  await editCard(options, 'amex-blue-cash-everyday');
   await options.locator('[data-testid="last4-amex-blue-cash-everyday"]').fill('10006');
-  await options.locator('#save').click();
+  await options.locator('[data-testid="save-card"]').click();
   await expect(options.locator('#status')).toContainText('Saved');
   expect(await storage(ext, 'last4')).toEqual({ 'amex-gold': '0001', 'amex-blue-cash-everyday': '10006' });
 
@@ -587,6 +669,271 @@ test('saved cards: last four live outside cardsFile and leave exports unless opt
   await options.locator('#clear').click();
   await expect(options.locator('#status')).toContainText('last four digits cleared');
   expect(await storage(ext, 'last4')).toBeUndefined();
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+// ---------------------------------------------------------------------------
+// My cards and the catalog (PRD 6). Fake digits only.
+
+test('catalog: a fresh install is empty; the popup links to Add; add from the keyboard, then "Just got this card?"', async () => {
+  const ext = await launch(newProfile(), { cards: 'none' });
+  expect(await storage(ext, 'cardsFile')).toMatchObject({ cards: [], pointValuesCents: { cash: 1 } }); // an empty file, so an update keeps it empty
+  const page = await ext.ctx.newPage();
+  await page.goto(PAGES.united!);
+  const tabId = await tabIdFor(ext, PAGES.united!);
+  const popup = await ext.ctx.newPage();
+  await popup.goto(`chrome-extension://${ext.id}/popup/index.html?tab=${tabId}`);
+  await expect(popup.locator('#no-cards')).toHaveText('Add your cards to get answers.');
+  const [options] = await Promise.all([ext.ctx.waitForEvent('page'), popup.locator('#add-cards').click()]);
+  await options.waitForLoadState();
+  await expect.poll(() => popup.isClosed()).toBe(true); // the popup gets out of the way
+  expect(options.url()).toBe(`chrome-extension://${ext.id}/options/index.html#add`);
+
+  // The dialog opens on the search box; arrows move and Enter adds.
+  const search = options.locator('#catalogSearch');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveAttribute('placeholder', 'Card, bank or nickname (CSP, Amex Plat)');
+  await search.fill('sapphire res');
+  await expect(options.locator('#catalogResults [role="option"]')).toHaveCount(1);
+  await search.press('ArrowDown');
+  await expect(options.locator('#opt-chase-sapphire-reserve')).toHaveAttribute('aria-selected', 'true');
+  await expect(search).toHaveAttribute('aria-activedescendant', 'opt-chase-sapphire-reserve');
+  await expect(options.locator('#catalogPreview [data-testid="card-facts"]')).toHaveText('Chase · Visa · $795 a year · No foreign fee');
+  await expect(options.locator('#catalogPreview [data-testid="would-be-pick"]')).toHaveText('It would be your pick for everything until you add more cards.');
+  await expect(options.locator('#catalogPreview [data-testid="issuer-link"]')).toHaveAttribute('target', '_blank');
+  await search.press('Enter');
+
+  // Saved at once, with Undo; then the optional questions. A pasted card number is refused, never cut down.
+  await expect(options.locator('#justGotTitle')).toHaveText('Just got this card?');
+  await expect(options.locator('#status')).toContainText('Added Chase Sapphire Reserve.');
+  let file = (await storage(ext, 'cardsFile')) as { cards: { id: string; name: string }[]; pointValuesCents: Record<string, number> };
+  expect(file.cards.map((c) => c.id)).toEqual(['chase-sapphire-reserve']);
+  expect(file.pointValuesCents.chase_ur).toBeGreaterThan(0);
+  await expect(options.locator('#justGotNickname')).toBeFocused();
+  await options.locator('#justGotNickname').fill('Reserve');
+  await options.locator('#justGotDigits').fill('4' + '1'.repeat(15)); // a well-known test number, built at runtime
+  await options.locator('[data-testid="just-got-done"]').click();
+  await expect(options.locator('.just-got [role="alert"]')).toContainText('more than 5 digits');
+  await expect(options.locator('#justGotDigits')).toHaveValue('');
+  expect((await storage(ext, 'last4')) ?? {}).toEqual({}); // no digits stored
+  await options.locator('#justGotDigits').fill('1234');
+  await options.locator('#justGotDigits').press('Escape'); // Esc finishes when the digits are fine
+  await expect(options.locator('#catalog')).not.toBeVisible();
+  file = (await storage(ext, 'cardsFile')) as typeof file;
+  expect(file.cards[0]!.name).toBe('Reserve');
+  expect(JSON.stringify(file)).not.toContain('1234');
+  expect(await storage(ext, 'last4')).toEqual({ 'chase-sapphire-reserve': '1234' });
+  await expect(options.locator('[data-testid="ending-chase-sapphire-reserve"]')).toHaveText(' ••1234');
+
+  // The popup answers now.
+  const again = await openPopup(ext, tabId);
+  await expect(again.locator('#best')).toContainText('Reserve');
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+test('catalog: a question, the issuer filter chips, and Undo from "Just got this card?"', async () => {
+  const ext = await launch(newProfile(), { cards: 'none' });
+  const options = await openOptions(ext);
+  await expect(options.locator('#noCards')).toBeVisible();
+  await options.locator('#addCardEmpty').click();
+  await options.locator('[data-filter="noAnnualFee"]').click();
+  await expect(options.locator('[data-filter="noAnnualFee"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(options.locator('#opt-chase-sapphire-reserve')).toHaveCount(0);
+  await options.locator('#opt-bofa-customized-cash').click();
+  const preview = options.locator('#catalogPreview');
+  await expect(preview.locator('fieldset.question legend')).toContainText('3%');
+  await preview.locator('[id$="choice-choice-dining"]').check();
+  await preview.locator('#addToMyCards').click();
+  const file = (await storage(ext, 'cardsFile')) as { cards: { catalogChoices?: Record<string, string[]>; rules: { category: string; rate: number }[] }[] };
+  expect(file.cards[0]!.catalogChoices).toEqual({ choice: ['dining'] });
+  expect(file.cards[0]!.rules).toContainEqual(expect.objectContaining({ category: 'restaurant', rate: 3 }));
+  // A new rewards currency asks what it's worth.
+  await expect(options.locator('.just-got legend').first()).toContainText('worth to you?');
+  await options.locator('[data-testid="undo-add"]').click();
+  await expect(options.locator('#justGotTitle')).toHaveCount(0);
+  const after = (await storage(ext, 'cardsFile')) as { cards: unknown[]; pointValuesCents: Record<string, number> };
+  expect(after.cards).toEqual([]);
+  expect(after.pointValuesCents).toEqual({ cash: 1 });
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+test('catalog: Remove saves at once; Undo brings back the card, its last digits and cap switches', async () => {
+  const ext = await launch(newProfile());
+  const options = await openOptions(ext); // links the six cards to the catalog
+  await ext.sw.evaluate(async () =>
+    chrome.storage.local.set({ last4: { 'amex-gold': '0001' }, capState: { 'amex-gold': { restaurant: { reached: true } } } }),
+  );
+  await expect(options.locator('[data-testid="ending-amex-gold"]')).toHaveText(' ••0001');
+  const before = { cardsFile: await storage(ext, 'cardsFile'), last4: await storage(ext, 'last4'), capState: await storage(ext, 'capState') };
+  await options.locator('[data-testid="remove-amex-gold"]').click();
+  await expect(options.locator('#status')).toContainText('Removed Amex Gold.');
+  await expect(options.locator('li[data-card="amex-gold"]')).toHaveCount(0);
+  expect(((await storage(ext, 'cardsFile')) as { cards: { id: string }[] }).cards.map((c) => c.id)).not.toContain('amex-gold');
+  expect(await storage(ext, 'last4')).toEqual({});
+  expect(await storage(ext, 'capState')).toEqual({});
+  await options.locator('#undo').click();
+  await expect(options.locator('li[data-card="amex-gold"]')).toHaveCount(1);
+  expect({ cardsFile: await storage(ext, 'cardsFile'), last4: await storage(ext, 'last4'), capState: await storage(ext, 'capState') }).toEqual(before);
+  await expect(options.locator('#cardList li.card-row').first()).toHaveAttribute('data-card', 'amex-gold');
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+test('catalog: an open editor with changes asks "Save or discard?" before Add, and a popup change never wipes it', async () => {
+  const ext = await launch(newProfile());
+  const options = await openOptions(ext);
+  await editCard(options, 'amex-gold');
+  await options.locator('[data-testid="name-amex-gold"]').fill('Gold, edited');
+  // A change from the popup (a cap switch) redraws the page; the draft stays.
+  await ext.sw.evaluate(async () => chrome.storage.local.set({ capState: { 'amex-gold': { restaurant: { reached: true } } } }));
+  await expect(options.locator('#capall-amex-gold-restaurant')).toBeChecked();
+  await expect(options.locator('[data-testid="name-amex-gold"]')).toHaveValue('Gold, edited');
+
+  await options.locator('#addCard').click();
+  await expect(options.locator('#unsavedText')).toHaveText('Save or discard your edits to Amex Gold?');
+  await options.locator('#unsavedCancel').click();
+  await expect(options.locator('#catalog')).not.toBeVisible();
+  await expect(options.locator('[data-testid="name-amex-gold"]')).toHaveValue('Gold, edited');
+
+  await options.locator('#addCard').click();
+  await options.locator('#unsavedSave').click();
+  await expect(options.locator('#catalog')).toBeVisible();
+  await options.locator('#catalogClose').click();
+  const file = (await storage(ext, 'cardsFile')) as { cards: { id: string; name: string; catalogEdited?: boolean }[] };
+  const gold = file.cards.find((c) => c.id === 'amex-gold')!;
+  expect(gold.name).toBe('Gold, edited');
+  expect(gold.catalogEdited).toBeUndefined(); // a nickname is personal, not an edit
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+test('catalog: a card whose stored rules differ from the catalog waits for Review', async () => {
+  const ext = await launch(newProfile(), { cards: 'none' });
+  const older = structuredClone(FIXTURE_CARDS) as { cards: { id: string; rules: { category: string }[] }[] };
+  const bce = older.cards.find((c) => c.id === 'amex-blue-cash-everyday')!;
+  for (const r of bce.rules) if (r.category === 'gas') r.category = 'gas_ev';
+  await ext.sw.evaluate(async (file) => chrome.storage.local.set({ cardsFile: file }), older);
+  const options = await openOptions(ext);
+  await expect(options.locator('[data-testid="tags-amex-blue-cash-everyday"]')).toContainText('Review');
+  expect(await storage(ext, 'pendingReview')).toEqual(['amex-blue-cash-everyday']);
+  await options.locator('#details-amex-blue-cash-everyday').click();
+  const review = options.locator('#panel-amex-blue-cash-everyday [data-testid="review"]');
+  await expect(review.locator('h3')).toHaveText('Your rules differ from the catalog');
+  await review.locator('[data-testid="update-card"]').click();
+  await expect(options.locator('#status')).toContainText('now uses the catalog');
+  expect(await storage(ext, 'pendingReview')).toEqual([]);
+  const file = (await storage(ext, 'cardsFile')) as { cards: { id: string; rules: { category: string }[] }[] };
+  expect(file.cards.find((c) => c.id === 'amex-blue-cash-everyday')!.rules.map((r) => r.category)).toContain('gas');
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+test('catalog: one card at a time from the keyboard; a half-answered question says so; a point value typed before Add keeps the new currency', async () => {
+  const ext = await launch(newProfile());
+  const options = await openOptions(ext);
+  await options.locator('[data-testid="pv-chase_ur"]').fill('1.6'); // not saved yet
+  await options.locator('#addCard').click();
+  const search = options.locator('#catalogSearch');
+  await search.fill('U.S. Bank Cash+');
+  await options.locator('#opt-usbank-cash-plus').click();
+  await options.locator('#preview-usbank-cash-plus-choice-five-utilities').uncheck(); // one of two left
+  await search.press('Enter');
+  await expect(options.locator('#catalogStatus')).toHaveText('Finish the question about U.S. Bank Cash+ Visa Signature first, then press Enter again.');
+  expect(((await storage(ext, 'cardsFile')) as { cards: unknown[] }).cards).toHaveLength(6);
+
+  await search.fill('delta gold');
+  await search.press('Enter');
+  await expect(options.locator('#justGotTitle')).toBeVisible();
+  await expect(options.locator('#catalogStatus')).toHaveText('Added Delta SkyMiles Gold American Express Card.'); // read out inside the dialog
+  await expect(search).toBeDisabled();
+  await search.dispatchEvent('keydown', { key: 'Enter' }); // a second Enter adds nothing
+  const testNumber = '4' + '1'.repeat(15); // a well-known test number, built at runtime
+  await options.locator('#justGotNickname').fill(testNumber);
+  await options.locator('#justGotDigits').fill(testNumber);
+  await options.locator('[data-testid="just-got-done"]').click();
+  await expect(options.locator('.just-got [role="alert"]')).toContainText('That looks like a card number. Use a nickname such as "Gold"; card numbers are never stored.');
+  await expect(options.locator('#justGotNickname')).toHaveValue(''); // both fields lose the number at once
+  await expect(options.locator('#justGotDigits')).toHaveValue('');
+  const ids = () => storage(ext, 'cardsFile').then((f) => (f as { cards: { catalogId?: string }[] }).cards.map((c) => c.catalogId));
+  expect((await ids()).filter((id) => id === 'delta-gold')).toHaveLength(1);
+  await options.locator('[data-testid="just-got-done"]').click();
+  await expect(options.locator('#catalog')).not.toBeVisible();
+
+  await expect(options.locator('[data-testid="pv-delta_skymiles"]')).toBeVisible();
+  await expect(options.locator('[data-testid="pv-chase_ur"]')).toHaveValue('1.6');
+  await options.locator('#savePoints').click();
+  const values = ((await storage(ext, 'cardsFile')) as { pointValuesCents: Record<string, number> }).pointValuesCents;
+  expect(values.chase_ur).toBe(1.6);
+  expect(values.delta_skymiles).toBeGreaterThan(0);
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+test('catalog: the card a new one replaces turns off with Undo, and focus stays on the status line', async () => {
+  const ext = await launch(newProfile());
+  const options = await openOptions(ext);
+  await options.locator('#addCard').click();
+  await options.locator('#catalogSearch').fill('freedom flex');
+  await options.locator('#catalogSearch').press('Enter');
+  await options.locator('#justGotReplaces').selectOption('chase-freedom-unlimited');
+  await options.locator('[data-testid="just-got-done"]').click();
+  await expect(options.locator('#status')).toHaveText('Turned off Chase Freedom Unlimited. Undo'); // the iPhone's words
+  const fu = () => storage(ext, 'cardsFile').then((f) => (f as { cards: { id: string; enabled?: boolean }[] }).cards.find((c) => c.id === 'chase-freedom-unlimited')!);
+  expect((await fu()).enabled).toBe(false);
+  await options.locator('#undo').click();
+  await expect(options.locator('#status')).toHaveText('Undone.');
+  await expect(options.locator('#status')).toBeFocused();
+  await expect.poll(async () => (await fu()).enabled).toBeUndefined();
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+test('catalog: focus returns to Edit after Save or Cancel; an editor whose card is removed elsewhere closes with a message', async () => {
+  const ext = await launch(newProfile());
+  const options = await openOptions(ext);
+  await editCard(options, 'amex-gold');
+  await options.locator('[data-testid="name-amex-gold"]').fill('Gold');
+  await options.locator('[data-testid="save-card"]').click();
+  await expect(options.locator('#edit-amex-gold')).toBeFocused();
+  await editCard(options, 'amex-gold');
+  await options.locator('[data-testid="cancel-edit"]').click();
+  await expect(options.locator('#edit-amex-gold')).toBeFocused();
+
+  await editCard(options, 'amex-gold');
+  await options.locator('[data-testid="name-amex-gold"]').fill('Gold, unsaved');
+  await ext.sw.evaluate(async () => {
+    const { cardsFile } = (await chrome.storage.local.get('cardsFile')) as { cardsFile: { cards: { id: string }[] } };
+    await chrome.storage.local.set({ cardsFile: { ...cardsFile, cards: cardsFile.cards.filter((c) => c.id !== 'amex-gold') } });
+  });
+  await expect(options.locator('#status')).toHaveText('Gold was removed, so your unsaved edits to it were dropped.');
+  await expect(options.locator('form[data-editor="amex-gold"]')).toHaveCount(0);
+  await options.locator('#addCard').click();
+  await expect(options.locator('#catalog')).toBeVisible(); // no "Save or discard?" for an editor nobody can see
+  await expect(options.locator('#unsaved')).not.toBeVisible();
+  assertNoExtensionNetwork(ext);
+  await ext.ctx.close();
+});
+
+test('popup: with every card turned off it says so and opens My cards, not the catalog', async () => {
+  const ext = await launch(newProfile());
+  await ext.sw.evaluate(async () => {
+    const { cardsFile } = (await chrome.storage.local.get('cardsFile')) as { cardsFile: { cards: { enabled?: boolean }[] } };
+    await chrome.storage.local.set({ cardsFile: { ...cardsFile, cards: cardsFile.cards.map((c) => ({ ...c, enabled: false })) } });
+  });
+  const page = await ext.ctx.newPage();
+  await page.goto(PAGES.united!);
+  const tabId = await tabIdFor(ext, PAGES.united!);
+  const popup = await ext.ctx.newPage();
+  await popup.goto(`chrome-extension://${ext.id}/popup/index.html?tab=${tabId}`);
+  await expect(popup.locator('#no-cards')).toHaveText('All your cards are turned off. Turn one on to get answers.');
+  await expect(popup.locator('#add-cards')).toHaveCount(0);
+  const [options] = await Promise.all([ext.ctx.waitForEvent('page'), popup.locator('#open-cards').click()]);
+  await options.waitForLoadState();
+  expect(options.url()).toBe(`chrome-extension://${ext.id}/options/index.html`);
+  await expect(options.locator('#catalog')).not.toBeVisible();
   assertNoExtensionNetwork(ext);
   await ext.ctx.close();
 });

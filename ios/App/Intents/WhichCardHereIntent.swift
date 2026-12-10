@@ -39,27 +39,35 @@ struct BestCardForCategoryIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let ctx = PurchaseContext(category: category.rawValue == "costco" ? nil : category.rawValue,
-                                  merchant: category.rawValue == "costco" ? "Costco" : nil,
-                                  channel: .inStore)
-        guard let answer = AppModel.shared.answer(for: ctx) else {
-            return .result(dialog: "None of your cards is accepted there.")
+        let model = AppModel.shared
+        guard let answer = model.answer(for: category.context) else {
+            return .result(dialog: IntentDialog(stringLiteral: model.data.noAnswerText()))
         }
         return .result(dialog: IntentDialog(stringLiteral: "\(answer.card.name), \(answer.rateText). \(answer.recommendation.reason)."))
     }
 }
 
+/// Raw values are stored in people's Shortcuts, so they never change: "Gas"
+/// keeps the raw value gas_ev and now asks for gas stations only.
 enum PurchaseCategory: String, AppEnum {
-    case restaurant, us_supermarket, gas_ev, drugstore, costco, wholesale_club, hotel_direct,
+    case restaurant, us_supermarket, gas_ev, ev_charging, drugstore, costco, wholesale_club, hotel_direct,
          rideshare_transit, rental_car, streaming, us_online_retail, general
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Category"
     static let caseDisplayRepresentations: [PurchaseCategory: DisplayRepresentation] = [
-        .restaurant: "Restaurant", .us_supermarket: "Supermarket", .gas_ev: "Gas", .drugstore: "Drugstore",
-        .costco: "Costco", .wholesale_club: "Warehouse club", .hotel_direct: "Hotel",
+        .restaurant: "Restaurant", .us_supermarket: "Supermarket", .gas_ev: "Gas", .ev_charging: "EV charging",
+        .drugstore: "Drugstore", .costco: "Costco", .wholesale_club: "Warehouse club", .hotel_direct: "Hotel",
         .rideshare_transit: "Rideshare or transit", .rental_car: "Rental car", .streaming: "Streaming",
         .us_online_retail: "Online shopping", .general: "Anything else",
     ]
+
+    var context: PurchaseContext {
+        switch self {
+        case .costco: PurchaseContext(merchant: "Costco", channel: .inStore)
+        case .gas_ev: PurchaseContext(category: "gas", channel: .inStore)
+        default: PurchaseContext(category: rawValue, channel: .inStore)
+        }
+    }
 }
 
 struct CardPickerShortcuts: AppShortcutsProvider {

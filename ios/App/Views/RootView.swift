@@ -5,17 +5,46 @@ import CardPickerCore
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(ImportController.self) private var importer
+    @Environment(\.undoManager) private var undoManager
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     var body: some View {
         @Bindable var model = model
         @Bindable var importer = importer
-        TabView {
+        TabView(selection: $model.selectedTab) {
             GridView()
                 .tabItem { Label("Pick", systemImage: "square.grid.2x2.fill") }
+                .tag(AppModel.Tab.pick)
             NearbyView()
                 .tabItem { Label("Map", systemImage: "map.fill") }
+                .tag(AppModel.Tab.map)
+            MyCardsView()
+                .tabItem { Label("Cards", systemImage: "creditcard.fill") }
+                .tag(AppModel.Tab.cards)
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+                .tag(AppModel.Tab.settings)
+        }
+        .overlay(alignment: .bottom) {
+            if let offer = model.undoOffer {
+                UndoBanner(offer: offer)
+                    .padding(.horizontal)
+                    .padding(.bottom, 56)   // above the tab bar
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .task(id: UndoTimer(offer: offer.id, voiceOver: voiceOver)) {
+                        await UndoBanner.expire(after: UndoBanner.lifetime(voiceOver: voiceOver)) { model.dismissUndo(offer.id) }
+                    }
+            }
+        }
+        .animation(.default, value: model.undoOffer?.id)
+        // Shake to undo works for the same offer, and only while it lasts.
+        .onChange(of: model.undoOffer?.id) { _, id in
+            undoManager?.removeAllActions(withTarget: model)
+            guard let id, let offer = model.undoOffer, offer.id == id else { return }
+            undoManager?.registerUndo(withTarget: model) { target in
+                MainActor.assumeIsolated { target.undo() }
+            }
+            undoManager?.setActionName(offer.message)
         }
         .sheet(isPresented: $model.showHere) { HereSheet() }
         .alert("Import cards.json?", isPresented: Binding(get: { importer.pending != nil }, set: { if !$0 { importer.pending = nil } })) {
@@ -34,6 +63,84 @@ struct RootView: View {
         } message: {
             Text(importer.error ?? "")
         }
+    }
+}
+
+/// Restarts the banner's timer when the offer changes or VoiceOver turns on or off.
+private struct UndoTimer: Hashable {
+    let offer: UUID
+    let voiceOver: Bool
+}
+
+/// "Removed Amex Gold. Undo" for about 8 seconds (PRD 6.6).
+struct UndoBanner: View {
+    @Environment(AppModel.self) private var model
+    let offer: AppModel.UndoOffer
+
+    /// How long the banner stays. With VoiceOver on it stays until the next
+    /// change replaces it or the user dismisses it (two-finger scrub): finding
+    /// Undo by swiping takes longer than 8 seconds.
+    static func lifetime(voiceOver: Bool) -> Duration? {
+        voiceOver ? nil : .seconds(8)
+    }
+
+    /// Waits `lifetime`, then dismisses. A cancelled wait (VoiceOver turned
+    /// on, a new offer) leaves the banner alone.
+    static func expire(after lifetime: Duration?, dismiss: () -> Void) async {
+        guard let lifetime else { return }
+        do { try await Task.sleep(for: lifetime) } catch { return }
+        dismiss()
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            // No line limit: a long card name at a large text size wraps instead of being cut off.
+            Text(offer.message).font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("undoMessage")
+            Spacer(minLength: 8)
+            Button("Undo") { model.undo() }
+                .font(.subheadline.weight(.semibold))
+                .fixedSize()
+                .accessibilityIdentifier("undoButton")
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape) { model.dismissUndo(offer.id) }
+        .accessibilityIdentifier("undoBanner")
+    }
+}
+
+/// What the Pick tab and the Here sheet show with no card on (PRD 6.10):
+/// add a card, or, when every card is turned off, go turn one on.
+struct AddCardsPrompt: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let empty = model.data.cardsFile.cards.isEmpty
+        ContentUnavailableView {
+            Label(empty ? "No cards yet" : "All cards off", systemImage: "creditcard")
+        } description: {
+            Text(model.data.noCardsMessage)
+        } actions: {
+            if empty {
+                Button("Add a card") { open(catalog: true) }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("addCardsPrompt")
+            } else {
+                Button("Open My cards") { open(catalog: false) }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("openMyCards")
+            }
+        }
+    }
+
+    private func open(catalog: Bool) {
+        model.showHere = false
+        model.selectedTab = .cards
+        model.showCatalog = catalog
     }
 }
 
@@ -122,7 +229,9 @@ struct HereSheet: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let result {
+                if !model.data.hasEnabledCards {
+                    AddCardsPrompt()
+                } else if let result {
                     ScrollView {
                         if let answer = result.answer {
                             AnswerView(answer: answer, placeName: result.placeName).padding()
@@ -138,7 +247,10 @@ struct HereSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
-        .task { result = await HereResolver.resolve(model: model) }
+        .task {
+            guard model.data.hasEnabledCards else { return }
+            result = await HereResolver.resolve(model: model)
+        }
         .presentationDetents([.medium, .large])
     }
 }

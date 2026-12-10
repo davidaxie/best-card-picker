@@ -12,8 +12,10 @@ public enum PlaceCategoryMapper {
             return "restaurant"   // bakery and winery: verify how they code
         case .foodMarket:
             return "us_supermarket"
-        case .gasStation, .evCharger:
-            return "gas_ev"
+        case .gasStation:
+            return "gas"
+        case .evCharger:
+            return "ev_charging"
         case .pharmacy:
             return "drugstore"
         case .hotel:

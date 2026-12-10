@@ -34,10 +34,10 @@ describe('merchant resolution', () => {
     expect(resolveMerchant('chase.com', lists)).toBeNull();
   });
   it('matches brands by prefix and prefers the longest brand', () => {
-    expect(resolveMerchant('Costco Wholesale #481', lists)?.category).toBe('wholesale_club');
-    expect(resolveMerchant('Costco Gasoline', lists)?.category).toBe('gas_ev');
+    expect(resolveMerchant('Costco Wholesale #481', lists)?.category).toBe('costco');
+    expect(resolveMerchant('Costco Gasoline', lists)?.category).toBe('costco_gas');
     expect(resolveMerchant('The Shell Seafood Shack', lists)).toBeNull();
-    expect(resolveMerchant('Shell', lists)?.category).toBe('gas_ev');
+    expect(resolveMerchant('Shell', lists)?.category).toBe('gas');
   });
   it('cards.json merchants win over merchants.json', () => {
     const override: Merchant[] = [{ match: 'amazon.com', category: 'general' }];
@@ -133,17 +133,26 @@ describe('recommend', () => {
     expect(r.cardId).toBe('chase-freedom-unlimited');
     expect(r.centsPerDollar).toBe(6);
   });
-  it('gas_ev: Sapphire Preferred wins, so Blue Cash Everyday\'s gas-only 3% changes no pick unless it is turned off', () => {
-    const gas = recommend(C, M, { category: 'gas_ev', channel: 'in_store' });
-    expect(gas.cardId).toBe('chase-sapphire-preferred');
-    expect(gas.centsPerDollar).toBe(6);
-    const noCsp = recommend(C, M, { category: 'gas_ev', channel: 'in_store' }, { disabledCards: ['chase-sapphire-preferred'] });
-    // 3% cash ties Freedom Unlimited's 1.5x UR at 3.0 cents and the tie goes to cash. At an EV charger
-    // Blue Cash Everyday really earns 1%, which is the open gas_ev question for David in PRD.md.
-    expect(noCsp.cardId).toBe('amex-blue-cash-everyday');
-    expect(noCsp.centsPerDollar).toBe(3);
-    expect(noCsp.runnerUp?.cardId).toBe('chase-freedom-unlimited');
-    expect(noCsp.runnerUp?.centsPerDollar).toBe(3);
+  it('gas and EV charging are separate purchases: Blue Cash Everyday earns 3% on gas only', () => {
+    // Sapphire Preferred's gas_ev rule covers both children by parent fallback.
+    for (const category of ['gas', 'ev_charging'] as const) {
+      const r = recommend(C, M, { category, channel: 'in_store' });
+      expect(r.cardId).toBe('chase-sapphire-preferred');
+      expect(r.centsPerDollar).toBe(6);
+    }
+    const off = { disabledCards: ['chase-sapphire-preferred'] };
+    const gas = recommend(C, M, { category: 'gas', channel: 'in_store' }, off);
+    // 3% cash ties Freedom Unlimited's 1.5x UR at 3.0 cents and the tie goes to cash.
+    expect(gas.cardId).toBe('amex-blue-cash-everyday');
+    expect(gas.centsPerDollar).toBe(3);
+    expect(gas.runnerUp?.cardId).toBe('chase-freedom-unlimited');
+    const ev = recommend(C, M, { category: 'ev_charging', channel: 'in_store', date: '2027-01-23' }, off);
+    expect(ev.cardId).toBe('chase-freedom-unlimited');
+    expect(ev.runnerUp).toEqual({ cardId: 'amex-gold', centsPerDollar: 2 });
+    // The AA card adds 2x on EV charging on 2027-01-24 (2.9 cents), still behind Freedom Unlimited.
+    const evLater = recommend(C, M, { category: 'ev_charging', channel: 'in_store', date: '2027-01-24' }, off);
+    expect(evLater.cardId).toBe('chase-freedom-unlimited');
+    expect(evLater.runnerUp).toEqual({ cardId: 'citi-aa-platinum', centsPerDollar: 2.9 });
   });
   it('is pure: does not mutate its inputs', () => {
     const before = JSON.stringify(C);
@@ -152,8 +161,8 @@ describe('recommend', () => {
   });
 });
 
-// The bundled data has no rule or card marked verify (issuer pages checked 2026-12-03),
-// so these tests add the flags to a copy. EngineTests.swift checks the same messages.
+// The bundled data marks verify only the AA card's two partial-coverage rules from 2027-01-24,
+// so these tests add the flags under test to a copy. EngineTests.swift checks the same messages.
 describe('verify warnings', () => {
   const flagged = (): CardsFile => {
     const f = structuredClone(C);
@@ -162,8 +171,9 @@ describe('verify warnings', () => {
     f.cards.find((c) => c.id === 'citi-aa-platinum')!.verify = ['foreignFeePct'];
     return f;
   };
-  it('the bundled cards carry no verify flags', () => {
-    expect(C.cards.some((c) => c.verify?.length || c.rules.some((r) => r.verify))).toBe(false);
+  it('the bundled cards flag only the AA card\'s partial-coverage rules from 2027-01-24', () => {
+    const flags = C.cards.flatMap((c) => [...(c.verify ?? []).map((f) => `${c.id}.${f}`), ...c.rules.filter((r) => r.verify).map((r) => `${c.id}:${r.category}`)]);
+    expect(flags).toEqual(['citi-aa-platinum:streaming', 'citi-aa-platinum:rideshare_transit']);
   });
   it('warns when the rule that sets the rate is marked verify, including the airline_direct fallback', () => {
     const r = recommend(flagged(), M, { merchant: 'delta.com', channel: 'online' });

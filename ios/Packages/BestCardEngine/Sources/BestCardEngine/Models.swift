@@ -20,6 +20,40 @@ public struct CardsFile: Codable, Equatable, Sendable {
         self.cards = cards
         self.merchants = merchants
     }
+
+    /// The merchant entries every card file carried before the catalog (the
+    /// bundled cards.json had them then). They now live in merchants.json,
+    /// Costco under its own categories, so a stored or imported copy is
+    /// dropped: left in place it would win over merchants.json, and "gas_ev"
+    /// no longer passes the validator.
+    static let preCatalogMerchants: [(match: String, category: String)] = [
+        ("costco", "wholesale_club"), ("costco gasoline", "gas_ev"), ("costco.com", "wholesale_club"), ("united.com", "airline_united"),
+    ]
+
+    /// The merchant list brought up to date, for stored data and imports: the
+    /// entries builds before the catalog stored go, and any other entry on the
+    /// old umbrella "gas_ev" moves to "gas". A list this empties is removed.
+    /// Same steps as migrateMerchants in src/engine/merchant.ts.
+    public func migratingMerchants() -> CardsFile {
+        guard let list = merchants else { return self }
+        var changed = false
+        var kept: [Merchant] = []
+        for var m in list {
+            if Self.preCatalogMerchants.contains(where: { $0.match == m.match && $0.category == m.category }) {
+                changed = true
+                continue
+            }
+            if m.category == "gas_ev" {
+                m.category = "gas"
+                changed = true
+            }
+            kept.append(m)
+        }
+        guard changed else { return self }
+        var next = self
+        next.merchants = kept.isEmpty ? nil : kept
+        return next
+    }
 }
 
 public struct Card: Codable, Equatable, Identifiable, Hashable, Sendable {
@@ -43,8 +77,18 @@ public struct Card: Codable, Equatable, Identifiable, Hashable, Sendable {
     /// Field names to double-check against issuer terms, e.g. ["foreignFeePct"].
     public var verify: [String]?
     public var note: String?
+    /// Catalog entry this card came from (data/catalog.json). nil: a custom
+    /// card. Ignored by scoring, like the three fields after it.
+    public var catalogId: String?
+    /// Catalog revision the card's earn fields came from.
+    public var catalogRevision: Int?
+    /// True once the user changed an earn field after adding it from the catalog.
+    public var catalogEdited: Bool?
+    /// Answers given at Add (option id -> choice ids), plus activated rotating
+    /// quarters under "quarters".
+    public var catalogChoices: [String: [String]]?
 
-    public init(id: String, name: String, shortCode: String? = nil, color: String? = nil, network: String, currency: String, foreignFeePct: Double, baseRate: Double, rules: [Rule], preferredFor: [PerkPreference]? = nil, enabled: Bool? = nil, last4: String? = nil, verify: [String]? = nil, note: String? = nil) {
+    public init(id: String, name: String, shortCode: String? = nil, color: String? = nil, network: String, currency: String, foreignFeePct: Double, baseRate: Double, rules: [Rule], preferredFor: [PerkPreference]? = nil, enabled: Bool? = nil, last4: String? = nil, verify: [String]? = nil, note: String? = nil, catalogId: String? = nil, catalogRevision: Int? = nil, catalogEdited: Bool? = nil, catalogChoices: [String: [String]]? = nil) {
         self.id = id
         self.name = name
         self.shortCode = shortCode
@@ -59,25 +103,58 @@ public struct Card: Codable, Equatable, Identifiable, Hashable, Sendable {
         self.last4 = last4
         self.verify = verify
         self.note = note
+        self.catalogId = catalogId
+        self.catalogRevision = catalogRevision
+        self.catalogEdited = catalogEdited
+        self.catalogChoices = catalogChoices
     }
 
     public var isEnabled: Bool { enabled ?? true }
 }
 
+public enum CapPeriod: String, Codable, Sendable, CaseIterable {
+    case year, quarter, month
+
+    /// "yearly", "quarterly", "monthly".
+    public var adjective: String {
+        switch self {
+        case .year: "yearly"
+        case .quarter: "quarterly"
+        case .month: "monthly"
+        }
+    }
+}
+
 public struct Rule: Codable, Equatable, Hashable, Sendable {
     public var category: String
     public var rate: Double
+    /// The cap amount for one capPeriod (a year unless capPeriod says
+    /// otherwise). The name predates capPeriod.
     public var capUsdPerYear: Double?
+    /// Ignored by scoring. Quarterly and monthly cap switches clear when the
+    /// period rolls over.
+    public var capPeriod: CapPeriod?
+    /// Rules on one card with the same group share one cap and one switch.
+    public var capGroup: String?
     /// Dropped for foreign purchases (Blue Cash Everyday's 3%).
     public var usOnly: Bool?
+    /// First day the rule applies, YYYY-MM-DD, inclusive. Dated rules need
+    /// PurchaseContext.date.
+    public var from: String?
+    /// Last day the rule applies, YYYY-MM-DD, inclusive.
+    public var until: String?
     public var verify: Bool?
     public var note: String?
 
-    public init(category: String, rate: Double, capUsdPerYear: Double? = nil, usOnly: Bool? = nil, verify: Bool? = nil, note: String? = nil) {
+    public init(category: String, rate: Double, capUsdPerYear: Double? = nil, capPeriod: CapPeriod? = nil, capGroup: String? = nil, usOnly: Bool? = nil, from: String? = nil, until: String? = nil, verify: Bool? = nil, note: String? = nil) {
         self.category = category
         self.rate = rate
         self.capUsdPerYear = capUsdPerYear
+        self.capPeriod = capPeriod
+        self.capGroup = capGroup
         self.usOnly = usOnly
+        self.from = from
+        self.until = until
         self.verify = verify
         self.note = note
     }
@@ -149,8 +226,11 @@ public struct PurchaseContext: Codable, Equatable, Hashable, Sendable {
     public var acceptedNetworks: [String]?
     /// Soft flag: warn when the pick is an Amex card.
     public var mayNotTakeAmex: Bool?
+    /// The device's local date, YYYY-MM-DD. Rules with from/until apply only
+    /// when it is given and in range.
+    public var date: String?
 
-    public init(category: String? = nil, merchant: String? = nil, channel: Channel = .inStore, foreign: Bool? = nil, currency: String? = nil, country: String? = nil, acceptedNetworks: [String]? = nil, mayNotTakeAmex: Bool? = nil) {
+    public init(category: String? = nil, merchant: String? = nil, channel: Channel = .inStore, foreign: Bool? = nil, currency: String? = nil, country: String? = nil, acceptedNetworks: [String]? = nil, mayNotTakeAmex: Bool? = nil, date: String? = nil) {
         self.category = category
         self.merchant = merchant
         self.channel = channel
@@ -159,16 +239,21 @@ public struct PurchaseContext: Codable, Equatable, Hashable, Sendable {
         self.country = country
         self.acceptedNetworks = acceptedNetworks
         self.mayNotTakeAmex = mayNotTakeAmex
+        self.date = date
     }
 }
 
 public struct CapEntry: Codable, Equatable, Hashable, Sendable {
     public var reached: Bool?
     public var usedUsd: Double?
+    /// Front ends only: the quarter ("2026-Q4") or month ("2026-12") the entry
+    /// was set in. Ignored by scoring.
+    public var period: String?
 
-    public init(reached: Bool? = nil, usedUsd: Double? = nil) {
+    public init(reached: Bool? = nil, usedUsd: Double? = nil, period: String? = nil) {
         self.reached = reached
         self.usedUsd = usedUsd
+        self.period = period
     }
 }
 

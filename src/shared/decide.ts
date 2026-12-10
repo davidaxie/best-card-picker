@@ -4,7 +4,7 @@ import type { Category, MerchantsFile, Recommendation } from '../engine';
 import { registrableDomain, type Psl } from './psl';
 import { countryFromHost, currencyFromText, isForeignLang } from './foreign';
 import { categoryFromHints, type PageHints } from './hints';
-import type { StoredState } from './state';
+import { todayString, type StoredState } from './state';
 
 /** What the content script (or the popup, from the tab URL alone) reports about a page. */
 export interface PageInfo {
@@ -38,14 +38,15 @@ export function isCategory(x: unknown): x is Category {
   return typeof x === 'string' && (CATEGORIES as readonly string[]).includes(x);
 }
 
-export function decide(state: StoredState, merchants: MerchantsFile, psl: Psl, page: PageInfo): Decision {
+/** `today` (YYYY-MM-DD, local) decides which dated rules apply; the front ends always pass it. */
+export function decide(state: StoredState, merchants: MerchantsFile, psl: Psl, page: PageInfo, today: string = todayString()): Decision {
   const host = toHost(page.url) ?? '';
   const domain = host ? registrableDomain(host, psl) : '';
   const cardsFile = state.cardsFile;
 
   // Category: saved choice, then merchant map (cards.json merchants first), then page hints, then ask.
   const saved = domain ? state.siteCategories[domain] : undefined;
-  const base = recommend(cardsFile, merchants, { merchant: host || undefined, channel: 'online' });
+  const base = recommend(cardsFile, merchants, { merchant: host || undefined, channel: 'online', date: today });
   let category: Category;
   let source: CategorySource;
   if (saved && isCategory(saved)) {
@@ -74,7 +75,7 @@ export function decide(state: StoredState, merchants: MerchantsFile, psl: Psl, p
   const recommendation = recommend(
     cardsFile,
     merchants,
-    { merchant: host || undefined, category, channel: 'online', foreign },
+    { merchant: host || undefined, category, channel: 'online', foreign, date: today },
     { preferCashOnTie: state.settings.preferCashOnTie, capState: state.capState },
   );
 

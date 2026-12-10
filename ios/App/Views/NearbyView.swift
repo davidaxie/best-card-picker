@@ -162,6 +162,8 @@ struct NearbyView: View {
                         CardBadge(card: answer.card)
                         Text("\(answer.card.name) · \(answer.rateText)").font(.subheadline)
                     }
+                } else {
+                    Text(model.data.noAnswerText()).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Text(resolution.source == .unknown ? "Category unknown: tap to set it" : "Likely \(Categories.inSentence(resolution.category))")
                     .font(.caption).foregroundStyle(resolution.source == .unknown ? .orange : .secondary)
@@ -248,7 +250,11 @@ struct NearbyDetail: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    if let answer { AnswerView(answer: answer, placeName: place.name) }
+                    if let answer {
+                        AnswerView(answer: answer, placeName: place.name)
+                    } else {
+                        Text(model.data.noAnswerText(at: place.name)).font(.callout).foregroundStyle(.secondary)
+                    }
                     Button(saved ? "Saved" : "Save this place for arrival alerts") {
                         model.update { d in
                             guard d.savedPlaces.count < SavedPlace.maxCount else { return }
@@ -286,7 +292,7 @@ struct CategoryPicker: View {
 
     var body: some View {
         NavigationStack {
-            List(Categories.all, id: \.self) { c in
+            List(Categories.purchasable, id: \.self) { c in
                 Button(Categories.label(c)) { onPick(c); dismiss() }
             }
             .navigationTitle(title)

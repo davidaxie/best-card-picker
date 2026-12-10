@@ -1,45 +1,272 @@
-// Options page: card editor, point values, caps, per-site choices, import/export, reset, pause, Auto mode.
-import { NETWORKS, validateCardsFile } from '../engine';
-import type { Card, CardsFile, Category, Network, Rule } from '../engine';
+// Options page: My cards (add from the catalog, edit, remove with Undo,
+// review and update), point values, caps, per-site choices, import/export,
+// remove all, clear, pause. Everything stays in chrome.storage.local.
+import { capSwitches, capSwitchOn, dateText, earnSummary, hasUpdate, setCapSwitch, type Card, type CardsFile, type Category } from '../engine';
+import { cardArt } from '../shared/art';
+import { BUNDLED_CATALOG } from '../shared/catalog';
 import { h } from '../shared/dom';
 import { exportCardsJson, importCardsJson } from '../shared/io';
-import { checkLastDigitsInput, clearAllData, defaultCardsFile, loadState, saveState, splitLast4, type StoredState } from '../shared/state';
-import { blankNumberErrors, CATEGORY_OPTIONS, categoryInSentence, currencyLabel, fmtUsd, parseNumberInput } from '../shared/view';
+import { cardsWithUpdates, importCards as importIntoWallet, needsReview, newCustomCard, setEnabled } from '../shared/mycards';
+import { clearAllData, loadState, saveState, todayString, type StoredState } from '../shared/state';
+import { ADD_CARDS_MESSAGE, capDomKey, capSwitchText, categoryInSentence, currencyLabel, parseNumberInput, PURCHASE_CATEGORY_OPTIONS } from '../shared/view';
+import { catalogDialogOpen, initCatalogDialog, openCatalogDialog, renderCatalog } from './catalog-dialog';
+import { walletOf, type Ctx, type StatusOptions } from './ctx';
+import { cardPanel, removeWithUndo, type PanelState } from './details';
+import { editorDirty, editorForm, openEditorState, saveEditor, type EditorState } from './editor';
+import { cardFace } from './face';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const catalog = BUNDLED_CATALOG;
+
 let state: StoredState;
-let draft: CardsFile;
-/** Last four digits being edited, keyed by the draft card object so an id rename keeps them. */
-let draftLast4 = new Map<Card, string>();
+/** The card whose details are open under its row. */
+let openCardId: string | null = null;
+const panelStates = new Map<string, PanelState>();
+let editor: EditorState | null = null;
+let editorEl: HTMLElement | null = null;
+/** Point values being edited; null while they match what's saved. */
+let pointDraft: Record<string, number> | null = null;
+let statusTimer: ReturnType<typeof setTimeout> | undefined;
 
-function resetDraft(): void {
-  draft = clone(state.cardsFile);
-  draftLast4 = new Map(draft.cards.filter((c) => state.last4[c.id]).map((c) => [c, state.last4[c.id]!]));
-}
+const ctx: Ctx = {
+  get state() {
+    return state;
+  },
+  set state(s: StoredState) {
+    state = s;
+  },
+  catalog,
+  today: () => todayString(),
+  async saveWallet(w) {
+    await saveState(w);
+    state = { ...state, ...w };
+    render();
+  },
+  status,
+  render,
+  settleEditor,
+  openEditor: (card) => void openEditor(card),
+  openCatalog: () => void openCatalog(),
+};
 
-function status(msg: string, isError = false): void {
+// ---------- Status line, with Undo ----------
+
+function status(message: string, opts: StatusOptions = {}): void {
   const el = $('status');
-  el.textContent = msg;
-  el.className = isError ? 'error' : '';
+  clearTimeout(statusTimer);
+  el.className = opts.error ? 'error' : '';
+  el.replaceChildren(message);
+  // A modal dialog makes the page behind it inert, so its status line isn't read out: repeat it inside.
+  if (catalogDialogOpen()) $('catalogStatus').textContent = message;
+  if (!opts.undo) return;
+  const undo = opts.undo;
+  const button = h('button', {
+    type: 'button',
+    class: 'link',
+    id: 'undo',
+    onclick: async () => {
+      clearTimeout(statusTimer);
+      el.replaceChildren('Undone.');
+      // The button is gone: keep keyboard focus on the line that says what happened.
+      el.focus();
+      await undo();
+    },
+  }, 'Undo');
+  el.append(' ', button);
+  statusTimer = setTimeout(() => button.remove(), (opts.seconds ?? 10) * 1000);
 }
 
-function clone<T>(x: T): T {
-  return JSON.parse(JSON.stringify(x)) as T;
+// ---------- Card editor ----------
+
+function panelState(id: string): PanelState {
+  let st = panelStates.get(id);
+  if (!st) panelStates.set(id, (st = { answers: {} }));
+  return st;
 }
 
-function numOrUndef(v: string): number | undefined {
-  if (v.trim() === '') return undefined;
-  const n = Number(v);
-  return Number.isFinite(n) ? n : NaN;
+function redrawEditor(): void {
+  if (!editor) {
+    editorEl = null;
+    return render();
+  }
+  const id = editor.isNew ? null : editor.original.id;
+  editorEl = editorForm(ctx, editor, redrawEditor, () => {
+    const savedId = editor?.draft.id ?? id;
+    editor = null;
+    editorEl = null;
+    render();
+    // The form is gone: focus goes back to the card's Edit button, else Add a card.
+    (document.getElementById(`edit-${savedId}`) ?? $('addCard')).focus();
+  });
+  render();
 }
 
-function categorySelect(value: Category, onChange: (c: Category) => void, testId?: string): HTMLSelectElement {
-  const sel = h('select', { 'data-testid': testId, onchange: () => onChange(sel.value as Category) });
-  for (const c of CATEGORY_OPTIONS) sel.append(h('option', { value: c.id, selected: c.id === value }, c.label));
-  return sel;
+async function openEditor(card: Card | null): Promise<void> {
+  if (!(await settleEditor())) return;
+  editor = openEditorState(ctx, card ?? newCustomCard(state.cardsFile), card === null);
+  openCardId = null;
+  redrawEditor();
+  $('edit-name')?.focus();
+}
+
+/** Asks the unsaved-edits dialog. */
+function askUnsaved(name: string): Promise<'save' | 'discard' | 'cancel'> {
+  const dialog = $<HTMLDialogElement>('unsaved');
+  $('unsavedText').textContent = `Save or discard your edits to ${name}?`;
+  return new Promise((resolve) => {
+    const done = (answer: 'save' | 'discard' | 'cancel') => {
+      dialog.onclose = null;
+      dialog.close();
+      resolve(answer);
+    };
+    $('unsavedSave').onclick = () => done('save');
+    $('unsavedDiscard').onclick = () => done('discard');
+    $('unsavedCancel').onclick = () => done('cancel');
+    dialog.onclose = () => resolve('cancel'); // Esc
+    dialog.showModal();
+    $('unsavedSave').focus();
+  });
+}
+
+async function settleEditor(): Promise<boolean> {
+  if (!editor || !editorDirty(editor)) return true;
+  const answer = await askUnsaved(editor.original.name || 'this card');
+  if (answer === 'cancel') return false;
+  if (answer === 'save' && !(await saveEditor(ctx, editor))) {
+    status('Not saved: fix the errors listed in the editor.', { error: true });
+    redrawEditor();
+    return false;
+  }
+  editor = null;
+  redrawEditor();
+  return true;
+}
+
+async function openCatalog(): Promise<void> {
+  if (!(await settleEditor())) return;
+  openCatalogDialog();
+}
+
+// ---------- My cards ----------
+
+function tags(card: Card): string[] {
+  const out: string[] = [];
+  if (hasUpdate(card, catalog)) out.push('Update');
+  if (needsReview(state, card.id)) out.push('Review');
+  else if (card.catalogEdited) out.push('Edited by you');
+  if (!card.catalogId) out.push('Custom');
+  if (card.enabled === false) out.push('Off');
+  return out;
+}
+
+async function moveCard(index: number, by: -1 | 1): Promise<void> {
+  const cards = [...state.cardsFile.cards];
+  const [card] = cards.splice(index, 1);
+  cards.splice(index + by, 0, card!);
+  await ctx.saveWallet({ ...walletOf(state), cardsFile: { ...state.cardsFile, cards } });
+  status(`Moved ${card!.name} ${by < 0 ? 'up' : 'down'}. Card order breaks the last tie.`);
+}
+
+function cardRow(card: Card, index: number, count: number): HTMLLIElement {
+  const id = card.id;
+  const open = openCardId === id;
+  const last4 = state.last4[id];
+  const rowTags = tags(card);
+  const small = (label: string, attrs: Record<string, string | boolean | EventListener>) => h('button', { type: 'button', class: 'small', ...attrs }, label);
+  const li = h(
+    'li',
+    { class: 'card-row', 'data-card': id },
+    h(
+      'div',
+      { class: 'row-main' },
+      cardFace(cardArt(card, catalog), 'small'),
+      h(
+        'div',
+        { class: 'row-text' },
+        h('strong', {}, card.name, last4 ? h('span', { class: 'muted', 'data-testid': `ending-${id}` }, ` ••${last4}`) : null),
+        h('span', { class: 'muted small' }, earnSummary(card, todayString())),
+        rowTags.length ? h('span', { class: 'tags', 'data-testid': `tags-${id}` }, rowTags.join(' · ')) : null,
+        needsReview(state, id) && !open
+          ? h(
+              'span',
+              { class: 'small' },
+              'Your rules differ from the catalog. ',
+              h('button', { type: 'button', class: 'link', 'data-testid': `review-${id}`, onclick: () => ((openCardId = id), render()) }, 'Review them'),
+            )
+          : null,
+      ),
+      h(
+        'div',
+        { class: 'row-actions' },
+        small(open ? 'Hide details' : 'Details', {
+          id: `details-${id}`,
+          'aria-expanded': String(open),
+          'aria-controls': `panel-${id}`,
+          onclick: () => {
+            openCardId = open ? null : id;
+            render();
+          },
+        }),
+        small('Edit', { id: `edit-${id}`, 'data-testid': `edit-${id}`, onclick: () => void openEditor(card) }),
+        small(card.enabled === false ? 'Turn on' : 'Turn off', {
+          id: `toggle-${id}`,
+          'data-testid': `toggle-${id}`,
+          onclick: async () => {
+            const on = card.enabled === false;
+            await ctx.saveWallet(setEnabled(walletOf(state), id, on));
+            status(on ? `${card.name} turned on.` : `${card.name} turned off: it won't be picked.`);
+          },
+        }),
+        small('Remove', {
+          id: `remove-${id}`,
+          'data-testid': `remove-${id}`,
+          class: 'small danger',
+          onclick: async () => {
+            if (!(await settleEditor())) return;
+            if (editor && !editor.isNew && editor.original.id === id) editor = null;
+            await removeWithUndo(ctx, [id], `Removed ${card.name}.`);
+            $('addCard').focus();
+          },
+        }),
+        small('↑', { 'aria-label': `Move ${card.name} up`, disabled: index === 0, onclick: () => void moveCard(index, -1) }),
+        small('↓', { 'aria-label': `Move ${card.name} down`, disabled: index === count - 1, onclick: () => void moveCard(index, 1) }),
+      ),
+    ),
+  );
+  if (editor && !editor.isNew && editor.original.id === id && editorEl) li.append(editorEl);
+  else if (open) {
+    const panel = cardPanel(ctx, { kind: 'mine', cardId: id }, panelState(id), {
+      redraw: () => render(),
+      onRemoved: () => {
+        openCardId = null;
+        $('addCard').focus();
+      },
+    });
+    panel.id = `panel-${id}`;
+    li.append(panel);
+  }
+  return li;
+}
+
+function renderCards(): void {
+  const cards = state.cardsFile.cards;
+  if (editor && !editor.isNew && !cards.some((c) => c.id === editor!.original.id)) {
+    // Removed meanwhile (another tab, the popup, or Undo of its Add): its row is gone, so the editor can't stay.
+    if (editorDirty(editor)) status(`${editor.original.name} was removed, so your unsaved edits to it were dropped.`, { error: true });
+    editor = null;
+    editorEl = null;
+  }
+  if (openCardId && !cards.some((c) => c.id === openCardId)) openCardId = null;
+  const updates = cardsWithUpdates(state.cardsFile, catalog).length;
+  $('updatesNote').textContent = updates ? (updates === 1 ? '1 card has new rules.' : `${updates} cards have new rules.`) : '';
+  $('noCards').hidden = cards.length > 0;
+  $('newCardEditor').replaceChildren(...(editor?.isNew && editorEl ? [editorEl] : []));
+  $('cardList').replaceChildren(...cards.map((c, i) => cardRow(c, i, cards.length)));
+  $('removeAll').toggleAttribute('disabled', cards.length === 0);
 }
 
 // ---------- General ----------
+
 function renderGeneral(): void {
   const paused = $<HTMLInputElement>('paused');
   const cash = $<HTMLInputElement>('preferCash');
@@ -55,248 +282,122 @@ function renderGeneral(): void {
   };
 }
 
-// ---------- Point values ----------
+// ---------- Point values (their own Save) ----------
+
+/**
+ * The saved point values with unsaved edits on top. The draft holds only the
+ * values typed, so a currency added meanwhile (a new card) is shown and kept.
+ */
+function pointValuesShown(): Record<string, number> {
+  return Object.fromEntries(Object.entries(state.cardsFile.pointValuesCents).map(([c, v]) => [c, pointDraft && c in pointDraft ? pointDraft[c]! : v]));
+}
+
 function renderPoints(): void {
-  const box = $('pointValues');
-  box.replaceChildren();
-  for (const [currency, value] of Object.entries(draft.pointValuesCents)) {
-    const input = h('input', {
-      type: 'number',
-      step: '0.05',
-      min: '0',
-      value: String(value),
-      'data-testid': `pv-${currency}`,
-      oninput: () => {
-        draft.pointValuesCents[currency] = Number(input.value);
-      },
-    });
-    box.append(h('label', {}, h('span', {}, currencyLabel(currency)), input));
-  }
-}
-
-// ---------- Cards ----------
-function ruleRow(card: Card, rule: Rule, i: number, rerender: () => void): HTMLTableRowElement {
-  const rate = h('input', {
-    type: 'number',
-    step: '0.5',
-    min: '0',
-    value: String(rule.rate),
-    'data-testid': `rate-${card.id}-${rule.category}`,
-    oninput: () => {
-      rule.rate = Number(rate.value);
-    },
-  });
-  const cap = h('input', {
-    type: 'number',
-    step: '500',
-    min: '0',
-    value: rule.capUsdPerYear != null ? String(rule.capUsdPerYear) : '',
-    placeholder: 'none',
-    oninput: () => {
-      const n = numOrUndef(cap.value);
-      if (n === undefined) delete rule.capUsdPerYear;
-      else rule.capUsdPerYear = n;
-    },
-  });
-  const usOnly = h('input', { type: 'checkbox', checked: rule.usOnly === true, onchange: () => (usOnly.checked ? (rule.usOnly = true) : delete rule.usOnly) });
-  const verify = h('input', { type: 'checkbox', checked: rule.verify === true, onchange: () => (verify.checked ? (rule.verify = true) : delete rule.verify) });
-  return h(
-    'tr',
-    {},
-    h('td', {}, categorySelect(rule.category, (c) => (rule.category = c))),
-    h('td', {}, rate),
-    h('td', {}, cap),
-    h('td', {}, usOnly),
-    h('td', {}, verify),
-    h(
-      'td',
-      {},
-      h('button', {
-        type: 'button',
-        class: 'small',
-        onclick: () => {
-          card.rules.splice(i, 1);
-          rerender();
+  const values = pointValuesShown();
+  $('pointValues').replaceChildren(
+    ...Object.entries(values).map(([currency, value]) => {
+      const input = h('input', {
+        type: 'number',
+        step: '0.05',
+        min: '0',
+        id: `pv-${currency}`,
+        value: Number.isFinite(value) ? String(value) : '',
+        'data-testid': `pv-${currency}`,
+        oninput: () => {
+          pointDraft = { ...pointDraft, [currency]: parseNumberInput(input.value) };
+          $('pointButtons').hidden = false;
         },
-      }, 'Remove'),
-    ),
+      });
+      return h('label', {}, h('span', {}, currencyLabel(currency, catalog)), input, h('span', { class: 'muted small' }, '¢'));
+    }),
   );
+  $('pointButtons').hidden = pointDraft === null;
 }
 
-function textField(label: string, value: string, set: (v: string) => void, attrs: Record<string, string> = {}): HTMLLabelElement {
-  const input = h('input', { type: 'text', value, oninput: () => set(input.value), ...attrs });
-  return h('label', {}, label, input);
-}
-
-function numberField(label: string, value: number, set: (v: number) => void, attrs: Record<string, string> = {}): HTMLLabelElement {
-  const input = h('input', { type: 'number', value: String(value), oninput: () => set(parseNumberInput(input.value)), ...attrs });
-  return h('label', {}, label, input);
-}
-
-function renderCards(): void {
-  const list = $('cardList');
-  list.replaceChildren();
-  draft.cards.forEach((card, ci) => {
-    const rerender = () => renderCards();
-    const network = h('select', { onchange: () => (card.network = network.value as Network) });
-    for (const n of NETWORKS) network.append(h('option', { value: n, selected: n === card.network }, n));
-    const currency = h('select', { onchange: () => (card.currency = currency.value) });
-    for (const c of Object.keys(draft.pointValuesCents)) currency.append(h('option', { value: c, selected: c === card.currency }, currencyLabel(c)));
-    const enabled = h('input', { type: 'checkbox', checked: card.enabled !== false, onchange: () => (enabled.checked ? delete card.enabled : (card.enabled = false)) });
-    const color = h('input', { type: 'color', value: card.color ?? '#444444', oninput: () => (card.color = color.value.toUpperCase()) });
-
-    const rules = h('tbody');
-    card.rules.forEach((r, i) => rules.append(ruleRow(card, r, i, rerender)));
-    const verifyNote = card.verify?.length ? h('p', { class: 'muted' }, `Marked verify: ${card.verify.join(', ')}`) : null;
-
-    list.append(
-      h(
-        'fieldset',
-        { class: 'card', 'data-card': card.id },
-        h('legend', {}, card.name || card.id),
-        h(
-          'div',
-          { class: 'fields' },
-          textField('Name', card.name, (v) => (card.name = v)),
-          textField('Id', card.id, (v) => (card.id = v), { pattern: '[a-z0-9-]+' }),
-          h('label', {}, 'Network', network),
-          h('label', {}, 'Currency', currency),
-          numberField('Base rate', card.baseRate, (v) => (card.baseRate = v), { step: '0.5', min: '0', 'data-testid': `base-${card.id}` }),
-          numberField('Foreign fee %', card.foreignFeePct, (v) => (card.foreignFeePct = v), { step: '0.1', min: '0' }),
-          textField('Badge code', card.shortCode ?? '', (v) => (v ? (card.shortCode = v.toUpperCase()) : delete card.shortCode), { maxlength: '4' }),
-          // No maxlength: a pasted card number must be refused at Save, not cut to its first 5 digits.
-          textField('Last digits, 4 or 5 (optional, stays in this browser)', draftLast4.get(card) ?? '', (v) => (v.trim() ? draftLast4.set(card, v) : draftLast4.delete(card)), {
-            inputmode: 'numeric',
-            pattern: '[0-9]{4,5}',
-            autocomplete: 'off',
-            'data-testid': `last4-${card.id}`,
-          }),
-          h('label', {}, 'Color', color),
-          h('label', {}, 'Enabled', enabled),
-        ),
-        verifyNote,
-        card.note ? h('p', { class: 'muted' }, card.note) : null,
-        h(
-          'table',
-          {},
-          h('thead', {}, h('tr', {}, h('th', {}, 'Category'), h('th', {}, 'Rate'), h('th', {}, 'Cap $/yr'), h('th', {}, 'US only'), h('th', {}, 'Verify'), h('th', {}))),
-          rules,
-        ),
-        h(
-          'div',
-          { class: 'row' },
-          h('button', {
-            type: 'button',
-            class: 'small',
-            onclick: () => {
-              card.rules.push({ category: 'general', rate: card.baseRate });
-              rerender();
-            },
-          }, 'Add rule'),
-          h('button', {
-            type: 'button',
-            class: 'small danger',
-            onclick: () => {
-              if (confirm(`Remove ${card.name}?`)) {
-                draft.cards.splice(ci, 1);
-                rerender();
-              }
-            },
-          }, 'Remove card'),
-        ),
-      ),
-    );
-  });
-}
-
-async function saveDraft(): Promise<void> {
-  const errorsEl = $('errors');
-  errorsEl.replaceChildren();
-  // Checked on the draft: the JSON copy below would turn a blank (NaN) into null.
-  const blanks = blankNumberErrors(draft.cards);
-  if (blanks.length) {
-    for (const e of blanks) errorsEl.append(h('li', {}, e));
-    return status('Not saved: fix the errors listed under Cards.', true);
-  }
-  const bad = draft.cards.some((c) => c.rules.some((r) => !Number.isFinite(r.rate) || (r.capUsdPerYear !== undefined && !Number.isFinite(r.capUsdPerYear))));
-  const candidate: CardsFile = { ...clone(draft), updated: new Date().toISOString().slice(0, 10) };
-  for (const c of candidate.cards) delete c.last4;
-  const last4: Record<string, string> = {};
-  const last4Errors: string[] = [];
-  for (const [card, typed] of draftLast4) {
-    if (!draft.cards.includes(card)) continue;
-    const { digits, error } = checkLastDigitsInput(typed);
-    if (error) last4Errors.push(`${card.name || card.id}: ${error}`);
-    else if (digits) last4[card.id] = digits;
-  }
-  const result = validateCardsFile(candidate);
-  if (!result.ok || bad || last4Errors.length) {
-    for (const e of result.errors) errorsEl.append(h('li', {}, e));
-    for (const e of last4Errors) errorsEl.append(h('li', {}, e));
-    if (bad) errorsEl.append(h('li', {}, 'Every rate and cap must be a number.'));
-    return status('Not saved: fix the errors listed under Cards.', true);
-  }
-  await saveState({ cardsFile: candidate, last4 });
-  state.cardsFile = candidate;
-  state.last4 = last4;
-  resetDraft();
-  renderAll();
-  status('Saved. The next recommendation uses these rules.');
+async function savePoints(): Promise<void> {
+  if (!pointDraft) return;
+  const values = pointValuesShown();
+  const bad = Object.entries(values).filter(([, v]) => !Number.isFinite(v) || v < 0);
+  $('pointErrors').replaceChildren(...bad.map(([c]) => h('li', {}, `${currencyLabel(c, catalog)}: enter a value of 0 or more.`)));
+  if (bad.length) return status('Point values not saved: fix the errors listed.', { error: true });
+  const cardsFile: CardsFile = { ...state.cardsFile, pointValuesCents: values, updated: todayString() };
+  pointDraft = null;
+  await ctx.saveWallet({ ...walletOf(state), cardsFile });
+  status('Point values saved. Every pick uses them.');
 }
 
 // ---------- Caps ----------
+
 function renderCaps(): void {
-  const box = $('capList');
-  box.replaceChildren();
+  const rows: HTMLElement[] = [];
   for (const card of state.cardsFile.cards) {
-    for (const r of card.rules) {
-      if (r.capUsdPerYear == null) continue;
-      const entry = state.capState[card.id]?.[r.category] ?? {};
-      const update = async (patch: { reached?: boolean; usedUsd?: number | undefined }) => {
-        const capState = clone(state.capState);
-        const forCard = (capState[card.id] ??= {});
-        const next = { ...(forCard[r.category] ?? {}), ...patch };
-        if (next.usedUsd === undefined) delete next.usedUsd;
-        forCard[r.category] = next;
-        state.capState = capState;
+    for (const sw of capSwitches(card, todayString())) {
+      const text = capSwitchText(card, sw, true);
+      const entry = state.capState[card.id]?.[sw.key] ?? {};
+      const update = async (patch: { reached?: boolean; usedUsd?: number | null }, message: string) => {
+        const capState = setCapSwitch(state.capState, sw, patch, todayString());
         await saveState({ capState });
-        status('Cap saved.');
+        state = { ...state, capState };
+        status(message);
+        render();
       };
-      const reached = h('input', { type: 'checkbox', checked: entry.reached === true, onchange: () => void update({ reached: reached.checked }) });
+      const reached = h('input', {
+        type: 'checkbox',
+        id: `capall-${card.id}-${capDomKey(sw)}`,
+        checked: capSwitchOn(state.capState, sw),
+        onchange: () => void update({ reached: reached.checked }, reached.checked ? 'Cap marked reached: its bonus stops counting.' : 'Cap cleared.'),
+      });
       const used = h('input', {
         type: 'number',
         min: '0',
         step: '100',
+        id: `capused-${card.id}-${capDomKey(sw)}`,
+        'aria-label': `${text.title}: spent so far ($)`,
         placeholder: 'spent so far',
-        value: entry.usedUsd != null ? String(entry.usedUsd) : '',
-        onchange: () => void update({ usedUsd: numOrUndef(used.value) }),
+        value: entry.usedUsd !== undefined ? String(entry.usedUsd) : '',
+        onchange: () => {
+          const v = parseNumberInput(used.value);
+          void update({ usedUsd: Number.isFinite(v) && v >= 0 ? v : null }, 'Spending so far saved.');
+        },
       });
-      box.append(h('label', {}, reached, `${card.name} ${categoryInSentence(r.category)} (${fmtUsd(r.capUsdPerYear)} cap) reached`, used));
+      rows.push(h('div', { class: 'cap-row' }, h('label', { class: 'top' }, reached, h('span', {}, `${text.title} cap reached`, h('span', { class: 'muted small block' }, text.detail))), used));
     }
   }
+  $('capList').replaceChildren(...(rows.length ? rows : [h('p', { class: 'muted' }, 'No capped rules.')]));
 }
 
-// ---------- Sites ----------
+// ---------- Per-site choices ----------
+
+function categorySelect(value: Category, onChange: (c: Category) => void): HTMLSelectElement {
+  const options = PURCHASE_CATEGORY_OPTIONS.some((c) => c.id === value) ? PURCHASE_CATEGORY_OPTIONS : [{ id: value, label: categoryInSentence(value) }, ...PURCHASE_CATEGORY_OPTIONS];
+  const sel = h('select', { onchange: () => onChange(sel.value as Category) });
+  for (const c of options) sel.append(h('option', { value: c.id, selected: c.id === value }, c.label));
+  return sel;
+}
+
 function renderSites(): void {
   const box = $('siteList');
-  box.replaceChildren();
   const cats = Object.entries(state.siteCategories).sort(([a], [b]) => a.localeCompare(b));
   const foreign = Object.entries(state.siteForeign).sort(([a], [b]) => a.localeCompare(b));
   if (!cats.length && !foreign.length) {
-    box.append(h('p', { class: 'muted' }, 'No per-site choices yet. Pick a category in the toolbar popup to add one.'));
+    box.replaceChildren(h('p', { class: 'muted' }, 'No per-site choices yet. Pick a category in the toolbar popup to add one.'));
     return;
   }
-  const table = h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Site'), h('th', {}, 'Choice'), h('th', {}))));
+  const remove = (fn: () => void) =>
+    h('button', {
+      type: 'button',
+      class: 'small',
+      onclick: async () => {
+        fn();
+        await saveState({ siteCategories: state.siteCategories, siteForeign: state.siteForeign });
+        render();
+        status('Removed.');
+      },
+    }, 'Remove');
   const body = h('tbody');
-  const remove = (fn: () => void) => h('button', { type: 'button', class: 'small', onclick: async () => {
-    fn();
-    await saveState({ siteCategories: state.siteCategories, siteForeign: state.siteForeign });
-    renderSites();
-    status('Removed.');
-  } }, 'Remove');
   for (const [domain, cat] of cats) {
     const sel = categorySelect(cat, async (c) => {
-      state.siteCategories = { ...state.siteCategories, [domain]: c };
+      state = { ...state, siteCategories: { ...state.siteCategories, [domain]: c } };
       await saveState({ siteCategories: state.siteCategories });
       status(`${domain} saved as ${categoryInSentence(c)}.`);
     });
@@ -305,102 +406,103 @@ function renderSites(): void {
   for (const [domain, value] of foreign) {
     body.append(h('tr', {}, h('td', {}, domain), h('td', {}, value ? 'Always foreign' : 'Never foreign'), h('td', {}, remove(() => delete state.siteForeign[domain]))));
   }
-  table.append(body);
-  box.append(table);
+  box.replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Site'), h('th', {}, 'Choice'), h('th', {}))), body));
 }
 
-// ---------- Import / export ----------
+// ---------- Import, export, remove all, clear ----------
+
+function exportCards(): void {
+  const withDigits = $<HTMLInputElement>('exportLast4').checked;
+  const blob = new Blob([exportCardsJson(state.cardsFile, withDigits ? state.last4 : undefined)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: 'cards.json' });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status(withDigits ? 'Exported cards.json, including last four digits. Keep that file private.' : 'Exported cards.json (no last four digits).');
+}
+
+async function importCards(input: HTMLInputElement): Promise<void> {
+  const file = input.files?.[0];
+  if (!file) return;
+  const result = importCardsJson(await file.text());
+  input.value = '';
+  if (!result.ok || !result.value) {
+    $('importErrors').replaceChildren(...result.errors.map((e) => h('li', {}, e)));
+    return status('Import failed: the file did not pass validation. Nothing changed.', { error: true });
+  }
+  $('importErrors').replaceChildren();
+  const { wallet, differs } = importIntoWallet(walletOf(state), result.value, catalog);
+  editor = null;
+  editorEl = null;
+  pointDraft = null;
+  await ctx.saveWallet(wallet);
+  const n = wallet.cardsFile.cards.length;
+  status(`Imported ${n} card${n === 1 ? '' : 's'}.` + (differs ? ` ${differs} differ from the catalog: open each to review.` : ''));
+}
+
 function wireData(): void {
-  $('export').onclick = () => {
-    const withDigits = $<HTMLInputElement>('exportLast4').checked;
-    const blob = new Blob([exportCardsJson(state.cardsFile, withDigits ? state.last4 : undefined)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: 'cards.json' });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status(withDigits ? 'Exported cards.json, including last four digits. Keep that file private.' : 'Exported cards.json (no last four digits).');
-  };
+  $('export').onclick = exportCards;
   const input = $<HTMLInputElement>('import');
-  input.onchange = async () => {
-    const file = input.files?.[0];
-    if (!file) return;
-    const result = importCardsJson(await file.text());
-    input.value = '';
-    if (!result.ok || !result.value) {
-      const errorsEl = $('errors');
-      errorsEl.replaceChildren(...result.errors.map((e) => h('li', {}, e)));
-      return status('Import failed: the file did not pass validation. Nothing changed.', true);
-    }
-    // Digits in an imported file move to their own storage key, never into cardsFile.
-    const split = splitLast4(result.value);
-    const last4 = { ...state.last4, ...split.last4 };
-    await saveState({ cardsFile: split.cardsFile, last4 });
-    state.cardsFile = split.cardsFile;
-    state.last4 = last4;
-    resetDraft();
-    renderAll();
-    status(`Imported ${split.cardsFile.cards.length} cards.`);
-  };
-  $('reset').onclick = async () => {
-    if (!confirm('Replace your cards and point values with the bundled defaults?')) return;
-    const fresh = defaultCardsFile();
-    await saveState({ cardsFile: fresh });
-    state.cardsFile = fresh;
-    resetDraft();
-    renderAll();
-    status('Cards reset to defaults.');
+  input.onchange = () => void importCards(input);
+  $('removeAll').onclick = async () => {
+    if (!state.cardsFile.cards.length || !(await settleEditor())) return;
+    if (!confirm('Remove all your cards? You can undo this for a few seconds.')) return;
+    editor = null;
+    editorEl = null;
+    await removeWithUndo(ctx, state.cardsFile.cards.map((c) => c.id), 'Removed all your cards.');
   };
   $('clear').onclick = async () => {
-    if (!confirm('Clear per-site choices, cap toggles, settings and saved last digits? Your card rules are kept.')) return;
+    if (!confirm('Clear per-site choices, cap toggles, settings and saved last digits? Your cards are kept.')) return;
     await clearAllData(false);
     state = await loadState();
-    resetDraft();
-    renderAll();
+    render();
     status('All per-site data, settings and last four digits cleared.');
   };
-  $('addCard').onclick = () => {
-    const n = draft.cards.length + 1;
-    draft.cards.push({ id: `card-${n}`, name: `New card ${n}`, network: 'visa', currency: Object.keys(draft.pointValuesCents)[0] ?? 'cash', foreignFeePct: 0, baseRate: 1, rules: [] });
-    renderCards();
+  $('addCard').onclick = () => void openCatalog();
+  $('addCardEmpty').onclick = () => void openCatalog();
+  $('savePoints').onclick = () => void savePoints();
+  $('discardPoints').onclick = () => {
+    pointDraft = null;
+    $('pointErrors').replaceChildren();
+    render();
+    status('Point value edits discarded.');
   };
-  $('save').onclick = () => void saveDraft();
-  $('discard').onclick = () => {
-    resetDraft();
-    renderAll();
-    status('Edits discarded.');
-  };
+  $('catalogDate').textContent = `Card catalog from ${dateText(catalog.updated)}.`;
 }
 
-function renderAll(): void {
+// ---------- Drawing ----------
+
+function render(): void {
+  const focus = document.activeElement?.id;
   renderGeneral();
-  renderPoints();
   renderCards();
+  renderPoints();
   renderCaps();
   renderSites();
+  if (catalogDialogOpen()) renderCatalog();
+  if (focus && document.activeElement?.id !== focus) document.getElementById(focus)?.focus();
 }
 
-// Keep in sync with changes made from the popup.
-chrome.storage.onChanged.addListener((changes, area) => {
+// Keep in step with changes from the popup or another options tab. An open
+// editor keeps its draft, and point values being edited stay.
+chrome.storage.onChanged.addListener((_changes, area) => {
   if (area !== 'local') return;
   void loadState().then((s) => {
-    const cardsChanged = 'cardsFile' in changes || 'last4' in changes;
     state = s;
-    if (cardsChanged) resetDraft();
-    renderGeneral();
-    renderCaps();
-    renderSites();
-    if (cardsChanged) {
-      renderPoints();
-      renderCards();
-    }
+    render();
   });
 });
 
 void (async () => {
   state = await loadState();
-  resetDraft();
+  $('noCardsText').textContent = ADD_CARDS_MESSAGE;
+  initCatalogDialog(ctx);
   wireData();
-  renderAll();
+  render();
+  if (location.hash === '#add') {
+    history.replaceState(null, '', location.pathname);
+    openCatalogDialog();
+  }
 })();

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-03",
+  "updated": "2026-12-10",
   "pointValuesCents": {
     "amex_mr": 2.0,
     "chase_ur": 2.0,
@@ -92,14 +92,18 @@
       "currency": "aa_miles",
       "foreignFeePct": 0,
       "baseRate": 1,
-      "note": "No foreign transaction fee per citi.com (checked 2026-12-03). Fee rises to $150 and earning rates change on 2027-01-24; Citi's public card page did not show that change yet on 2026-12-03. Update this card then.",
+      "note": "No foreign transaction fee per citi.com (checked 2026-12-10). From 2027-01-24 (Citi and American announcement of 2026-10-27; citi.com still showed today's terms on 2026-12-10): $150 annual fee, was $99; 2x adds EV charging, select streaming and Rides and Rails; 3x on AAdvantage Hotels and Cars; up to $100 a year back on inflight purchases.",
       "preferredFor": [
         { "category": "airline_aa", "reason": "free first checked bag and boarding perks on American" }
       ],
       "rules": [
         { "category": "airline_aa", "rate": 2 },
         { "category": "restaurant", "rate": 2 },
-        { "category": "gas_ev", "rate": 2 }
+        { "category": "gas", "rate": 2, "note": "Gas stations only until 2027-01-23 (citi.com, checked 2026-12-10)." },
+        { "category": "ev_charging", "rate": 2, "from": "2027-01-24" },
+        { "category": "streaming", "rate": 2, "from": "2027-01-24", "verify": true, "note": "Select streaming services only; the list is not published yet." },
+        { "category": "rideshare_transit", "rate": 2, "from": "2027-01-24", "verify": true, "note": "Rides and Rails: taxis, rideshare and public transit. Parking may not count." },
+        { "category": "aa_hotels_cars", "rate": 3, "from": "2027-01-24", "note": "Hotels and cars booked through aadvantagehotels.com and aadvantagecars.com." }
       ]
     },
     {
@@ -115,14 +119,8 @@
       "rules": [
         { "category": "us_supermarket", "rate": 3, "capUsdPerYear": 6000, "usOnly": true, "note": "Superstores, convenience stores, warehouse clubs and meal-kit services are not supermarkets for this card." },
         { "category": "us_online_retail", "rate": 3, "capUsdPerYear": 6000, "usOnly": true, "note": "U.S. online retail only: not restaurants, supermarkets, gas stations, car dealers, travel, entertainment or services." },
-        { "category": "gas_ev", "rate": 3, "capUsdPerYear": 6000, "usOnly": true, "note": "Gasoline at U.S. gas stations only. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%." }
+        { "category": "gas", "rate": 3, "capUsdPerYear": 6000, "usOnly": true, "note": "Gasoline at U.S. gas stations only. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%." }
       ]
     }
-  ],
-  "merchants": [
-    { "match": "costco", "name": "Costco", "category": "wholesale_club", "inStoreNetworks": ["visa"] },
-    { "match": "costco gasoline", "name": "Costco Gas", "category": "gas_ev", "inStoreNetworks": ["visa"] },
-    { "match": "costco.com", "name": "Costco", "category": "wholesale_club", "onlineNetworks": ["visa", "mastercard"], "note": "Costco customer service (answer 719, checked 2026-12-03): costco.com takes Visa and Mastercard, not Amex or Discover." },
-    { "match": "united.com", "name": "United Airlines", "category": "airline_united" }
   ]
 }

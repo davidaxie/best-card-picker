@@ -1,0 +1,2510 @@
+{
+  "version": 1,
+  "updated": "2026-12-10",
+  "description": "Hand-checked earn rates for data/catalog.json, from the issuer terms in the M0 notes. Each case puts one catalog card, with the given answers (else the defaults), in an otherwise empty wallet at the catalog's default point values, and asks for one US purchase. capReached names categories: the cap switch of every capped rule in them is marked reached. Both engines must pick the card at exactly `rate`, and with `basis` when given.",
+  "cases": [
+    {
+      "id": "chase-sapphire-preferred/chase_travel",
+      "catalogId": "chase-sapphire-preferred",
+      "input": {
+        "category": "chase_travel",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5x Chase Travel"
+    },
+    {
+      "id": "chase-sapphire-preferred/restaurant",
+      "catalogId": "chase-sapphire-preferred",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x dining"
+    },
+    {
+      "id": "chase-sapphire-preferred/online_grocery",
+      "catalogId": "chase-sapphire-preferred",
+      "input": {
+        "category": "online_grocery",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x online groceries"
+    },
+    {
+      "id": "chase-sapphire-preferred/ev_charging",
+      "catalogId": "chase-sapphire-preferred",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x gas and EV charging (gas_ev covers both)"
+    },
+    {
+      "id": "chase-sapphire-preferred/gas",
+      "catalogId": "chase-sapphire-preferred",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x gas and EV charging"
+    },
+    {
+      "id": "chase-sapphire-preferred/hotel_marriott",
+      "catalogId": "chase-sapphire-preferred",
+      "input": {
+        "category": "hotel_marriott",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x other travel: a Marriott stay falls back to hotel_direct"
+    },
+    {
+      "id": "chase-sapphire-preferred/airline_united",
+      "catalogId": "chase-sapphire-preferred",
+      "input": {
+        "category": "airline_united",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x other travel: United falls back to airline_direct"
+    },
+    {
+      "id": "chase-sapphire-preferred/general",
+      "catalogId": "chase-sapphire-preferred",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "1x everything else"
+    },
+    {
+      "id": "chase-sapphire-reserve/chase_travel",
+      "catalogId": "chase-sapphire-reserve",
+      "input": {
+        "category": "chase_travel",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 8,
+      "why": "8x Chase Travel"
+    },
+    {
+      "id": "chase-sapphire-reserve/airline_delta",
+      "catalogId": "chase-sapphire-reserve",
+      "input": {
+        "category": "airline_delta",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x flights booked direct"
+    },
+    {
+      "id": "chase-sapphire-reserve/hotel_hyatt",
+      "catalogId": "chase-sapphire-reserve",
+      "input": {
+        "category": "hotel_hyatt",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x hotels booked direct"
+    },
+    {
+      "id": "chase-sapphire-reserve/restaurant",
+      "catalogId": "chase-sapphire-reserve",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x dining"
+    },
+    {
+      "id": "chase-sapphire-reserve/gas",
+      "catalogId": "chase-sapphire-reserve",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "no gas bonus"
+    },
+    {
+      "id": "chase-freedom-unlimited/general",
+      "catalogId": "chase-freedom-unlimited",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1.5,
+      "basis": "base",
+      "why": "1.5x everything else"
+    },
+    {
+      "id": "chase-freedom-unlimited/drugstore",
+      "catalogId": "chase-freedom-unlimited",
+      "input": {
+        "category": "drugstore",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x drugstores"
+    },
+    {
+      "id": "chase-freedom-unlimited/restaurant",
+      "catalogId": "chase-freedom-unlimited",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x dining"
+    },
+    {
+      "id": "chase-freedom-unlimited/chase_travel",
+      "catalogId": "chase-freedom-unlimited",
+      "input": {
+        "category": "chase_travel",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5x Chase Travel"
+    },
+    {
+      "id": "chase-freedom-flex/q4-on",
+      "catalogId": "chase-freedom-flex",
+      "choices": {
+        "quarters": [
+          "2026-q4"
+        ]
+      },
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "Q4 2026 activated: 5x supermarkets"
+    },
+    {
+      "id": "chase-freedom-flex/q4-off",
+      "catalogId": "chase-freedom-flex",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "Q4 2026 not activated: 1x"
+    },
+    {
+      "id": "chase-freedom-flex/q4-ended",
+      "catalogId": "chase-freedom-flex",
+      "choices": {
+        "quarters": [
+          "2026-q4"
+        ]
+      },
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2027-01-05"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "Q4 activated, but the quarter is over on Jan 5"
+    },
+    {
+      "id": "chase-freedom-flex/q4-dining",
+      "catalogId": "chase-freedom-flex",
+      "choices": {
+        "quarters": [
+          "2026-q4"
+        ]
+      },
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "Q4 activated: 5x dining beats the everyday 3x"
+    },
+    {
+      "id": "chase-freedom-flex/dining",
+      "catalogId": "chase-freedom-flex",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "everyday 3x dining"
+    },
+    {
+      "id": "chase-freedom-flex/q1-on",
+      "catalogId": "chase-freedom-flex",
+      "choices": {
+        "quarters": [
+          "2027-q1"
+        ]
+      },
+      "input": {
+        "category": "streaming",
+        "channel": "online",
+        "date": "2027-02-01"
+      },
+      "rate": 5,
+      "why": "Q1 2027 activated: 5x streaming in February"
+    },
+    {
+      "id": "chase-freedom-flex/q4-capped",
+      "catalogId": "chase-freedom-flex",
+      "choices": {
+        "quarters": [
+          "2026-q4"
+        ]
+      },
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "us_supermarket",
+        "restaurant"
+      ],
+      "rate": 1,
+      "basis": "base",
+      "why": "Q4 activated but its $1,500 cap is reached"
+    },
+    {
+      "id": "chase-prime-visa/amazon",
+      "catalogId": "chase-prime-visa",
+      "input": {
+        "category": "amazon",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5% Amazon (US)"
+    },
+    {
+      "id": "chase-prime-visa/whole_foods",
+      "catalogId": "chase-prime-visa",
+      "input": {
+        "category": "whole_foods",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5% Whole Foods (US)"
+    },
+    {
+      "id": "chase-prime-visa/amazon-abroad",
+      "catalogId": "chase-prime-visa",
+      "input": {
+        "category": "amazon",
+        "channel": "online",
+        "date": "2026-12-10",
+        "country": "GB"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "Amazon outside the US earns 1%"
+    },
+    {
+      "id": "chase-prime-visa/gas",
+      "catalogId": "chase-prime-visa",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2% gas stations"
+    },
+    {
+      "id": "chase-prime-visa/ev_charging",
+      "catalogId": "chase-prime-visa",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "EV charging is not a gas station"
+    },
+    {
+      "id": "chase-prime-visa/rideshare_transit",
+      "catalogId": "chase-prime-visa",
+      "input": {
+        "category": "rideshare_transit",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2% local transit and commuting"
+    },
+    {
+      "id": "chase-amazon-visa/amazon",
+      "catalogId": "chase-amazon-visa",
+      "input": {
+        "category": "amazon",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% Amazon (US)"
+    },
+    {
+      "id": "chase-amazon-visa/restaurant",
+      "catalogId": "chase-amazon-visa",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2% restaurants"
+    },
+    {
+      "id": "chase-amazon-visa/general",
+      "catalogId": "chase-amazon-visa",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "1% everything else"
+    },
+    {
+      "id": "united-explorer/airline_united",
+      "catalogId": "united-explorer",
+      "input": {
+        "category": "airline_united",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x United"
+    },
+    {
+      "id": "united-explorer/airline_delta",
+      "catalogId": "united-explorer",
+      "input": {
+        "category": "airline_delta",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "other airlines earn 1x"
+    },
+    {
+      "id": "united-explorer/hotel_ihg",
+      "catalogId": "united-explorer",
+      "input": {
+        "category": "hotel_ihg",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x hotels booked direct"
+    },
+    {
+      "id": "united-explorer/restaurant",
+      "catalogId": "united-explorer",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x dining"
+    },
+    {
+      "id": "united-explorer/no-bag",
+      "catalogId": "united-explorer",
+      "choices": {
+        "bag": [
+          "no"
+        ]
+      },
+      "input": {
+        "category": "airline_united",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "bag answer No changes no rates"
+    },
+    {
+      "id": "united-quest/airline_united",
+      "catalogId": "united-quest",
+      "input": {
+        "category": "airline_united",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x United"
+    },
+    {
+      "id": "united-quest/airline_aa",
+      "catalogId": "united-quest",
+      "input": {
+        "category": "airline_aa",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x other flights booked direct"
+    },
+    {
+      "id": "united-quest/streaming",
+      "catalogId": "united-quest",
+      "input": {
+        "category": "streaming",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x select streaming"
+    },
+    {
+      "id": "united-quest/rental_car",
+      "catalogId": "united-quest",
+      "input": {
+        "category": "rental_car",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x car rentals"
+    },
+    {
+      "id": "southwest-plus/airline_southwest",
+      "catalogId": "southwest-plus",
+      "input": {
+        "category": "airline_southwest",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x Southwest"
+    },
+    {
+      "id": "southwest-plus/costco_gas",
+      "catalogId": "southwest-plus",
+      "input": {
+        "category": "costco_gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x gas: Costco gas falls back to gas"
+    },
+    {
+      "id": "southwest-plus/gas-capped",
+      "catalogId": "southwest-plus",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "gas",
+        "us_supermarket"
+      ],
+      "rate": 1,
+      "basis": "base",
+      "why": "gas and grocery share a $5,000 cap, reached"
+    },
+    {
+      "id": "southwest-plus/ev_charging",
+      "catalogId": "southwest-plus",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "EV charging is not gas"
+    },
+    {
+      "id": "southwest-priority/airline_southwest",
+      "catalogId": "southwest-priority",
+      "input": {
+        "category": "airline_southwest",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x Southwest"
+    },
+    {
+      "id": "southwest-priority/gas",
+      "catalogId": "southwest-priority",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x gas"
+    },
+    {
+      "id": "southwest-priority/restaurant",
+      "catalogId": "southwest-priority",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x dining"
+    },
+    {
+      "id": "marriott-bonvoy-boundless/hotel_marriott",
+      "catalogId": "marriott-bonvoy-boundless",
+      "input": {
+        "category": "hotel_marriott",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 6,
+      "why": "6x Marriott"
+    },
+    {
+      "id": "marriott-bonvoy-boundless/hotel_hilton",
+      "catalogId": "marriott-bonvoy-boundless",
+      "input": {
+        "category": "hotel_hilton",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "other hotels earn the 2x base"
+    },
+    {
+      "id": "marriott-bonvoy-boundless/restaurant",
+      "catalogId": "marriott-bonvoy-boundless",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x dining (shared $6,000 cap)"
+    },
+    {
+      "id": "marriott-bonvoy-boundless/gas-capped",
+      "catalogId": "marriott-bonvoy-boundless",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "us_supermarket",
+        "gas",
+        "restaurant"
+      ],
+      "rate": 2,
+      "basis": "base",
+      "why": "shared $6,000 cap reached: back to 2x"
+    },
+    {
+      "id": "world-of-hyatt/hotel_hyatt",
+      "catalogId": "world-of-hyatt",
+      "input": {
+        "category": "hotel_hyatt",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x Hyatt"
+    },
+    {
+      "id": "world-of-hyatt/hotel_marriott",
+      "catalogId": "world-of-hyatt",
+      "input": {
+        "category": "hotel_marriott",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "other hotels earn 1x"
+    },
+    {
+      "id": "world-of-hyatt/airline_delta",
+      "catalogId": "world-of-hyatt",
+      "input": {
+        "category": "airline_delta",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x airline tickets bought direct"
+    },
+    {
+      "id": "world-of-hyatt/rideshare_transit",
+      "catalogId": "world-of-hyatt",
+      "input": {
+        "category": "rideshare_transit",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x local transit and commuting"
+    },
+    {
+      "id": "ihg-premier/hotel_ihg",
+      "catalogId": "ihg-premier",
+      "input": {
+        "category": "hotel_ihg",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 10,
+      "why": "10x IHG"
+    },
+    {
+      "id": "ihg-premier/us_supermarket",
+      "catalogId": "ihg-premier",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5x grocery stays after 2026"
+    },
+    {
+      "id": "ihg-premier/grocery-2027",
+      "catalogId": "ihg-premier",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2027-01-24"
+      },
+      "rate": 5,
+      "why": "5x grocery in 2027 too (the year-end bonus is not shipped)"
+    },
+    {
+      "id": "ihg-premier/gas",
+      "catalogId": "ihg-premier",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5x gas stations"
+    },
+    {
+      "id": "ihg-premier/general",
+      "catalogId": "ihg-premier",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "basis": "base",
+      "why": "3x everything else"
+    },
+    {
+      "id": "amex-gold/restaurant",
+      "catalogId": "amex-gold",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x restaurants worldwide"
+    },
+    {
+      "id": "amex-gold/restaurant-abroad",
+      "catalogId": "amex-gold",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10",
+        "country": "FR"
+      },
+      "rate": 4,
+      "why": "restaurants count abroad too"
+    },
+    {
+      "id": "amex-gold/us_supermarket",
+      "catalogId": "amex-gold",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x US supermarkets"
+    },
+    {
+      "id": "amex-gold/supermarket-abroad",
+      "catalogId": "amex-gold",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10",
+        "country": "CA"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "supermarkets abroad earn 1x"
+    },
+    {
+      "id": "amex-gold/airline_united",
+      "catalogId": "amex-gold",
+      "input": {
+        "category": "airline_united",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x flights booked direct"
+    },
+    {
+      "id": "amex-gold/amex_travel_prepaid_hotel",
+      "catalogId": "amex-gold",
+      "input": {
+        "category": "amex_travel_prepaid_hotel",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5x prepaid hotels on AmexTravel (2026-04-30 refresh)"
+    },
+    {
+      "id": "amex-gold/restaurant-capped",
+      "catalogId": "amex-gold",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "restaurant"
+      ],
+      "rate": 1,
+      "basis": "base",
+      "why": "$50,000 restaurant cap reached"
+    },
+    {
+      "id": "amex-platinum/airline_delta",
+      "catalogId": "amex-platinum",
+      "input": {
+        "category": "airline_delta",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5x flights booked direct"
+    },
+    {
+      "id": "amex-platinum/amex_travel_prepaid_hotel",
+      "catalogId": "amex-platinum",
+      "input": {
+        "category": "amex_travel_prepaid_hotel",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5x prepaid hotels on AmexTravel"
+    },
+    {
+      "id": "amex-platinum/hotel_marriott",
+      "catalogId": "amex-platinum",
+      "input": {
+        "category": "hotel_marriott",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "a hotel paid at the desk earns 1x"
+    },
+    {
+      "id": "amex-platinum/restaurant",
+      "catalogId": "amex-platinum",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "no dining bonus"
+    },
+    {
+      "id": "amex-green/restaurant",
+      "catalogId": "amex-green",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x restaurants"
+    },
+    {
+      "id": "amex-green/vacation_rental",
+      "catalogId": "amex-green",
+      "input": {
+        "category": "vacation_rental",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x travel, vacation rentals included"
+    },
+    {
+      "id": "amex-green/hotel_hilton",
+      "catalogId": "amex-green",
+      "input": {
+        "category": "hotel_hilton",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x travel: Hilton falls back to hotel_direct"
+    },
+    {
+      "id": "amex-green/rideshare_transit",
+      "catalogId": "amex-green",
+      "input": {
+        "category": "rideshare_transit",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x transit"
+    },
+    {
+      "id": "amex-blue-cash-everyday/us_supermarket",
+      "catalogId": "amex-blue-cash-everyday",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% US supermarkets"
+    },
+    {
+      "id": "amex-blue-cash-everyday/us_online_retail",
+      "catalogId": "amex-blue-cash-everyday",
+      "input": {
+        "category": "us_online_retail",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% US online retail"
+    },
+    {
+      "id": "amex-blue-cash-everyday/gas",
+      "catalogId": "amex-blue-cash-everyday",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% US gas stations"
+    },
+    {
+      "id": "amex-blue-cash-everyday/gas-abroad",
+      "catalogId": "amex-blue-cash-everyday",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10",
+        "country": "MX"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "gas abroad earns 1%"
+    },
+    {
+      "id": "amex-blue-cash-everyday/ev_charging",
+      "catalogId": "amex-blue-cash-everyday",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "EV charging is not gas for Amex"
+    },
+    {
+      "id": "amex-blue-cash-preferred/us_supermarket",
+      "catalogId": "amex-blue-cash-preferred",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 6,
+      "why": "6% US supermarkets"
+    },
+    {
+      "id": "amex-blue-cash-preferred/streaming",
+      "catalogId": "amex-blue-cash-preferred",
+      "input": {
+        "category": "streaming",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 6,
+      "why": "6% select US streaming"
+    },
+    {
+      "id": "amex-blue-cash-preferred/rideshare_transit",
+      "catalogId": "amex-blue-cash-preferred",
+      "input": {
+        "category": "rideshare_transit",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% transit"
+    },
+    {
+      "id": "amex-blue-cash-preferred/gas",
+      "catalogId": "amex-blue-cash-preferred",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% US gas stations"
+    },
+    {
+      "id": "amex-blue-cash-preferred/supermarket-capped",
+      "catalogId": "amex-blue-cash-preferred",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "us_supermarket"
+      ],
+      "rate": 1,
+      "basis": "base",
+      "why": "$6,000 supermarket cap reached"
+    },
+    {
+      "id": "delta-gold/airline_delta",
+      "catalogId": "delta-gold",
+      "input": {
+        "category": "airline_delta",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x Delta"
+    },
+    {
+      "id": "delta-gold/restaurant",
+      "catalogId": "delta-gold",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x restaurants"
+    },
+    {
+      "id": "delta-gold/us_supermarket",
+      "catalogId": "delta-gold",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x US supermarkets"
+    },
+    {
+      "id": "delta-gold/airline_united",
+      "catalogId": "delta-gold",
+      "input": {
+        "category": "airline_united",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "other airlines earn 1x"
+    },
+    {
+      "id": "delta-platinum/airline_delta",
+      "catalogId": "delta-platinum",
+      "input": {
+        "category": "airline_delta",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x Delta"
+    },
+    {
+      "id": "delta-platinum/hotel_marriott",
+      "catalogId": "delta-platinum",
+      "input": {
+        "category": "hotel_marriott",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x hotels booked direct"
+    },
+    {
+      "id": "delta-platinum/us_supermarket",
+      "catalogId": "delta-platinum",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x US supermarkets"
+    },
+    {
+      "id": "delta-reserve/airline_delta",
+      "catalogId": "delta-reserve",
+      "input": {
+        "category": "airline_delta",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x Delta"
+    },
+    {
+      "id": "delta-reserve/restaurant",
+      "catalogId": "delta-reserve",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "no dining bonus"
+    },
+    {
+      "id": "hilton-honors/hotel_hilton",
+      "catalogId": "hilton-honors",
+      "input": {
+        "category": "hotel_hilton",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 7,
+      "why": "7x Hilton"
+    },
+    {
+      "id": "hilton-honors/restaurant",
+      "catalogId": "hilton-honors",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5x US restaurants"
+    },
+    {
+      "id": "hilton-honors/restaurant-abroad",
+      "catalogId": "hilton-honors",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10",
+        "country": "JP"
+      },
+      "rate": 3,
+      "basis": "base",
+      "why": "restaurants abroad earn the 3x base"
+    },
+    {
+      "id": "hilton-honors/general",
+      "catalogId": "hilton-honors",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "basis": "base",
+      "why": "3x everything else"
+    },
+    {
+      "id": "hilton-surpass/hotel_hilton",
+      "catalogId": "hilton-surpass",
+      "input": {
+        "category": "hotel_hilton",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 12,
+      "why": "12x Hilton"
+    },
+    {
+      "id": "hilton-surpass/gas",
+      "catalogId": "hilton-surpass",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 6,
+      "why": "6x US gas stations"
+    },
+    {
+      "id": "hilton-surpass/us_online_retail",
+      "catalogId": "hilton-surpass",
+      "input": {
+        "category": "us_online_retail",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x US online retail"
+    },
+    {
+      "id": "hilton-aspire/hotel_hilton",
+      "catalogId": "hilton-aspire",
+      "input": {
+        "category": "hotel_hilton",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 14,
+      "why": "14x Hilton"
+    },
+    {
+      "id": "hilton-aspire/airline_aa",
+      "catalogId": "hilton-aspire",
+      "input": {
+        "category": "airline_aa",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 7,
+      "why": "7x flights booked direct"
+    },
+    {
+      "id": "hilton-aspire/rental_car",
+      "catalogId": "hilton-aspire",
+      "input": {
+        "category": "rental_car",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 7,
+      "why": "7x car rentals booked direct"
+    },
+    {
+      "id": "hilton-aspire/restaurant",
+      "catalogId": "hilton-aspire",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 7,
+      "why": "7x US restaurants"
+    },
+    {
+      "id": "marriott-bonvoy-brilliant/hotel_marriott",
+      "catalogId": "marriott-bonvoy-brilliant",
+      "input": {
+        "category": "hotel_marriott",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 6,
+      "why": "6x Marriott"
+    },
+    {
+      "id": "marriott-bonvoy-brilliant/restaurant",
+      "catalogId": "marriott-bonvoy-brilliant",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x restaurants worldwide"
+    },
+    {
+      "id": "marriott-bonvoy-brilliant/airline_jetblue",
+      "catalogId": "marriott-bonvoy-brilliant",
+      "input": {
+        "category": "airline_jetblue",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x flights booked direct"
+    },
+    {
+      "id": "marriott-bonvoy-brilliant/general",
+      "catalogId": "marriott-bonvoy-brilliant",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "2x everything else"
+    },
+    {
+      "id": "citi-double-cash/general",
+      "catalogId": "citi-double-cash",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "2x (1 when you buy, 1 when you pay)"
+    },
+    {
+      "id": "citi-double-cash/restaurant",
+      "catalogId": "citi-double-cash",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "no category bonus"
+    },
+    {
+      "id": "citi-custom-cash/restaurant",
+      "catalogId": "citi-custom-cash",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "default top category: restaurants, 5x"
+    },
+    {
+      "id": "citi-custom-cash/gas",
+      "catalogId": "citi-custom-cash",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "not the chosen category"
+    },
+    {
+      "id": "citi-custom-cash/gas-picked",
+      "catalogId": "citi-custom-cash",
+      "choices": {
+        "top": [
+          "gas"
+        ]
+      },
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "gas chosen as the top category"
+    },
+    {
+      "id": "citi-custom-cash/transit-ev",
+      "catalogId": "citi-custom-cash",
+      "choices": {
+        "top": [
+          "transit"
+        ]
+      },
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "transit chosen: EV charging is in it"
+    },
+    {
+      "id": "citi-custom-cash/capped",
+      "catalogId": "citi-custom-cash",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "restaurant"
+      ],
+      "rate": 1,
+      "basis": "base",
+      "why": "$500 monthly cap reached"
+    },
+    {
+      "id": "citi-custom-cash/home",
+      "catalogId": "citi-custom-cash",
+      "choices": {
+        "top": [
+          "home"
+        ]
+      },
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "home improvement chosen: no category the app can score"
+    },
+    {
+      "id": "citi-strata-premier/restaurant",
+      "catalogId": "citi-strata-premier",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x restaurants"
+    },
+    {
+      "id": "citi-strata-premier/ev_charging",
+      "catalogId": "citi-strata-premier",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x gas and EV charging"
+    },
+    {
+      "id": "citi-strata-premier/hotel_ihg",
+      "catalogId": "citi-strata-premier",
+      "input": {
+        "category": "hotel_ihg",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x hotels"
+    },
+    {
+      "id": "citi-strata-premier/us_supermarket",
+      "catalogId": "citi-strata-premier",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x supermarkets"
+    },
+    {
+      "id": "citi-strata-elite/general",
+      "catalogId": "citi-strata-elite",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1.5,
+      "basis": "base",
+      "why": "1.5x everything else"
+    },
+    {
+      "id": "citi-strata-elite/restaurant",
+      "catalogId": "citi-strata-elite",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x restaurants"
+    },
+    {
+      "id": "costco-anywhere-visa/costco_gas",
+      "catalogId": "costco-anywhere-visa",
+      "input": {
+        "category": "costco_gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5% Costco gas"
+    },
+    {
+      "id": "costco-anywhere-visa/gas",
+      "catalogId": "costco-anywhere-visa",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4% other gas"
+    },
+    {
+      "id": "costco-anywhere-visa/ev_charging",
+      "catalogId": "costco-anywhere-visa",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4% EV charging"
+    },
+    {
+      "id": "costco-anywhere-visa/costco",
+      "catalogId": "costco-anywhere-visa",
+      "input": {
+        "category": "costco",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2% Costco"
+    },
+    {
+      "id": "costco-anywhere-visa/restaurant",
+      "catalogId": "costco-anywhere-visa",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% restaurants"
+    },
+    {
+      "id": "costco-anywhere-visa/gas-capped",
+      "catalogId": "costco-anywhere-visa",
+      "input": {
+        "category": "costco_gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "costco_gas",
+        "gas_ev"
+      ],
+      "rate": 1,
+      "basis": "base",
+      "why": "$7,000 gas cap reached"
+    },
+    {
+      "id": "citi-aa-platinum/airline_aa",
+      "catalogId": "citi-aa-platinum",
+      "input": {
+        "category": "airline_aa",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x American"
+    },
+    {
+      "id": "citi-aa-platinum/gas",
+      "catalogId": "citi-aa-platinum",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x gas"
+    },
+    {
+      "id": "citi-aa-platinum/ev-before",
+      "catalogId": "citi-aa-platinum",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2027-01-23"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "EV charging earns 1x before Jan 24, 2027"
+    },
+    {
+      "id": "citi-aa-platinum/ev-after",
+      "catalogId": "citi-aa-platinum",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2027-01-24"
+      },
+      "rate": 2,
+      "why": "2x EV charging from Jan 24, 2027"
+    },
+    {
+      "id": "citi-aa-platinum/aa-hotels-before",
+      "catalogId": "citi-aa-platinum",
+      "input": {
+        "category": "aa_hotels_cars",
+        "channel": "online",
+        "date": "2027-01-23"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "AA hotels and cars earn 1x before Jan 24, 2027"
+    },
+    {
+      "id": "citi-aa-platinum/aa-hotels-after",
+      "catalogId": "citi-aa-platinum",
+      "input": {
+        "category": "aa_hotels_cars",
+        "channel": "online",
+        "date": "2027-01-24"
+      },
+      "rate": 3,
+      "why": "3x AA hotels and cars from Jan 24, 2027"
+    },
+    {
+      "id": "citi-aa-platinum/streaming-after",
+      "catalogId": "citi-aa-platinum",
+      "input": {
+        "category": "streaming",
+        "channel": "online",
+        "date": "2027-02-01"
+      },
+      "rate": 2,
+      "why": "2x streaming from Jan 24, 2027"
+    },
+    {
+      "id": "citi-aa-executive/airline_aa",
+      "catalogId": "citi-aa-executive",
+      "input": {
+        "category": "airline_aa",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x American"
+    },
+    {
+      "id": "citi-aa-executive/aa_hotels_cars",
+      "catalogId": "citi-aa-executive",
+      "input": {
+        "category": "aa_hotels_cars",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 12,
+      "why": "12x AA hotels and cars"
+    },
+    {
+      "id": "citi-aa-executive/restaurant",
+      "catalogId": "citi-aa-executive",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "no dining bonus"
+    },
+    {
+      "id": "capital-one-venture-x/general",
+      "catalogId": "capital-one-venture-x",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "2x everything"
+    },
+    {
+      "id": "capital-one-venture/restaurant",
+      "catalogId": "capital-one-venture",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "2x everything"
+    },
+    {
+      "id": "capital-one-venture/discover",
+      "catalogId": "capital-one-venture",
+      "choices": {
+        "network": [
+          "discover"
+        ]
+      },
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "Discover network answer keeps 2x"
+    },
+    {
+      "id": "capital-one-ventureone/general",
+      "catalogId": "capital-one-ventureone",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1.25,
+      "basis": "base",
+      "why": "1.25x everything"
+    },
+    {
+      "id": "capital-one-quicksilver/general",
+      "catalogId": "capital-one-quicksilver",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1.5,
+      "basis": "base",
+      "why": "1.5% everything"
+    },
+    {
+      "id": "capital-one-savor/restaurant",
+      "catalogId": "capital-one-savor",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% dining"
+    },
+    {
+      "id": "capital-one-savor/us_supermarket",
+      "catalogId": "capital-one-savor",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% grocery stores"
+    },
+    {
+      "id": "capital-one-savor/streaming",
+      "catalogId": "capital-one-savor",
+      "input": {
+        "category": "streaming",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% streaming"
+    },
+    {
+      "id": "capital-one-savor/gas",
+      "catalogId": "capital-one-savor",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "1% everything else"
+    },
+    {
+      "id": "bofa-customized-cash/gas",
+      "catalogId": "bofa-customized-cash",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "default choice: gas and EV, 3%"
+    },
+    {
+      "id": "bofa-customized-cash/ev_charging",
+      "catalogId": "bofa-customized-cash",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "gas and EV choice covers charging"
+    },
+    {
+      "id": "bofa-customized-cash/us_supermarket",
+      "catalogId": "bofa-customized-cash",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2% grocery stores"
+    },
+    {
+      "id": "bofa-customized-cash/wholesale_club",
+      "catalogId": "bofa-customized-cash",
+      "input": {
+        "category": "wholesale_club",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2% wholesale clubs"
+    },
+    {
+      "id": "bofa-customized-cash/dining-picked",
+      "catalogId": "bofa-customized-cash",
+      "choices": {
+        "choice": [
+          "dining"
+        ]
+      },
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "dining chosen"
+    },
+    {
+      "id": "bofa-customized-cash/gas-not-picked",
+      "catalogId": "bofa-customized-cash",
+      "choices": {
+        "choice": [
+          "dining"
+        ]
+      },
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "dining chosen: gas earns 1%"
+    },
+    {
+      "id": "bofa-customized-cash/capped",
+      "catalogId": "bofa-customized-cash",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "us_supermarket",
+        "wholesale_club",
+        "gas_ev"
+      ],
+      "rate": 1,
+      "basis": "base",
+      "why": "shared $2,500 quarterly cap reached"
+    },
+    {
+      "id": "bofa-unlimited-cash/general",
+      "catalogId": "bofa-unlimited-cash",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1.5,
+      "basis": "base",
+      "why": "1.5% everything"
+    },
+    {
+      "id": "bofa-travel-rewards/general",
+      "catalogId": "bofa-travel-rewards",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1.5,
+      "basis": "base",
+      "why": "1.5x everything"
+    },
+    {
+      "id": "bofa-premium-rewards/restaurant",
+      "catalogId": "bofa-premium-rewards",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x dining"
+    },
+    {
+      "id": "bofa-premium-rewards/airline_delta",
+      "catalogId": "bofa-premium-rewards",
+      "input": {
+        "category": "airline_delta",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x travel"
+    },
+    {
+      "id": "bofa-premium-rewards/general",
+      "catalogId": "bofa-premium-rewards",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1.5,
+      "basis": "base",
+      "why": "1.5x everything else"
+    },
+    {
+      "id": "atmos-ascent/airline_alaska",
+      "catalogId": "atmos-ascent",
+      "input": {
+        "category": "airline_alaska",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x Alaska and Hawaiian"
+    },
+    {
+      "id": "atmos-ascent/ev_charging",
+      "catalogId": "atmos-ascent",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x gas and EV charging"
+    },
+    {
+      "id": "atmos-ascent/streaming",
+      "catalogId": "atmos-ascent",
+      "input": {
+        "category": "streaming",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x streaming"
+    },
+    {
+      "id": "atmos-ascent/restaurant",
+      "catalogId": "atmos-ascent",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "no dining bonus"
+    },
+    {
+      "id": "wells-fargo-active-cash/general",
+      "catalogId": "wells-fargo-active-cash",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "2% everything"
+    },
+    {
+      "id": "wells-fargo-autograph/restaurant",
+      "catalogId": "wells-fargo-autograph",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x restaurants"
+    },
+    {
+      "id": "wells-fargo-autograph/gas",
+      "catalogId": "wells-fargo-autograph",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x gas stations and EV charging"
+    },
+    {
+      "id": "wells-fargo-autograph/airline_aa",
+      "catalogId": "wells-fargo-autograph",
+      "input": {
+        "category": "airline_aa",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x travel"
+    },
+    {
+      "id": "wells-fargo-autograph/us_supermarket",
+      "catalogId": "wells-fargo-autograph",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "no grocery bonus"
+    },
+    {
+      "id": "wells-fargo-autograph-journey/hotel_marriott",
+      "catalogId": "wells-fargo-autograph-journey",
+      "input": {
+        "category": "hotel_marriott",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "5x hotels"
+    },
+    {
+      "id": "wells-fargo-autograph-journey/airline_united",
+      "catalogId": "wells-fargo-autograph-journey",
+      "input": {
+        "category": "airline_united",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x airlines"
+    },
+    {
+      "id": "wells-fargo-autograph-journey/restaurant",
+      "catalogId": "wells-fargo-autograph-journey",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3x restaurants"
+    },
+    {
+      "id": "discover-it-cash-back/q4-on",
+      "catalogId": "discover-it-cash-back",
+      "choices": {
+        "quarters": [
+          "2026-q4"
+        ]
+      },
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "Q4 2026 activated: 5% restaurants"
+    },
+    {
+      "id": "discover-it-cash-back/q4-off",
+      "catalogId": "discover-it-cash-back",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "not activated"
+    },
+    {
+      "id": "discover-it-cash-back/q1-last-day",
+      "catalogId": "discover-it-cash-back",
+      "choices": {
+        "quarters": [
+          "2027-q1"
+        ]
+      },
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2027-03-31"
+      },
+      "rate": 5,
+      "why": "Q1 2027 activated: 5% grocery"
+    },
+    {
+      "id": "discover-it-cash-back/q1-ended",
+      "catalogId": "discover-it-cash-back",
+      "choices": {
+        "quarters": [
+          "2027-q1"
+        ]
+      },
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2027-04-01"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "Q1 ends Mar 31"
+    },
+    {
+      "id": "discover-it-miles/general",
+      "catalogId": "discover-it-miles",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1.5,
+      "basis": "base",
+      "why": "1.5x everything"
+    },
+    {
+      "id": "discover-it-chrome/gas",
+      "catalogId": "discover-it-chrome",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2% US gas and EV"
+    },
+    {
+      "id": "discover-it-chrome/restaurant",
+      "catalogId": "discover-it-chrome",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2% US restaurants"
+    },
+    {
+      "id": "discover-it-chrome/restaurant-abroad",
+      "catalogId": "discover-it-chrome",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10",
+        "country": "IT"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "restaurants abroad earn 1%"
+    },
+    {
+      "id": "usbank-cash-plus/streaming",
+      "catalogId": "usbank-cash-plus",
+      "input": {
+        "category": "streaming",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 5,
+      "why": "default 5% picks include TV and streaming"
+    },
+    {
+      "id": "usbank-cash-plus/us_supermarket",
+      "catalogId": "usbank-cash-plus",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "default 2% pick: grocery"
+    },
+    {
+      "id": "usbank-cash-plus/online_grocery",
+      "catalogId": "usbank-cash-plus",
+      "input": {
+        "category": "online_grocery",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "grocery pick covers grocery delivery"
+    },
+    {
+      "id": "usbank-cash-plus/restaurant-picked",
+      "catalogId": "usbank-cash-plus",
+      "choices": {
+        "five": [
+          "utilities",
+          "tv_streaming"
+        ],
+        "two": [
+          "restaurant"
+        ]
+      },
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "restaurants chosen for 2%"
+    },
+    {
+      "id": "usbank-cash-plus/streaming-not-picked",
+      "catalogId": "usbank-cash-plus",
+      "choices": {
+        "five": [
+          "utilities",
+          "cell_phone"
+        ],
+        "two": [
+          "grocery"
+        ]
+      },
+      "input": {
+        "category": "streaming",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "streaming not among the 5% picks"
+    },
+    {
+      "id": "usbank-cash-plus/capped",
+      "catalogId": "usbank-cash-plus",
+      "input": {
+        "category": "streaming",
+        "channel": "online",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "streaming"
+      ],
+      "rate": 1,
+      "basis": "base",
+      "why": "$2,000 quarterly 5% cap reached"
+    },
+    {
+      "id": "usbank-altitude-go/restaurant",
+      "catalogId": "usbank-altitude-go",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x dining"
+    },
+    {
+      "id": "usbank-altitude-go/gas",
+      "catalogId": "usbank-altitude-go",
+      "input": {
+        "category": "gas",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x gas and EV"
+    },
+    {
+      "id": "usbank-altitude-go/us_supermarket",
+      "catalogId": "usbank-altitude-go",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x grocery"
+    },
+    {
+      "id": "usbank-altitude-go/capped",
+      "catalogId": "usbank-altitude-go",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "capReached": [
+        "restaurant"
+      ],
+      "rate": 1,
+      "basis": "base",
+      "why": "$2,000 quarterly dining cap reached"
+    },
+    {
+      "id": "usbank-altitude-connect/hotel_hilton",
+      "catalogId": "usbank-altitude-connect",
+      "input": {
+        "category": "hotel_hilton",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x hotels"
+    },
+    {
+      "id": "usbank-altitude-connect/ev_charging",
+      "catalogId": "usbank-altitude-connect",
+      "input": {
+        "category": "ev_charging",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 4,
+      "why": "4x gas and EV charging"
+    },
+    {
+      "id": "usbank-altitude-connect/restaurant",
+      "catalogId": "usbank-altitude-connect",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x dining"
+    },
+    {
+      "id": "jetblue-plus/airline_jetblue",
+      "catalogId": "jetblue-plus",
+      "input": {
+        "category": "airline_jetblue",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 6,
+      "why": "6x JetBlue"
+    },
+    {
+      "id": "jetblue-plus/us_supermarket",
+      "catalogId": "jetblue-plus",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x grocery"
+    },
+    {
+      "id": "jetblue-plus/restaurant",
+      "catalogId": "jetblue-plus",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x restaurants"
+    },
+    {
+      "id": "apple-card/apple",
+      "catalogId": "apple-card",
+      "input": {
+        "category": "apple",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% at Apple"
+    },
+    {
+      "id": "apple-card/general",
+      "catalogId": "apple-card",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "2% with Apple Pay (default answer)"
+    },
+    {
+      "id": "apple-card/physical",
+      "catalogId": "apple-card",
+      "choices": {
+        "pay": [
+          "physical"
+        ]
+      },
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "1% with the titanium card"
+    },
+    {
+      "id": "apple-card/apple-physical",
+      "catalogId": "apple-card",
+      "choices": {
+        "pay": [
+          "physical"
+        ]
+      },
+      "input": {
+        "category": "apple",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "3% at Apple even with the titanium card"
+    },
+    {
+      "id": "bilt-blue/general",
+      "catalogId": "bilt-blue",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "1x everything"
+    },
+    {
+      "id": "bilt-obsidian/restaurant",
+      "catalogId": "bilt-obsidian",
+      "input": {
+        "category": "restaurant",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "default 3x pick: dining"
+    },
+    {
+      "id": "bilt-obsidian/grocery-picked",
+      "catalogId": "bilt-obsidian",
+      "choices": {
+        "three": [
+          "grocery"
+        ]
+      },
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 3,
+      "why": "grocery chosen for 3x"
+    },
+    {
+      "id": "bilt-obsidian/grocery-not-picked",
+      "catalogId": "bilt-obsidian",
+      "input": {
+        "category": "us_supermarket",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 1,
+      "basis": "base",
+      "why": "grocery not chosen"
+    },
+    {
+      "id": "bilt-obsidian/hotel_ihg",
+      "catalogId": "bilt-obsidian",
+      "input": {
+        "category": "hotel_ihg",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "why": "2x travel"
+    },
+    {
+      "id": "bilt-palladium/general",
+      "catalogId": "bilt-palladium",
+      "input": {
+        "category": "general",
+        "channel": "in_store",
+        "date": "2026-12-10"
+      },
+      "rate": 2,
+      "basis": "base",
+      "why": "2x everything"
+    }
+  ]
+}

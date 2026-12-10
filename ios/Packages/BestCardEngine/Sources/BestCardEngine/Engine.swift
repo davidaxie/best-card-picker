@@ -1,36 +1,68 @@
 import Foundation
 
-/// The 18 canonical categories. Labels and reason phrases come from the
-/// bundled copy of data/categories.json so both apps show the same words.
+/// The canonical categories, in data/categories.json order. Labels, reason
+/// phrases and the parent map come from the bundled copy of that file, so both
+/// apps show the same words and fall back the same way.
 public enum Categories {
-    public static let all: [String] = [
-        "restaurant", "us_supermarket", "online_grocery", "gas_ev", "streaming", "drugstore",
-        "us_online_retail", "airline_united", "airline_aa", "airline_direct", "hotel_direct",
-        "chase_travel", "amex_travel_prepaid_hotel", "vacation_rental", "rideshare_transit",
-        "rental_car", "wholesale_club", "general",
-    ]
-
-    struct Entry: Decodable { var id: String; var label: String; var phrase: String }
+    struct Entry: Decodable {
+        var id: String
+        var label: String
+        var phrase: String
+        var parent: String?
+        var hidden: Bool?
+        var proper: Bool?
+    }
     struct File: Decodable { var categories: [Entry] }
 
-    static let entries: [String: Entry] = {
+    static let ordered: [Entry] = {
         guard let url = BundledData.categoriesURL,
               let data = try? Data(contentsOf: url),
-              let file = try? JSONDecoder().decode(File.self, from: data) else { return [:] }
-        return Dictionary(file.categories.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+              let file = try? JSONDecoder().decode(File.self, from: data) else { return [] }
+        return file.categories
     }()
+    static let entries: [String: Entry] = Dictionary(ordered.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+
+    /// Every category, for the rule editor (brand categories included).
+    public static let all: [String] = ordered.map(\.id)
+    /// Categories a purchase can be picked as (grid, place category): hidden ones left out.
+    public static let purchasable: [String] = ordered.filter { $0.hidden != true }.map(\.id)
 
     /// "Restaurants and food delivery"
     public static func label(_ category: String) -> String { entries[category]?.label ?? category }
     /// "at restaurants"
     public static func phrase(_ category: String) -> String { entries[category]?.phrase ?? "on \(category)" }
+    /// Rules on the parent apply when a card has none on this category.
+    public static func parent(_ category: String) -> String? { entries[category]?.parent }
+    /// Hidden from purchase pickers; still a rule category.
+    public static func isHidden(_ category: String) -> Bool { entries[category]?.hidden == true }
+
+    /// A hidden category with children (gas_ev): rules may use it to cover
+    /// every child, but a purchase or a merchant is always one of the children.
+    public static func isUmbrella(_ category: String) -> Bool {
+        isHidden(category) && parents.contains(category)
+    }
+    private static let parents = Set(entries.values.compactMap(\.parent))
+
+    /// The category, then its parent, grandparent and so on. Same as
+    /// categoryChain in src/engine/recommend.ts.
+    public static func chain(_ category: String) -> [String] {
+        var out: [String] = []
+        var current: String? = category
+        while let c = current, !out.contains(c) {
+            out.append(c)
+            current = parent(c)
+        }
+        return out
+    }
 
     /// The label for use mid-sentence: "Likely restaurants and food delivery".
-    /// Names stay as written: an acronym ("US supermarkets") or a two-word
-    /// proper name ("American Airlines", "Chase Travel portal").
+    /// Names stay as written: a proper name marked in categories.json ("Delta
+    /// Air Lines"), an acronym ("US supermarkets") or a two-word proper name
+    /// ("American Airlines", "Chase Travel portal").
     /// Same rule as categoryInSentence in src/shared/view.ts.
     public static func inSentence(_ category: String) -> String {
         let text = label(category)
+        if entries[category]?.proper == true { return text }
         let words = text.split(separator: " ")
         guard let first = words.first, let initial = first.first else { return text }
         let isAcronym = first.count > 1 && first.allSatisfy(\.isUppercase)
@@ -155,15 +187,45 @@ public struct Engine: Sendable {
         return signed == 0 ? 0 : signed
     }
 
-    static func capEntry(_ options: EngineOptions, cardId: String, category: String) -> CapEntry? {
-        options.capState?[cardId]?[category]
+    /// The cap switch a capped rule reads: Caps.key, as capKey in src/engine/caps.ts.
+    static func capEntry(_ options: EngineOptions, cardId: String, rule: Rule) -> CapEntry? {
+        options.capState?[cardId]?[Caps.key(rule)]
     }
 
+    /// A capped rule whose cap was marked reached or spent. A rule without a
+    /// cap never is.
     static func capReached(_ options: EngineOptions, card: Card, rule: Rule) -> Bool {
-        guard let entry = capEntry(options, cardId: card.id, category: rule.category) else { return false }
+        guard let cap = rule.capUsdPerYear,
+              let entry = capEntry(options, cardId: card.id, rule: rule) else { return false }
         if entry.reached == true { return true }
-        if let used = entry.usedUsd, let cap = rule.capUsdPerYear, used >= cap { return true }
+        if let used = entry.usedUsd, used >= cap { return true }
         return false
+    }
+
+    /// A real calendar date written YYYY-MM-DD. Same check as isValidDate in
+    /// src/engine/recommend.ts.
+    public static func isValidDate(_ s: String?) -> Bool {
+        guard let s, s.utf8.count == 10 else { return false }
+        let bytes = Array(s.utf8)
+        for (i, b) in bytes.enumerated() {
+            if i == 4 || i == 7 { if b != UInt8(ascii: "-") { return false } }
+            else if b < UInt8(ascii: "0") || b > UInt8(ascii: "9") { return false }
+        }
+        guard let y = Int(s.prefix(4)), let m = Int(s.dropFirst(5).prefix(2)), let d = Int(s.suffix(2)) else { return false }
+        guard (1...12).contains(m), d >= 1 else { return false }
+        let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+        let days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
+        return d <= days
+    }
+
+    /// An undated rule always applies. A rule with from or until needs a valid
+    /// date with from <= date <= until; without one it never applies.
+    public static func ruleActive(_ rule: Rule, date: String?) -> Bool {
+        if rule.from == nil && rule.until == nil { return true }
+        guard isValidDate(date), let date else { return false }
+        if let from = rule.from, date < from { return false }
+        if let until = rule.until, date > until { return false }
+        return true
     }
 
     /// Highest rate wins; the first one on equal rate.
@@ -173,14 +235,20 @@ public struct Engine: Sendable {
         return best
     }
 
-    public func score(card: Card, category: String, foreign: Bool, options: EngineOptions, pointValues: [String: Double]) -> CardScore {
+    /// The highest eligible rule on the category, else on its parent, else on
+    /// the grandparent, and so on (spec "Rule selection").
+    public static func selectRule(card: Card, category: String, foreign: Bool, options: EngineOptions, date: String?) -> Rule? {
         let eligible = card.rules.filter { rule in
-            !(rule.usOnly == true && foreign) && !Self.capReached(options, card: card, rule: rule)
+            !(rule.usOnly == true && foreign) && !capReached(options, card: card, rule: rule) && ruleActive(rule, date: date)
         }
-        var applied = Self.highest(eligible.filter { $0.category == category })
-        if applied == nil, category == "airline_united" || category == "airline_aa" {
-            applied = Self.highest(eligible.filter { $0.category == "airline_direct" })
+        for c in Categories.chain(category) {
+            if let best = highest(eligible.filter { $0.category == c }) { return best }
         }
+        return nil
+    }
+
+    public func score(card: Card, category: String, foreign: Bool, options: EngineOptions, pointValues: [String: Double], date: String? = nil) -> CardScore {
+        let applied = Self.selectRule(card: card, category: category, foreign: foreign, options: options, date: date)
         let rate = applied.map { max($0.rate, card.baseRate) } ?? card.baseRate
         let cents = Self.round4(rate * (pointValues[card.currency] ?? 0) - (foreign ? card.foreignFeePct : 0))
         let perk = card.preferredFor?.first { $0.category == category }
@@ -227,7 +295,7 @@ public struct Engine: Sendable {
         let byId = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, $0) })
         let indexOf = Dictionary(uniqueKeysWithValues: indexed.map { ($0.element.id, $0.offset) })
         let ranked = candidates
-            .map { score(card: $0, category: category, foreign: foreign, options: options, pointValues: pv) }
+            .map { score(card: $0, category: category, foreign: foreign, options: options, pointValues: pv, date: ctx.date) }
             .sorted { a, b in
                 let ca = byId[a.cardId]!, cb = byId[b.cardId]!
                 // Abroad, a card with a foreign fee never beats a no-fee card (spec "Ranking" step 0).
@@ -238,7 +306,7 @@ public struct Engine: Sendable {
                 let aPerk = a.basis == .perk, bPerk = b.basis == .perk
                 if aPerk != bPerk { return aPerk }
                 if a.centsPerDollar != b.centsPerDollar { return a.centsPerDollar > b.centsPerDollar }
-                let aCash = ca.currency == "cash", bCash = cb.currency == "cash"
+                let aCash = Self.isCashCurrency(ca.currency), bCash = Self.isCashCurrency(cb.currency)
                 if aCash != bCash { return preferCash ? aCash : bCash }
                 let ra = Self.networkRank(ca.network), rb = Self.networkRank(cb.network)
                 if ra != rb { return ra < rb }
@@ -263,9 +331,10 @@ public struct Engine: Sendable {
             warnings.append(EngineWarning(code: .mayNotTakeAmex, message: "This site may not take Amex.\(alt.map { " Backup: \($0)." } ?? "")"))
         }
         if let rule = best.appliedRule, let cap = rule.capUsdPerYear,
-           let used = Self.capEntry(options, cardId: card.id, category: rule.category)?.usedUsd,
+           let used = Self.capEntry(options, cardId: card.id, rule: rule)?.usedUsd,
            used >= 0.9 * cap, used < cap {
-            warnings.append(EngineWarning(code: .capNearLimit, message: "\(card.name) is near its $\(Self.formatNumber(cap)) yearly cap \(Categories.phrase(category))."))
+            let period = (rule.capPeriod ?? .year).adjective
+            warnings.append(EngineWarning(code: .capNearLimit, message: "\(card.name) is near its $\(Self.formatNumber(cap)) \(period) cap \(Categories.phrase(category))."))
         }
         if let rule = best.appliedRule, rule.verify == true {
             warnings.append(EngineWarning(code: .verifyRule, message: "\(card.name) \(Self.formatRate(rule.rate, currency: card.currency)) \(Categories.phrase(rule.category)) is marked verify. Check the issuer's terms."))
@@ -305,9 +374,14 @@ public struct Engine: Sendable {
         return s
     }
 
+    /// Cash back currencies show rates as percent: `cash` and any id ending in `_cash` (bofa_cash).
+    public static func isCashCurrency(_ currency: String) -> Bool {
+        currency == "cash" || currency.hasSuffix("_cash")
+    }
+
     /// "4x" for points cards, "3%" for cash back.
     public static func formatRate(_ rate: Double, currency: String) -> String {
-        currency == "cash" ? "\(formatNumber(rate))%" : "\(formatNumber(rate))x"
+        isCashCurrency(currency) ? "\(formatNumber(rate))%" : "\(formatNumber(rate))x"
     }
 
     /// One decimal always: "8.0".
@@ -317,7 +391,7 @@ public struct Engine: Sendable {
 
     /// Same text as reasonFor() in src/engine/recommend.ts.
     public func reason(for score: CardScore, card: Card, category: String, foreign: Bool) -> String {
-        let rate = card.currency == "cash" ? "\(Self.formatNumber(score.rate))% cash back" : "\(Self.formatNumber(score.rate))x"
+        let rate = Self.isCashCurrency(card.currency) ? "\(Self.formatNumber(score.rate))% cash back" : "\(Self.formatNumber(score.rate))x"
         let value = "about \(Self.formatCentsShort(score.centsPerDollar)) cents per dollar"
         let fee = foreign && card.foreignFeePct > 0 ? " after the \(Self.formatNumber(card.foreignFeePct))% foreign fee" : ""
         switch score.basis {

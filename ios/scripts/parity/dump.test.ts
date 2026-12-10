@@ -10,7 +10,8 @@ import { recommend } from '../../../src/engine';
 
 test('dump TypeScript engine output for golden cases', () => {
   const out = (golden as any).cases.map((c: any) => {
-    const r = recommend(cards as any, merchants as any, c.input, c.options ?? {});
+    const file = c.extraCards ? { ...(cards as any), cards: [...(cards as any).cards, ...c.extraCards] } : cards;
+    const r = recommend(file as any, merchants as any, c.input, c.options ?? {});
     return {
       id: c.id,
       cardId: r.cardId,

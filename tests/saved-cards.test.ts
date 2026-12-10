@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { highlightState, removeHighlight, showHighlight } from '../src/content/highlight';
 import { findSavedCards, last4sIn, matchSaved, networkIn, sameEnding, type CardTarget, type SavedTargets } from '../src/content/saved-cards';
 import { exportCardsJson, importCardsJson } from '../src/shared/io';
-import { checkLastDigitsInput, cleanLast4, defaultCardsFile, LAST_DIGITS_BAD, LAST_DIGITS_TOO_LONG, splitLast4 } from '../src/shared/state';
+import { checkLastDigitsInput, cleanLast4, fixtureCardsFile, LAST_DIGITS_BAD, LAST_DIGITS_TOO_LONG, splitLast4 } from '../src/shared/state';
 
 const fixture = (name: string) => readFileSync(resolve(__dirname, 'fixtures', name), 'utf8');
 function mount(name: string): void {
@@ -70,7 +70,7 @@ describe('4 or 5 digit endings', () => {
 
   it('storage and export keep 4 or 5 digits and drop anything else', () => {
     expect(cleanLast4({ a: '0001', b: '10006', c: '123456', d: '123' })).toEqual({ a: '0001', b: '10006' });
-    const f = defaultCardsFile();
+    const f = fixtureCardsFile();
     const out = JSON.parse(exportCardsJson(f, { [f.cards[0]!.id]: '10001', [f.cards[1]!.id]: '123456' }));
     expect(out.cards[0].last4).toBe('10001');
     expect(out.cards[1].last4).toBeUndefined();
@@ -223,7 +223,7 @@ describe('privacy and form state', () => {
 
 describe('last four storage and export', () => {
   it('splitLast4 moves digits out of a cards file', () => {
-    const f = defaultCardsFile();
+    const f = fixtureCardsFile();
     f.cards[0]!.last4 = '0001';
     f.cards[1]!.last4 = '12'; // malformed: dropped
     const { cardsFile, last4 } = splitLast4(f);
@@ -238,7 +238,7 @@ describe('last four storage and export', () => {
   });
 
   it('export leaves digits out unless they are passed in, and the file still validates', () => {
-    const f = defaultCardsFile();
+    const f = fixtureCardsFile();
     f.cards[0]!.last4 = '0001'; // even a stray one inside cardsFile is dropped
     const plain = exportCardsJson(f);
     expect(plain).not.toContain('last4');

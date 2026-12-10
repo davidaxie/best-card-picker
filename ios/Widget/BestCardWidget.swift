@@ -9,6 +9,9 @@ import CardPickerCore
 struct HereEntry: TimelineEntry {
     let date: Date
     let answer: LastAnswer?
+    /// No card is on: say "Add your cards" or "Turn a card on" (PRD 6.10).
+    var noCardsMessage: String?
+    var noCardsShortText: String?
 }
 
 struct HereProvider: TimelineProvider {
@@ -16,7 +19,7 @@ struct HereProvider: TimelineProvider {
     static let freshFor: TimeInterval = 2 * 60 * 60
 
     func placeholder(in context: Context) -> HereEntry {
-        HereEntry(date: .now, answer: LastAnswer(placeName: "Trader Joe's", cardName: "Amex Gold", shortCode: "GOLD",
+        HereEntry(date: .now, answer: LastAnswer(placeName: "Trader Joe's", cardId: "amex-gold", cardName: "Amex Gold", shortCode: "GOLD",
                                                  rateText: "4x", centsText: "8.0", reason: "4x at US supermarkets", date: .now))
     }
 
@@ -29,15 +32,17 @@ struct HereProvider: TimelineProvider {
         var entries = [entry]
         if let a = entry.answer {
             // Drop to the "tap to check" state once the answer goes stale.
-            entries.append(HereEntry(date: a.date.addingTimeInterval(Self.freshFor), answer: nil))
+            entries.append(HereEntry(date: a.date.addingTimeInterval(Self.freshFor), answer: nil, noCardsMessage: entry.noCardsMessage, noCardsShortText: entry.noCardsShortText))
         }
         completion(Timeline(entries: entries, policy: .never))
     }
 
     private func current() -> HereEntry {
-        let a = SnapshotStore().load()?.lastAnswer
+        let snapshot = SnapshotStore().load()
+        let off = snapshot.flatMap { $0.appData.hasEnabledCards ? nil : $0.appData }
+        let a = off == nil ? snapshot?.liveAnswer : nil
         let fresh = a.flatMap { Date().timeIntervalSince($0.date) < Self.freshFor ? $0 : nil }
-        return HereEntry(date: .now, answer: fresh)
+        return HereEntry(date: .now, answer: fresh, noCardsMessage: off?.noCardsMessage, noCardsShortText: off?.noCardsShortText)
     }
 }
 
@@ -48,7 +53,7 @@ struct HereWidgetView: View {
     var body: some View {
         switch family {
         case .accessoryInline:
-            if let a = entry.answer { Text("\(a.cardName) · \(a.rateText)") } else { Text("Which card here?") }
+            if let a = entry.answer { Text("\(a.cardName) · \(a.rateText)") } else { Text(entry.noCardsShortText ?? "Which card here?") }
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
@@ -68,7 +73,7 @@ struct HereWidgetView: View {
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Label("Which card here?", systemImage: "creditcard").font(.headline)
-                    Text("Tap to check").font(.caption).foregroundStyle(.secondary)
+                    Text(entry.noCardsMessage ?? "Tap to check").font(.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
