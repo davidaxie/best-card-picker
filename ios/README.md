@@ -16,7 +16,7 @@ Swift, so both always give the same answer. See `../PRD.md` and
 | `AppTests/`, `UITests/` | XCTest unit tests and UI tests for the app. |
 | `scripts/sync-shared-data.sh` | Copies `../data/{cards,merchants,categories,golden_tests}.json` into the package. It also runs as an Xcode build phase. It never edits `data/`. |
 | `scripts/build-brands.py` | Builds the bundled store list `CardPickerCore/Resources/brands.json` (about 3,900 US chains) from the name-suggestion-index. Rerun it to refresh the list; see the header of the script. |
-| `scripts/preflight.sh` | TestFlight pre-flight check, read-only, needs no Xcode: plists parse, build numbers follow `project.yml`, privacy manifests, bundle IDs and App Group, no team ID committed. See [TESTFLIGHT.md](TESTFLIGHT.md). |
+| `scripts/preflight.sh` | TestFlight pre-flight check, read-only, needs no Xcode: plists parse, build numbers follow `project.yml`, privacy manifests, bundle IDs and App Group, iPhone only, no team ID committed. See [TESTFLIGHT.md](TESTFLIGHT.md). |
 | `scripts/swift-test.sh` | Runs the Swift package tests, adding the framework paths the Command Line Tools need when Xcode isn't installed. |
 | `scripts/ts-parity.sh` | Runs the TypeScript engine on every golden case (`ts_parity.json`), on 400 seeded random purchases (`ts_random_parity.json`) and on tricky card endings (`ts_last_digits.json`), then runs the Swift tests, which check the two sides agree word for word. |
 | `project.yml` | XcodeGen spec. The generated `BestCardPicker.xcodeproj` is committed. |
@@ -87,12 +87,17 @@ paid Apple Developer Program and TestFlight: see [TESTFLIGHT.md](TESTFLIGHT.md).
   (PRD table), then general (the app asks once and remembers). The reason line
   says "Likely" because the category is a guess.
 - **Location**: the Map tab asks for While Using, then once for Always (David
-  chose this on 2026-11-19, replacing the PRD's alerts-only rule). Until it
+  chose this on 2026-11-19; PRD privacy rule 6 says the same). Until it
   is Always, the tab shows a button to the app's Location settings.
 - **Saved places** (max 20, iOS's limit, listed under the map): each place is
   a 100 m `CLMonitor.CircularGeographicCondition`. On entry the app posts a
   notification such as "Trader Joe's: use Amex Gold (4x)". Alerts need
-  Always location; the Saved place alerts switch asks for it if needed.
+  Always location; the Saved place alerts switch asks for it if needed. The
+  alert shows as a banner even while the app is open. With Saved place alerts
+  on, swipe a saved place left and tap Test alert to see the same notification
+  without walking there. The
+  iOS 27.2 simulator can't trigger real arrivals (its `CLMonitor` fails to
+  load stored conditions), so check arrivals on an iPhone.
 - **"Which card here?"**: checks for a saved place within 100 m, then the
   nearest MapKit place within 100 m (skipped in Offline mode). Siri, Shortcuts
   and the Action button all use the same answer. In Siri, say "Which card here

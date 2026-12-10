@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import cardsData from '../data/cards.json';
 import merchantsData from '../data/merchants.json';
 import type { MerchantsFile } from '../src/engine';
 import { decide } from '../src/shared/decide';
@@ -9,7 +10,7 @@ import { categoryFromHints } from '../src/shared/hints';
 import { exportCardsJson, importCardsJson } from '../src/shared/io';
 import { parsePsl, publicSuffix, registrableDomain } from '../src/shared/psl';
 import { defaultState } from '../src/shared/state';
-import { blankNumberErrors, capTogglesFor, parseNumberInput } from '../src/shared/view';
+import { blankNumberErrors, capTogglesFor, CATEGORY_OPTIONS, categoryInSentence, CURRENCY_NAMES, currencyLabel, fmtUsd, parseNumberInput } from '../src/shared/view';
 
 const psl = parsePsl(readFileSync(resolve(__dirname, '../data/public_suffix.dat'), 'utf8'));
 const merchants = merchantsData as MerchantsFile;
@@ -145,5 +146,58 @@ describe('card editor numbers', () => {
       'Amex Gold: enter a base rate.',
       'Chase Freedom Unlimited: enter a foreign fee, 0 if none.',
     ]);
+  });
+});
+
+// The iPhone app's CoreTests.categoriesInSentence checks the same table.
+const IN_SENTENCE: Record<string, string> = {
+  restaurant: 'restaurants and food delivery',
+  us_supermarket: 'US supermarkets',
+  online_grocery: 'online grocery',
+  gas_ev: 'gas and EV charging',
+  streaming: 'streaming',
+  drugstore: 'drugstores',
+  us_online_retail: 'US online retail',
+  airline_united: 'United Airlines',
+  airline_aa: 'American Airlines',
+  airline_direct: 'airlines (direct)',
+  hotel_direct: 'hotels (direct)',
+  chase_travel: 'Chase Travel portal',
+  amex_travel_prepaid_hotel: 'Amex Travel prepaid hotels',
+  vacation_rental: 'vacation rentals',
+  rideshare_transit: 'rideshare, transit and parking',
+  rental_car: 'rental cars',
+  wholesale_club: 'wholesale clubs',
+  general: 'everything else',
+};
+
+describe('display text', () => {
+  it('lowercases category labels mid-sentence but keeps names', () => {
+    expect(Object.keys(IN_SENTENCE).sort()).toEqual(CATEGORY_OPTIONS.map((c) => c.id).sort());
+    for (const { id } of CATEGORY_OPTIONS) expect(categoryInSentence(id)).toBe(IN_SENTENCE[id]);
+  });
+
+  it('names reward currencies', () => {
+    // Same table as CoreTests.displayFormats in the iPhone app.
+    expect(currencyLabel('cash')).toBe('Cash back');
+    expect(currencyLabel('chase_ur')).toBe('Chase Ultimate Rewards');
+    expect(currencyLabel('amex_mr')).toBe('Amex Membership Rewards');
+    expect(currencyLabel('united_miles')).toBe('United miles');
+    expect(currencyLabel('aa_miles')).toBe('American AAdvantage miles');
+    expect(currencyLabel('citi_ty')).toBe('Citi ty');
+  });
+
+  it('has a name for every currency in the bundled cards', () => {
+    // Same check as CoreTests.displayFormats, so a new currency can't be named in only one app.
+    for (const key of Object.keys(cardsData.pointValuesCents)) expect(CURRENCY_NAMES[key], key).toBeDefined();
+  });
+
+  it('shortens round dollar caps', () => {
+    expect(fmtUsd(50000)).toBe('$50k');
+    expect(fmtUsd(1500)).toBe('$1,500');
+    expect(fmtUsd(250)).toBe('$250');
+    expect(fmtUsd(1500.5)).toBe('$1,500.5');
+    expect(fmtUsd(999.9999)).toBe('$1,000');
+    expect(fmtUsd(50_000_000)).toBe('$50000k');
   });
 });

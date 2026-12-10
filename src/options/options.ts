@@ -4,7 +4,7 @@ import type { Card, CardsFile, Category, Network, Rule } from '../engine';
 import { h } from '../shared/dom';
 import { exportCardsJson, importCardsJson } from '../shared/io';
 import { checkLastDigitsInput, clearAllData, defaultCardsFile, loadState, saveState, splitLast4, type StoredState } from '../shared/state';
-import { blankNumberErrors, CATEGORY_OPTIONS, categoryLabel, fmtUsd, parseNumberInput } from '../shared/view';
+import { blankNumberErrors, CATEGORY_OPTIONS, categoryInSentence, currencyLabel, fmtUsd, parseNumberInput } from '../shared/view';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 let state: StoredState;
@@ -70,7 +70,7 @@ function renderPoints(): void {
         draft.pointValuesCents[currency] = Number(input.value);
       },
     });
-    box.append(h('label', {}, h('span', {}, currency), input));
+    box.append(h('label', {}, h('span', {}, currencyLabel(currency)), input));
   }
 }
 
@@ -141,7 +141,7 @@ function renderCards(): void {
     const network = h('select', { onchange: () => (card.network = network.value as Network) });
     for (const n of NETWORKS) network.append(h('option', { value: n, selected: n === card.network }, n));
     const currency = h('select', { onchange: () => (card.currency = currency.value) });
-    for (const c of Object.keys(draft.pointValuesCents)) currency.append(h('option', { value: c, selected: c === card.currency }, c));
+    for (const c of Object.keys(draft.pointValuesCents)) currency.append(h('option', { value: c, selected: c === card.currency }, currencyLabel(c)));
     const enabled = h('input', { type: 'checkbox', checked: card.enabled !== false, onchange: () => (enabled.checked ? delete card.enabled : (card.enabled = false)) });
     const color = h('input', { type: 'color', value: card.color ?? '#444444', oninput: () => (card.color = color.value.toUpperCase()) });
 
@@ -271,7 +271,7 @@ function renderCaps(): void {
         value: entry.usedUsd != null ? String(entry.usedUsd) : '',
         onchange: () => void update({ usedUsd: numOrUndef(used.value) }),
       });
-      box.append(h('label', {}, reached, `${card.name} ${categoryLabel(r.category)} (${fmtUsd(r.capUsdPerYear)} cap) reached`, used));
+      box.append(h('label', {}, reached, `${card.name} ${categoryInSentence(r.category)} (${fmtUsd(r.capUsdPerYear)} cap) reached`, used));
     }
   }
 }
@@ -298,7 +298,7 @@ function renderSites(): void {
     const sel = categorySelect(cat, async (c) => {
       state.siteCategories = { ...state.siteCategories, [domain]: c };
       await saveState({ siteCategories: state.siteCategories });
-      status(`${domain} saved as ${categoryLabel(c)}.`);
+      status(`${domain} saved as ${categoryInSentence(c)}.`);
     });
     body.append(h('tr', { 'data-site': domain }, h('td', {}, domain), h('td', {}, sel), h('td', {}, remove(() => delete state.siteCategories[domain]))));
   }

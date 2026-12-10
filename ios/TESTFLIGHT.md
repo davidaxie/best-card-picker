@@ -88,8 +88,10 @@ App Store Connect > Apps > + > New App:
 
 ## 3. Archive and upload
 
-1. Build number: the first upload uses `CURRENT_PROJECT_VERSION: "1"` from
-   `ios/project.yml`. Every later upload needs a higher number: bump it there,
+1. Build number: `CURRENT_PROJECT_VERSION` in `ios/project.yml`. Build 1
+   was uploaded on 2026-12-09 and rejected (it was still marked as an iPad
+   app; the app is now iPhone only), so the first accepted upload is build 2.
+   Every later upload needs a higher number: bump it there,
    run `cd ios && xcodegen generate`, and commit `project.yml` and
    `BestCardPicker.xcodeproj`. Both `App/Info.plist` and `Widget/Info.plist`
    read `CFBundleVersion` from `$(CURRENT_PROJECT_VERSION)` and
@@ -123,7 +125,9 @@ Apple asks for an internal group before external testing.
    "Me", add yourself, add the build.
 2. On your iPhone install TestFlight from the App Store, accept the invite and
    install. Do the checks in `ios/README.md` once more on this build (Map tab,
-   Always location, a saved-place alert with the app closed, widget).
+   Always location, a saved-place alert with the app closed, widget). Also
+   swipe a saved place left > Test alert with the app open: a banner should
+   appear.
 
 ## 5. Invite Dad (external group, needs TestFlight App Review)
 

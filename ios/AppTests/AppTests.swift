@@ -1,4 +1,5 @@
 import CoreLocation
+import UserNotifications
 import XCTest
 import BestCardEngine
 import CardPickerCore
@@ -80,6 +81,20 @@ final class AppTests: XCTestCase {
         m.importCards(file)
         XCTAssertEqual(m.data.cardsFile.cards.count, 5)
         XCTAssertTrue(m.data.capReached(cardId: "amex-gold", category: "restaurant"))
+    }
+
+    /// Sharing cards.json from another app straight to Card Picker can hand
+    /// over a temporary copy that iOS has already removed.
+    func testImportOfAMissingFileSaysWhatToDo() {
+        let importer = ImportController()
+        importer.load(from: FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)/cards.json"))
+        XCTAssertNil(importer.pending)
+        XCTAssertEqual(importer.error, "That file is no longer available. Save it to Files first, then use Import cards.json in Settings.")
+    }
+
+    /// Arrival alerts (and "Test alert") must show while the app is open.
+    func testNotificationDelegateIsSetAtLaunch() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === NotificationPresenter.shared)
     }
 
     func testExportReimportIdentical() throws {

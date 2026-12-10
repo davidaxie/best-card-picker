@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 const ROOT = resolve(__dirname, '..');
 const SCRIPT = join(ROOT, 'ios/scripts/preflight.sh');
 const canRun = process.platform === 'darwin' && existsSync('/usr/bin/plutil');
+/** The build number project.yml sets now, so the tests survive every bump. */
+const BUILD = Number(/CURRENT_PROJECT_VERSION: "(\d+)"/.exec(readFileSync(join(ROOT, 'ios/project.yml'), 'utf8'))?.[1]);
 
 function run(args: string[] = [], iosDir?: string) {
   const r = spawnSync('/bin/sh', [SCRIPT, ...args], { env: { ...process.env, ...(iosDir ? { IOS_DIR: iosDir } : {}) }, encoding: 'utf8' });
@@ -36,10 +38,13 @@ describe.skipIf(!canRun)('ios/scripts/preflight.sh', () => {
     expect(r.out).toContain('preflight: 0 failed');
     expect(r.code).toBe(0);
   });
+  it('reads the build number from project.yml', () => {
+    expect(BUILD).toBeGreaterThan(0);
+  });
   it('fails when the build number is not above the last upload', () => {
-    const r = run(['--last-uploaded', '1']);
+    const r = run(['--last-uploaded', String(BUILD)]);
     expect(r.code).toBe(1);
-    expect(r.out).toMatch(/FAIL {2}build 1 is not higher than the last upload \(1\)/);
+    expect(r.out).toContain(`FAIL  build ${BUILD} is not higher than the last upload (${BUILD})`);
   });
   it('fails when an Info.plist hardcodes the build number', () => {
     const dir = brokenCopy('Widget/Info.plist', (t) => t.replace('$(CURRENT_PROJECT_VERSION)', '1'));
@@ -48,10 +53,22 @@ describe.skipIf(!canRun)('ios/scripts/preflight.sh', () => {
     expect(r.out).toContain("FAIL  Widget/Info.plist CFBundleVersion is '1'");
   });
   it('fails when project.yml was bumped but the project was not regenerated', () => {
-    const dir = brokenCopy('project.yml', (t) => t.replace('CURRENT_PROJECT_VERSION: "1"', 'CURRENT_PROJECT_VERSION: "2"'));
+    const dir = brokenCopy('project.yml', (t) => t.replace(`CURRENT_PROJECT_VERSION: "${BUILD}"`, `CURRENT_PROJECT_VERSION: "${BUILD + 1}"`));
     const r = run([], dir);
     expect(r.code).toBe(1);
     expect(r.out).toContain('project.pbxproj still has an old build number');
+  });
+  it('fails when a target is built for iPad as well as iPhone', () => {
+    const dir = brokenCopy('BestCardPicker.xcodeproj/project.pbxproj', (t) => t.replace('TARGETED_DEVICE_FAMILY = 1;', 'TARGETED_DEVICE_FAMILY = "1,2";'));
+    const r = run([], dir);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('FAIL  a target is built for iPhone and iPad');
+  });
+  it('fails when a target is built for another device family', () => {
+    const dir = brokenCopy('BestCardPicker.xcodeproj/project.pbxproj', (t) => t.replace('TARGETED_DEVICE_FAMILY = 1;', 'TARGETED_DEVICE_FAMILY = "1,2,6";'));
+    const r = run([], dir);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('TARGETED_DEVICE_FAMILY = "1,2,6"');
   });
   it('fails when a team ID is written into a committed project file', () => {
     const fakeTeam = 'Q'.repeat(5) + '12345'; // made up, built at runtime

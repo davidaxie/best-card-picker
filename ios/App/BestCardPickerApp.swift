@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import UserNotifications
 import BestCardEngine
 import CardPickerCore
 
@@ -10,6 +11,8 @@ struct BestCardPickerApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        // Set before launch finishes so an alert posted while the app is open still shows.
+        UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
         // CLMonitor delivers saved place events to whichever launch is running,
         // including a background relaunch, so start listening right away.
         // A background relaunch may never build the UI, so sync here too (this
@@ -67,7 +70,18 @@ final class ImportController {
             error = nil
         } catch {
             pending = nil
-            self.error = (error as? CardsValidator.Problem)?.message ?? error.localizedDescription
+            self.error = Self.message(for: error)
         }
+    }
+
+    /// A file shared straight from another app's share sheet can be gone by
+    /// the time Card Picker reads it (iOS cleans up its temporary copy).
+    static func message(for error: Error) -> String {
+        if let problem = error as? CardsValidator.Problem { return problem.message }
+        let ns = error as NSError
+        if ns.domain == NSCocoaErrorDomain, ns.code == NSFileReadNoSuchFileError || ns.code == NSFileNoSuchFileError {
+            return "That file is no longer available. Save it to Files first, then use Import cards.json in Settings."
+        }
+        return error.localizedDescription
     }
 }

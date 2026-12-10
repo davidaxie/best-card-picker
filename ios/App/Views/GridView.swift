@@ -15,7 +15,16 @@ struct GridView: View {
     @State private var store: BrandIndex.Hit?
     private let measuring = ProcessInfo.processInfo.arguments.contains("-uiTesting")
 
-    private let columns = [GridItem(.adaptive(minimum: 104), spacing: 12)]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Three narrow tiles a row, or one wide row each at the accessibility
+    /// text sizes, where narrow tiles break words mid-word.
+    private var columns: [GridItem] {
+        typeSize.isAccessibilitySize ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 104), spacing: 12)]
+    }
+    private var tileLayout: AnyLayout {
+        typeSize.isAccessibilitySize ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 6))
+    }
 
     var body: some View {
         NavigationStack {
@@ -42,11 +51,14 @@ struct GridView: View {
                                     tapTime = .now
                                     selected = tile
                                 } label: {
-                                    VStack(spacing: 6) {
+                                    tileLayout {
                                         Image(systemName: tile.symbol).font(.title2)
-                                        Text(tile.title).font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+                                        Text(tile.title).font(.subheadline.weight(.medium))
+                                            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .center)
                                     }
-                                    .frame(maxWidth: .infinity, minHeight: 78)
+                                    .frame(maxWidth: .infinity, minHeight: 78,
+                                           alignment: typeSize.isAccessibilitySize ? .leading : .center)
+                                    .padding(.horizontal, typeSize.isAccessibilitySize ? 16 : 0)
                                     .background(selected == tile ? Color.accentColor.opacity(0.2) : Color(.secondarySystemBackground),
                                                 in: RoundedRectangle(cornerRadius: 14))
                                 }
@@ -89,7 +101,7 @@ struct GridView: View {
         if let store, let answer = model.answer(for: context(store)) {
             AnswerView(answer: answer, placeName: store.name + (foreign ? " · abroad" : ""))
             if store.verify {
-                Text("\(store.name) runs several kinds of store; this assumes \(Categories.label(store.category).lowercasedFirst).")
+                Text("\(store.name) runs several kinds of store; this assumes \(Categories.inSentence(store.category)).")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }

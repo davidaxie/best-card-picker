@@ -2,7 +2,7 @@ import CoreLocation
 import Foundation
 
 /// Core Location access. "While Using" first; "Always" is asked once from the
-/// Map tab (David's call, 2026-11-19, over PRD privacy rule 6) and again when
+/// Map tab (David's call, 2026-11-19, now PRD privacy rule 6) and again when
 /// saved place alerts are turned on.
 @MainActor
 final class LocationService: NSObject, CLLocationManagerDelegate {

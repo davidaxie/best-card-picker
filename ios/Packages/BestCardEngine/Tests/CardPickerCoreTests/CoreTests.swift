@@ -93,4 +93,51 @@ struct CoreTests {
         let json = String(data: try JSONCoding.encoder.encode(data), encoding: .utf8)!
         #expect(!CardsValidator.containsCardNumber(json))
     }
+
+    /// Same table as "display text" in tests/shared.test.ts.
+    @Test func categoriesInSentence() {
+        let expected: [String: String] = [
+            "restaurant": "restaurants and food delivery",
+            "us_supermarket": "US supermarkets",
+            "online_grocery": "online grocery",
+            "gas_ev": "gas and EV charging",
+            "streaming": "streaming",
+            "drugstore": "drugstores",
+            "us_online_retail": "US online retail",
+            "airline_united": "United Airlines",
+            "airline_aa": "American Airlines",
+            "airline_direct": "airlines (direct)",
+            "hotel_direct": "hotels (direct)",
+            "chase_travel": "Chase Travel portal",
+            "amex_travel_prepaid_hotel": "Amex Travel prepaid hotels",
+            "vacation_rental": "vacation rentals",
+            "rideshare_transit": "rideshare, transit and parking",
+            "rental_car": "rental cars",
+            "wholesale_club": "wholesale clubs",
+            "general": "everything else",
+        ]
+        #expect(Set(expected.keys) == Set(Categories.all))
+        for category in Categories.all {
+            #expect(Categories.inSentence(category) == expected[category])
+        }
+    }
+
+    @Test func displayFormats() {
+        #expect(Format.usd(50000) == "$50k")
+        #expect(Format.usd(1500) == "$1,500")
+        #expect(Format.usd(250) == "$250")
+        #expect(Format.usd(1500.5) == "$1,500.5")
+        #expect(Format.usd(999.9999) == "$1,000")
+        #expect(Format.currency("cash") == "Cash back")
+        #expect(Format.currency("chase_ur") == "Chase Ultimate Rewards")
+        #expect(Format.currency("amex_mr") == "Amex Membership Rewards")
+        #expect(Format.currency("united_miles") == "United miles")
+        #expect(Format.currency("aa_miles") == "American AAdvantage miles")
+        #expect(Format.currency("citi_ty") == "Citi ty")
+        #expect(Format.usd(50_000_000) == "$50000k")
+        // Every currency in the bundled rules has a name.
+        for key in data.cardsFile.pointValuesCents.keys {
+            #expect(Format.currencyNames[key] != nil, "\(key)")
+        }
+    }
 }

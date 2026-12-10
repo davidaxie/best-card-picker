@@ -41,13 +41,15 @@ struct RootView: View {
 struct AnswerView: View {
     let answer: Answer
     var placeName: String? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let placeName {
                 Text(placeName).font(.subheadline).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("answerPlace")
             }
-            HStack(alignment: .firstTextBaseline) {
+            typeSize.badgeLayout {
                 CardBadge(card: answer.card)
                 Text(answer.card.name)
                     .font(.title2.bold())
@@ -78,6 +80,16 @@ struct AnswerView: View {
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("answer")
+    }
+}
+
+extension DynamicTypeSize {
+    /// A card badge beside its name, or above it at the accessibility text
+    /// sizes, where side by side leaves the name one word per line.
+    var badgeLayout: AnyLayout {
+        isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
     }
 }
 
