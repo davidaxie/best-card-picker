@@ -27,7 +27,6 @@ import {
   QUARTERS_KEY,
   rateText,
   resolveChoices,
-  rulesCovering,
   searchCatalog,
   searchWords,
   setQuarterActive,
@@ -499,11 +498,5 @@ describe('would be your pick for', () => {
     const without: CardsFile = { ...wallet, cards: wallet.cards.filter((c) => c.id !== aa.id) };
     expect(wouldBePickFor(without, aa, {}, '2027-01-23')).not.toContain('aa_hotels_cars');
     expect(wouldBePickFor(without, aa, {}, '2027-01-24')).toContain('aa_hotels_cars');
-  });
-
-  it('finds the rules that cover a category through its parents', () => {
-    const card: Card = { id: 'h', ...instantiate(hotel), rules: [{ category: 'hotel_direct', rate: 2 }, { category: 'hotel_marriott', rate: 6 }] };
-    expect(rulesCovering(card, 'hotel_marriott').map((r) => r.category)).toEqual(['hotel_direct', 'hotel_marriott']);
-    expect(rulesCovering(card, 'hotel_hilton').map((r) => r.category)).toEqual(['hotel_direct']);
   });
 });

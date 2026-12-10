@@ -110,3 +110,40 @@ Golden tests: written against these additions from the start (47 cases).
 - Confirmed, no data change: 3% on the first $6,000 a calendar year at U.S. supermarkets, on U.S. online retail, and on gasoline at U.S. gas stations, each with its own $6,000; then 1%; 1% on everything else; foreign transaction fee 2.7%; no annual fee; reward dollars redeem as a $1 statement credit each (so `cash` at 1.0 cent is right).
 - Added notes only (card and its three rules) with the agreement's exclusions. The engine ignores notes, so no pick, golden case or parity dump changes.
 - Found: the gas category is gasoline at U.S. gas stations. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%. The app's `gas_ev` joins gas and EV charging, so it overstates this card at EV chargers and warehouse-club pumps. No pick changes today: Sapphire Preferred's 3x (6.0 cents) wins `gas_ev`. With Sapphire Preferred turned off, `gas_ev` picks Blue Cash Everyday (3.0 cents, tied with Freedom Unlimited and broken toward cash), which is wrong at an EV charger (1.0 cent there). Open question for David in `PRD.md`: keep one category with this note, or split `gas_ev`.
+
+## 2026-12-10: card catalog, category tree, dated rules and cap periods (both engines)
+
+- Who asked: David approved the card catalog PRD (`card-catalog-PRD.md`, answers Q1–Q14 all as recommended) on 2026-12-10, including the step B engine work in the same release and splitting `gas_ev`.
+- All additions are optional fields. A cards file written before this change still loads and scores the same, except that rules on `airline_direct` now also cover the new airline brands (see Categories).
+
+**Categories** (`data/categories.json`, 18 → 34)
+- New optional fields: `parent` (rules on the parent apply when a card has none on the category), `hidden` (not offered in the category pickers; still a rule and merchant category) and `proper` (keeps its capitals mid-sentence).
+- `gas_ev` stays as a hidden umbrella over the new `gas` and `ev_charging`; `costco_gas` sits under `gas`. A rule on `gas_ev` still covers both, so stored cards keep working. Purchases and merchants must use a child: the validators refuse a merchant on `gas_ev`, and the iPhone and extension now send `gas` for gas stations and `ev_charging` for chargers.
+- Brand categories, hidden, each under its generic parent: `airline_delta`, `airline_southwest`, `airline_alaska`, `airline_jetblue` (`airline_united` and `airline_aa` now have `airline_direct` as their parent in data instead of in code), `hotel_marriott`, `hotel_hilton`, `hotel_hyatt`, `hotel_ihg` (under `hotel_direct`), `whole_foods` (under `us_supermarket`), `amazon` (under `us_online_retail`), `costco` (under `wholesale_club`), `apple` (under `general`). New visible category `aa_hotels_cars`.
+
+**cards.json, rule object**
+- `from`, `until` (`YYYY-MM-DD`, inclusive): the rule applies only on those dates. With no purchase date it never applies. `PurchaseContext.date` is the new input; both apps pass the device's local date.
+- `capPeriod` (`year` | `quarter` | `month`, default `year`): `capUsdPerYear` is the cap for one period.
+- `capGroup`: rules with the same group share one cap; they must agree on amount and period.
+
+**cards.json, card object**
+- `catalogId`, `catalogRevision` (from 1), `catalogEdited`, `catalogChoices` (`{ optionId: [choiceId] }`, plus `quarters` for activated rotating quarters).
+- `cards` may be empty: a fresh install starts with no cards, and the last card can be removed.
+
+**Engine**
+- Rule selection walks the category chain (category, parent, grandparent) and drops inactive dated rules before it; the hard-coded `airline_united`/`airline_aa` → `airline_direct` fallback is gone (it is data now). See `docs/ENGINE_SPEC.md`.
+- `cap_near_limit` names the period: "near its $1500 quarterly cap".
+- Cash-back currencies are `cash` and any id ending in `_cash` (`bofa_cash`), for "%" versus "x".
+- Validator messages mask anything card-shaped (`[card number removed]`), so a pasted number is never shown or logged. The TypeScript validator also checks object keys for card numbers.
+
+**New files**
+- `data/catalog.json` (56 personal cards; Aviator Red accounts became the Citi AAdvantage Platinum Select in April 2026, so it is a search alias of that entry, not a card) and `data/catalog.schema.json`. `src/engine/catalog.ts` and `src/engine/caps.ts`, with Swift ports `Catalog.swift` and `Caps.swift`.
+- `data/catalog_tests.json`: 208 hand-checked earn rates covering all 56 cards, run by both engines.
+- `ios/scripts/parity/catalog.test.ts` writes `ts_catalog.json`, replayed by `CatalogParityTests.swift`.
+
+**Data changes**
+- `data/merchants.json`: brand domains and names move to their brand categories (amazon.com → `amazon`, delta.com → `airline_delta`, marriott.com → `hotel_marriott`, Whole Foods → `whole_foods`, apple.com → `apple`, and so on); gas brands → `gas`; ChargePoint, Electrify America, EVgo and Tesla Supercharger → `ev_charging`. Added aadvantagehotels.com and aadvantagecars.com (`aa_hotels_cars`).
+- `brands.json` (iPhone place names, rebuilt by `ios/scripts/build-brands.py`): `gas_ev` split into 193 `gas` and 26 `ev_charging` brands; 86 hotel sub-brands moved to the four hotel brand categories; Apple Store → `apple`.
+- `data/cards.json` (David's six cards): the AA card's 2027-01-24 terms are dated rules (2x EV charging, streaming and Rides and Rails, 3x AAdvantage Hotels and Cars) and its gas rule is `gas`; Blue Cash Everyday's gas rule is `gas` (its issuer terms exclude EV charging); the Costco merchants use `costco` and `costco_gas`. All six cards still link to the catalog silently.
+
+**Golden tests**: 50 → 71 cases. 21 new (dated AA rules on the day before, first day, with no date and with a bad date; brand fallback for Delta, Hilton, Costco and Whole Foods; Costco gas and its shared cap; rotating quarters on their first and last days; a quarterly cap that leaves an uncapped rule; `bofa_cash` as cash). 13 existing cases changed only their expected `category` (and two their input, `gas_ev` → `gas`): the merchant now resolves to a brand or child category; every pick, rate and cent value is the same. `ts_parity.json` and `ts_random_parity.json` regenerated.

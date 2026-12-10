@@ -719,7 +719,7 @@ public enum Catalog {
 
     /// Where this card would be the pick, with and without it, for US purchases
     /// on `date`. The card counts as turned on; one already in the file keeps its place.
-    public static func wouldBePickFor(_ card: Card, in file: CardsFile, options: EngineOptions, date: String, merchants: [Merchant] = []) -> [String] {
+    public static func wouldBePickFor(_ card: Card, in file: CardsFile, options: EngineOptions, date: String) -> [String] {
         var on = card
         on.enabled = nil
         var next = file

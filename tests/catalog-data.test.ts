@@ -1,19 +1,29 @@
 // Checks on the bundled card catalog (data/catalog.json). CATALOG_PATH points
 // the suite at another copy while one is being written.
 import { readFileSync } from 'node:fs';
+import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
 import {
+  addFromCatalog,
   categoryChain,
   choiceCombinations,
   instantiate,
   isStale,
   linkCatalog,
+  recommend,
   searchCatalog,
   validateCatalogFile,
+  type Basis,
+  type CapState,
   type CardsFile,
   type CatalogFile,
+  type PurchaseContext,
 } from '../src/engine';
 import fixture from '../data/cards.json';
+import handChecked from '../data/catalog_tests.json';
+import cardsSchema from '../data/cards.schema.json';
+import catalogSchema from '../data/catalog.schema.json';
+import catalogFixture from './fixtures/catalog-fixture.json';
 import { CARD_NUMBER_RE } from '../src/engine/validate';
 
 const path = process.env.CATALOG_PATH ?? new URL('../data/catalog.json', import.meta.url).pathname;
@@ -57,6 +67,22 @@ describe('data/catalog.json', () => {
     const r = validateCatalogFile(raw);
     expect(r.errors).toEqual([]);
     expect(r.ok).toBe(true);
+  });
+
+  it('passes the JSON Schema, and so does the test fixture', () => {
+    const ajv = new Ajv2020({ allErrors: true });
+    ajv.addSchema(cardsSchema);
+    const check = ajv.compile(catalogSchema);
+    expect(check(raw), JSON.stringify(check.errors)).toBe(true);
+    expect(check(catalogFixture), JSON.stringify(check.errors)).toBe(true);
+    const bad = JSON.parse(JSON.stringify(catalogFixture)) as { cards: Record<string, any>[] };
+    bad.cards[3]!.quarters[0].rules[0].from = '2026-10-01';
+    bad.cards[1]!.options[0].id = 'quarters';
+    bad.cards[0]!.bonus = 'x';
+    expect(check(bad)).toBe(false);
+    expect(check.errors!.map((e) => e.instancePath).sort()).toEqual(
+      expect.arrayContaining(['/cards/0', '/cards/1/options/0/id', '/cards/3/quarters/0/rules/0']),
+    );
   });
 
   it('holds no card number anywhere: every key and string is checked', () => {
@@ -152,5 +178,35 @@ describe('data/catalog.json', () => {
     expect(aa.feeChange).toEqual({ from: '2027-01-24', annualFeeUsd: 150 });
     const dated = aa.card.rules.filter((r) => r.from === '2027-01-24').map((r) => r.category).sort();
     expect(dated).toEqual(['aa_hotels_cars', 'ev_charging', 'rideshare_transit', 'streaming']);
+  });
+});
+
+interface HandCheckedCase {
+  id: string;
+  catalogId: string;
+  choices?: Record<string, string[]>;
+  input: PurchaseContext;
+  capReached?: string[];
+  rate: number;
+  basis?: Basis;
+  why: string;
+}
+
+describe('hand-checked rates (data/catalog_tests.json)', () => {
+  const cases = handChecked.cases as HandCheckedCase[];
+
+  it('covers every catalog card', () => {
+    expect(new Set(cases.map((c) => c.catalogId))).toEqual(new Set(catalog.cards.map((e) => e.catalogId)));
+  });
+
+  it.each(cases.map((c) => [c.id, c] as const))('%s', (_, c) => {
+    const entry = catalog.cards.find((e) => e.catalogId === c.catalogId)!;
+    const empty: CardsFile = { version: 1, updated: catalog.updated, pointValuesCents: {}, cards: [] };
+    const { file, card } = addFromCatalog(empty, catalog, entry, c.choices);
+    const capState: CapState = c.capReached ? { [card.id]: Object.fromEntries(c.capReached.map((k) => [k, { reached: true }])) } : {};
+    const r = recommend(file, null, c.input, { capState });
+    expect(r.cardId, c.why).toBe(card.id);
+    expect(r.rate, c.why).toBe(c.rate);
+    if (c.basis) expect(r.basis, c.why).toBe(c.basis);
   });
 });

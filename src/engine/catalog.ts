@@ -3,7 +3,7 @@
 // preview shows. The Swift port is BestCardEngine/Catalog.swift; both are checked
 // against each other by ios/scripts/parity/catalog.test.ts. Scoring never reads the
 // catalog: a card added from it is an ordinary cards.json card.
-import { CATEGORY_INFO, categoryChain, categoryLabel, isCashCurrency, isUmbrella, isValidDate, recommend, round4, ruleActive } from './recommend';
+import { CATEGORY_INFO, categoryLabel, isCashCurrency, isUmbrella, isValidDate, recommend, round4, ruleActive } from './recommend';
 import type { Card, CardsFile, Category, EngineOptions, Network, PerkPreference, Rule } from './types';
 import { CATEGORIES, NETWORKS } from './types';
 import {
@@ -877,10 +877,4 @@ export function wouldBePickFor(file: CardsFile, card: Card, opts: EngineOptions,
     const channel = ONLINE_CATEGORIES.includes(category) ? 'online' : 'in_store';
     return recommend(withCard, null, { category, channel, date }, options).cardId === card.id;
   });
-}
-
-/** Parents included: a rule on hotel_direct also covers Marriott. For the cap switches. */
-export function rulesCovering(card: Card, category: Category): Rule[] {
-  const chain = categoryChain(category);
-  return card.rules.filter((r) => chain.includes(r.category));
 }
