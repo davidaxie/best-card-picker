@@ -84,19 +84,25 @@ struct CardDetailView: View {
                 if let art = mine.map({ CardArt.of($0, catalog: model.catalog) }) ?? entry.map(CardArt.of) {
                     CardFace(art: art, size: .full)
                 }
+                // At large text sizes this list row is sized too short for the face and the text,
+                // so each line asks for its full height; otherwise the fee facts end in "…".
                 Text(Catalog.factsLine(card: card, entry: entry, today: today))
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("cardFacts")
                 if let entry, let status = Catalog.statusText(entry, catalog: model.catalog) {
                     Text(status).font(.footnote.weight(.semibold)).foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let note = Catalog.unconfirmedText(entry?.verify) {
                     Text(note).font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if mine == nil, let entry, model.data.cardsFile.cards.contains(where: { $0.catalogId == entry.catalogId }) {
                     Label("In My cards. Adding it again makes a second copy.", systemImage: "checkmark.circle.fill")
                         .font(.footnote).foregroundStyle(.green)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity)

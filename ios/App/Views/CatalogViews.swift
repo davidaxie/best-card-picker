@@ -120,9 +120,11 @@ struct CatalogRow: View {
     @Environment(AppModel.self) private var model
     let entry: CatalogEntry
     var aliasMatch: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
+        let layout = CardFace.rowLayout(typeSize)
+        layout {
             CardFace(art: .of(entry))
                 .accessibilityHidden(true)   // the row reads the name once, from the text
             VStack(alignment: .leading, spacing: 2) {
@@ -136,7 +138,8 @@ struct CatalogRow: View {
                     Text(status).font(.caption2.weight(.semibold)).foregroundStyle(.orange)
                 }
             }
-            Spacer(minLength: 0)
+            // Side by side this pushes the trailing mark to the edge; stacked it would only add a gap.
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             if model.data.cardsFile.cards.contains(where: { $0.catalogId == entry.catalogId }) {
                 Label("In My cards", systemImage: "checkmark.circle.fill")
                     .labelStyle(.iconOnly)
@@ -148,7 +151,6 @@ struct CatalogRow: View {
     }
 }
 
-/// Plain-words facts shared by the catalog row and the card screen.
 /// Right after Add (PRD 6.5): optional nickname, last digits, a card it
 /// replaces, the value of a new rewards currency, and Open Wallet. The card is
 /// already saved, so Done always works.

@@ -108,21 +108,27 @@ struct MyCardsView: View {
 struct CardRow: View {
     @Environment(AppModel.self) private var model
     let card: Card
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
+        let layout = CardFace.rowLayout(typeSize)
+        layout {
             CardFace(art: .of(card, catalog: model.catalog))
                 .accessibilityHidden(true)   // the row reads the name once, from the text
             VStack(alignment: .leading, spacing: 3) {
                 Text(card.name).font(.headline)
+                // Two lines at a glance; in full at the accessibility sizes, where two lines say little.
                 Text(Catalog.earnSummary(card, date: Today.string()))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    .font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                    .accessibilityIdentifier("cardEarns")
                 let tags = tags
                 if !tags.isEmpty {
                     Text(tags.joined(separator: " · ")).font(.caption2.weight(.semibold)).foregroundStyle(.orange)
                 }
             }
-            Spacer(minLength: 0)
+            // Side by side this pushes the trailing mark to the edge; stacked it would only add a gap.
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             if !card.isEnabled { Text("Off").font(.caption).foregroundStyle(.secondary) }
         }
         .padding(.vertical, 2)

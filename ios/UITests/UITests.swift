@@ -588,5 +588,34 @@ final class CardPickerUITests: XCTestCase {
         let add = app.buttons["addToMyCards"]
         XCTAssertTrue(add.waitForExistence(timeout: 2))
         XCTAssertTrue(add.isHittable)
+        let facts = app.staticTexts["cardFacts"]
+        XCTAssertTrue(facts.waitForExistence(timeout: 2))
+        assertShowsWholeText(facts, style: .subheadline, size: .accessibilityExtraExtraExtraLarge)
+    }
+
+    /// At the largest text sizes a My cards row puts the face above the text, so names
+    /// don't break mid-word beside it, and shows the whole earn summary.
+    @MainActor
+    func testMyCardsAtLargestText() {
+        let app = launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        app.tabBars.buttons["Cards"].tap()
+        let row = app.buttons["card-amex-gold"]
+        XCTAssertTrue(row.waitForExistence(timeout: 2))
+        let earns = row.staticTexts["cardEarns"]
+        XCTAssertTrue(earns.exists, "the row shows its earn summary")
+        XCTAssertLessThan(earns.frame.minX - row.frame.minX, 40, "the text starts at the row's edge, not beside the face")
+        assertShowsWholeText(earns, style: .caption1, size: .accessibilityExtraExtraExtraLarge)
+    }
+
+    /// Fails when a text ends in "…". XCUITest reports the whole label even when the screen
+    /// cuts it short, so the only sign is a frame too short for the label in its font.
+    private func assertShowsWholeText(_ element: XCUIElement, style: UIFont.TextStyle, size: UIContentSizeCategory,
+                                      file: StaticString = #filePath, line: UInt = #line) {
+        let font = UIFont.preferredFont(forTextStyle: style, compatibleWith: UITraitCollection(preferredContentSizeCategory: size))
+        let needed = (element.label as NSString).boundingRect(
+            with: CGSize(width: element.frame.width + 1, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).height
+        XCTAssertGreaterThanOrEqual(element.frame.height, needed - font.lineHeight / 2,
+                                    "\"\(element.label)\" is cut short", file: file, line: line)
     }
 }

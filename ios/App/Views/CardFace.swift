@@ -46,5 +46,13 @@ struct CardFace: View {
         .foregroundStyle(Color(hex: art.text) ?? .white)
         .padding(16)
     }
+
+    /// A list row's layout: the face beside the text, or above it at the accessibility
+    /// text sizes, where the narrow column beside the face breaks names mid-word.
+    static func rowLayout(_ typeSize: DynamicTypeSize) -> AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 12))
+    }
 }
 
