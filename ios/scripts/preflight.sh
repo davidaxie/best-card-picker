@@ -124,7 +124,15 @@ else
   ok "App Group checked: $GROUP"
 fi
 
-# 5. No signing team ID in committed files; the local one is gitignored.
+# 5. iPhone only. As an iPad app, a portrait-only build is rejected at upload
+# (iPad multitasking needs all four orientations), so every target must say 1.
+if [ -f "$PBXPROJ" ]; then
+  other="$(grep -E 'TARGETED_DEVICE_FAMILY = ' "$PBXPROJ" | grep -vE 'TARGETED_DEVICE_FAMILY = 1;' | sort -u | tr -d '\t' || true)"
+  [ -z "$other" ] && ok "iPhone only (TARGETED_DEVICE_FAMILY 1)" \
+    || fail "a target is built for iPhone and iPad or another device ($other): set TARGETED_DEVICE_FAMILY \"1\" on every target in project.yml and run xcodegen generate"
+fi
+
+# 6. No signing team ID in committed files; the local one is gitignored.
 # YOURTEAMID is the placeholder in Local.xcconfig.example.
 leak=""
 for f in "$SPEC" "$PBXPROJ" "$IOS_DIR/Signing.xcconfig" "$IOS_DIR/Local.xcconfig.example" \

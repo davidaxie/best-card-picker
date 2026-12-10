@@ -37,7 +37,7 @@ struct SettingsView: View {
                 }
                 Section("Point values (cents)") {
                     ForEach(model.data.cardsFile.pointValuesCents.keys.sorted(), id: \.self) { key in
-                        NumberField(title: key, value: Binding(
+                        NumberField(title: Format.currency(key), value: Binding(
                             get: { model.data.cardsFile.pointValuesCents[key] ?? 0 },
                             set: { v in model.update { $0.cardsFile.pointValuesCents[key] = v } }))
                     }
@@ -45,15 +45,22 @@ struct SettingsView: View {
                 Section {
                     Button("Import cards.json…") { showImporter = true }
                         .accessibilityIdentifier("importCards")
-                    ShareLink(item: CardsExport(model: model), preview: SharePreview("cards.json")) {
+                    ShareLink(item: CardsExport(model: model), preview: SharePreview("cards.json", icon: Self.exportIcon)) {
                         Text("Export cards.json")
                     }
+                    // Each dialog sits on its own button so its popover points at that button.
                     Button("Reset cards to defaults", role: .destructive) { confirmReset = true }
+                        .confirmationDialog("Reset cards to the bundled defaults?", isPresented: $confirmReset, titleVisibility: .visible) {
+                            Button("Reset cards", role: .destructive) { model.resetCardsToDefaults() }
+                        }
                 } header: { Text("Card rules") } footer: {
                     Text("Move rules between devices with a file: export from the extension, AirDrop it here, open it in Card Picker. Rules updated \(model.data.cardsFile.updated).")
                 }
                 Section {
                     Button("Clear all data", role: .destructive) { confirmClear = true }
+                        .confirmationDialog("Clear all data?", isPresented: $confirmClear, titleVisibility: .visible) {
+                            Button("Clear all data", role: .destructive) { model.clearAllData() }
+                        } message: { Text("This can't be undone.") }
                 } footer: {
                     Text("Deletes saved places, per-place categories, cap toggles and edited cards from this phone. Nothing is stored anywhere else: no account, no iCloud, no analytics.")
                 }
@@ -61,6 +68,7 @@ struct SettingsView: View {
                     Section { Text(error).foregroundStyle(.red) }
                 }
             }
+            .keyboardDoneButton()
             .navigationTitle("Settings")
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
                 switch result {
@@ -68,14 +76,25 @@ struct SettingsView: View {
                 case .failure(let e): importer.error = e.localizedDescription
                 }
             }
-            .confirmationDialog("Clear all data?", isPresented: $confirmClear, titleVisibility: .visible) {
-                Button("Clear all data", role: .destructive) { model.clearAllData() }
-            } message: { Text("This can't be undone.") }
-            .confirmationDialog("Reset cards to the bundled defaults?", isPresented: $confirmReset, titleVisibility: .visible) {
-                Button("Reset cards", role: .destructive) { model.resetCardsToDefaults() }
-            }
         }
     }
+
+    /// The icon beside "cards.json" in the share sheet. A plain
+    /// `Image(systemName:)` comes out blank there, a bare symbol is cropped and
+    /// turned black, and no icon shows a placeholder grid. So the symbol is
+    /// drawn once, in blue, in the middle of a padded square.
+    private static let exportIcon: Image = {
+        let config = UIImage.SymbolConfiguration(pointSize: 56)
+        guard let symbol = UIImage(systemName: "doc.text", withConfiguration: config)?
+            .withTintColor(.systemBlue, renderingMode: .alwaysOriginal) else {
+            return Image(systemName: "doc.text")
+        }
+        let side: CGFloat = 120
+        let icon = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+            symbol.draw(at: CGPoint(x: (side - symbol.size.width) / 2, y: (side - symbol.size.height) / 2))
+        }
+        return Image(uiImage: icon)
+    }()
 }
 
 /// cards.json for the share sheet, in the same schema the extension reads.

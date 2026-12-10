@@ -1,7 +1,7 @@
 // Toolbar popup: best card, reason, runner-up, category dropdown, warnings and cap toggles.
 import type { Category } from '../engine';
 import { h } from '../shared/dom';
-import { CATEGORY_OPTIONS, categoryLabel, fmtUsd, rateText, type PopupData } from '../shared/view';
+import { CATEGORY_OPTIONS, categoryInSentence, fmtUsd, rateText, type PopupData } from '../shared/view';
 
 const app = document.getElementById('app')!;
 /** True once the user has let the extension look at pages they click it on (optional scripting). */
@@ -83,7 +83,7 @@ function render(data: PopupData): void {
     void send({ type: 'setCategory', tabId, domain: d.domain, category: c }).then(render);
 
   if (d.needsAsk) {
-    const guess = d.categorySource === 'hints' ? ` It looks like ${categoryLabel(d.category).toLowerCase()}.` : '';
+    const guess = d.categorySource === 'hints' ? ` It looks like ${categoryInSentence(d.category)}.` : '';
     const sel = categorySelect(d.category, () => undefined, 'ask-category');
     app.append(
       h(
@@ -132,7 +132,7 @@ function render(data: PopupData): void {
         'data-card': t.cardId,
         onchange: () => void send({ type: 'setCap', tabId, cardId: t.cardId, category: t.category, reached: box.checked }).then(render),
       });
-      caps.append(h('label', {}, box, `${t.cardName} ${categoryLabel(t.category)}: ${fmtUsd(t.capUsd)} cap reached`));
+      caps.append(h('label', {}, box, `${t.cardName} ${categoryInSentence(t.category)}: ${fmtUsd(t.capUsd)} cap reached`));
     }
     app.append(caps);
   }

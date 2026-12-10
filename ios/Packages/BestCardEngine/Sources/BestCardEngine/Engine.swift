@@ -24,6 +24,20 @@ public enum Categories {
     public static func label(_ category: String) -> String { entries[category]?.label ?? category }
     /// "at restaurants"
     public static func phrase(_ category: String) -> String { entries[category]?.phrase ?? "on \(category)" }
+
+    /// The label for use mid-sentence: "Likely restaurants and food delivery".
+    /// Names stay as written: an acronym ("US supermarkets") or a two-word
+    /// proper name ("American Airlines", "Chase Travel portal").
+    /// Same rule as categoryInSentence in src/shared/view.ts.
+    public static func inSentence(_ category: String) -> String {
+        let text = label(category)
+        let words = text.split(separator: " ")
+        guard let first = words.first, let initial = first.first else { return text }
+        let isAcronym = first.count > 1 && first.allSatisfy(\.isUppercase)
+        let isProperName = words.count > 1 && words[1].first?.isUppercase == true
+        if isAcronym || isProperName { return text }
+        return initial.lowercased() + text.dropFirst()
+    }
 }
 
 /// The shared card rules engine: a Swift port of src/engine/recommend.ts and

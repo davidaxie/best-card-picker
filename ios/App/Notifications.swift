@@ -26,3 +26,15 @@ enum Notifications {
         c.removeAllDeliveredNotifications()
     }
 }
+
+/// Shows an arrival alert while Card Picker is open too. Without a delegate,
+/// iOS drops a notification posted while the app is in front: it never shows
+/// and never reaches Notification Center.
+final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate, Sendable {
+    static let shared = NotificationPresenter()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .list, .sound]
+    }
+}

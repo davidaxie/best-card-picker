@@ -52,7 +52,7 @@ struct CardsView: View {
     }
 
     private func summary(_ card: Card) -> String {
-        let rules = card.rules.map { "\(Engine.formatRate($0.rate, currency: card.currency)) \(Categories.label($0.category).lowercasedFirst)" }
+        let rules = card.rules.map { "\(Engine.formatRate($0.rate, currency: card.currency)) \(Categories.inSentence($0.category))" }
         return (rules + ["\(Engine.formatRate(card.baseRate, currency: card.currency)) else"]).joined(separator: ", ")
     }
 }
@@ -72,8 +72,8 @@ struct CapToggles: View {
                 get: { model.data.capReached(cardId: card.id, category: rule.category) },
                 set: { on in model.update { $0.setCap(cardId: card.id, category: rule.category, reached: on) } })) {
                 VStack(alignment: .leading) {
-                    Text("\(card.shortCode ?? card.name) \(Categories.label(rule.category).lowercasedFirst)")
-                    Text("$\(Engine.formatNumber(rule.capUsdPerYear ?? 0)) a year at \(Engine.formatRate(rule.rate, currency: card.currency))")
+                    Text("\(card.shortCode ?? card.name) \(Categories.inSentence(rule.category))")
+                    Text("\(Format.usd(rule.capUsdPerYear ?? 0)) a year at \(Engine.formatRate(rule.rate, currency: card.currency))")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -109,7 +109,7 @@ struct CardEditor: View {
                         ForEach(["visa", "mastercard", "amex", "discover"], id: \.self) { Text($0.capitalized).tag($0) }
                     }
                     Picker("Currency", selection: $card.currency) {
-                        ForEach(currencies, id: \.self) { Text($0).tag($0) }
+                        ForEach(currencies, id: \.self) { Text(Format.currency($0)).tag($0) }
                     }
                     NumberField(title: card.currency == "cash" ? "Base rate (%)" : "Base rate (x)", value: $card.baseRate, required: true)
                         .accessibilityIdentifier("baseRate")
@@ -139,9 +139,12 @@ struct CardEditor: View {
                 if let note = card.note {
                     Section("Note") { Text(note).font(.footnote) }
                 }
-                if let problem {
-                    Section { Text(problem).foregroundStyle(.red) }
-                }
+            }
+            .keyboardDoneButton()
+            .alert("Can't save this card", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
+                Button("OK") {}
+            } message: {
+                Text(problem ?? "")
             }
             .navigationTitle(card.name)
             .navigationBarTitleDisplayMode(.inline)
@@ -162,6 +165,8 @@ struct CardEditor: View {
             case .empty: card.last4 = nil
             case .digits(let digits): card.last4 = digits
             case .invalid(let message):
+                // Take a pasted card number off the screen; the field shows the saved digits again.
+                lastDigits = nil
                 problem = "\(card.name): \(message)"
                 return
             }

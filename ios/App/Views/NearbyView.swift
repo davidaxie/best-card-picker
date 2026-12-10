@@ -11,6 +11,7 @@ import CardPickerCore
 struct NearbyView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var places: [NearbySearch.Place] = []
     @State private var status: String?
     @State private var loading = false
@@ -157,12 +158,12 @@ struct NearbyView: View {
                     Text("\(Int(place.distance)) m").font(.caption).foregroundStyle(.secondary)
                 }
                 if let answer {
-                    HStack(spacing: 6) {
+                    typeSize.badgeLayout {
                         CardBadge(card: answer.card)
                         Text("\(answer.card.name) · \(answer.rateText)").font(.subheadline)
                     }
                 }
-                Text(resolution.source == .unknown ? "Category unknown: tap to set it" : "Likely \(Categories.label(resolution.category).lowercasedFirst)")
+                Text(resolution.source == .unknown ? "Category unknown: tap to set it" : "Likely \(Categories.inSentence(resolution.category))")
                     .font(.caption).foregroundStyle(resolution.source == .unknown ? .orange : .secondary)
             }
         }
@@ -295,11 +296,3 @@ struct CategoryPicker: View {
     }
 }
 
-extension String {
-    /// For labels mid-sentence: "Restaurants" -> "restaurants", but an
-    /// acronym such as "US supermarkets" stays as is.
-    var lowercasedFirst: String {
-        guard let first, dropFirst().first?.isUppercase != true else { return self }
-        return first.lowercased() + dropFirst()
-    }
-}

@@ -20,6 +20,7 @@
 		54ABF2E8F6164B82974675D2 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF466A38B137B86BFB164DE4 /* Notifications.swift */; };
 		54EFC607434D3A70388059E7 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 99EB3222139D1B3425C4F739 /* WidgetKit.framework */; };
 		5BA59756C00AD98F03E75D70 /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65059BE5CF082F6FF08EC0F6 /* SharedConstants.swift */; };
+		5C838DD73FE8676A3CE494F1 /* KeyboardDone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D25DF0E2DFF566D448053 /* KeyboardDone.swift */; };
 		5F044E221DC46186A7DFA87A /* BestCardPickerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D444DCD929D8646557CFC082 /* BestCardPickerApp.swift */; };
 		68E7F79FB5007A98494EB57D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E6F0340622F50452053185F9 /* PrivacyInfo.xcprivacy */; };
 		861C679362557EEB196A25C7 /* AppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA946807683C6A2C2F51493E /* AppTests.swift */; };
@@ -87,6 +88,7 @@
 		3F48167AB1A155393006329A /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		4991D14E1C127F26B828801E /* NearbyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyView.swift; sourceTree = "<group>"; };
 		52AE9FAAB25E558627F97999 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
+		544D25DF0E2DFF566D448053 /* KeyboardDone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardDone.swift; sourceTree = "<group>"; };
 		598ACEEB6DDBADC5CFF1D35C /* BestCardEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BestCardEngine; path = Packages/BestCardEngine; sourceTree = SOURCE_ROOT; };
 		6165665FD834314EDA45A227 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		65059BE5CF082F6FF08EC0F6 /* SharedConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedConstants.swift; sourceTree = "<group>"; };
@@ -160,6 +162,7 @@
 			children = (
 				C9A374602F9906713F574BA3 /* CardsView.swift */,
 				714AB7D514C20C3DBB566090 /* GridView.swift */,
+				544D25DF0E2DFF566D448053 /* KeyboardDone.swift */,
 				4991D14E1C127F26B828801E /* NearbyView.swift */,
 				6165665FD834314EDA45A227 /* RootView.swift */,
 				EB9FC8F1E261ADDA7DFBEB70 /* SavedPlacesView.swift */,
@@ -474,6 +477,7 @@
 				E9816B39E30F12CF93B9B6C7 /* CardsView.swift in Sources */,
 				A240ABF69BF2F1EC3245BA35 /* GridView.swift in Sources */,
 				50B77474F281FB4FA21A4B04 /* HereResolver.swift in Sources */,
+				5C838DD73FE8676A3CE494F1 /* KeyboardDone.swift in Sources */,
 				3CBCA0F657A1D653216AFFE0 /* LocationService.swift in Sources */,
 				3C665FBE879077F9D9205A17 /* NearbySearch.swift in Sources */,
 				19A5A411A7767819CE33B7BF /* NearbyView.swift in Sources */,
@@ -529,7 +533,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidxie.bestcardpicker.uitests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_TARGET_NAME = BestCardPicker;
 			};
 			name = Release;
@@ -570,7 +574,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -609,7 +613,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidxie.bestcardpicker.uitests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_TARGET_NAME = BestCardPicker;
 			};
 			name = Debug;
@@ -626,7 +630,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidxie.bestcardpicker.widget;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -642,7 +646,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidxie.bestcardpicker.widget;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -658,7 +662,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidxie.bestcardpicker.tests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BestCardPicker.app/BestCardPicker";
 			};
 			name = Debug;
@@ -675,7 +679,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidxie.bestcardpicker.tests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BestCardPicker.app/BestCardPicker";
 			};
 			name = Release;
@@ -716,7 +720,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -764,7 +768,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidxie.bestcardpicker;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -782,7 +786,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidxie.bestcardpicker;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

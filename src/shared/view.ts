@@ -6,8 +6,40 @@ import type { Settings, StoredState } from './state';
 
 export const CATEGORY_OPTIONS = categoriesData.categories as { id: Category; label: string; phrase: string }[];
 
-export function categoryLabel(c: Category): string {
+function categoryLabel(c: Category): string {
   return CATEGORY_OPTIONS.find((x) => x.id === c)?.label ?? c;
+}
+
+/**
+ * The label for use mid-sentence: "It looks like restaurants and food delivery."
+ * Names stay as written: an acronym ("US supermarkets") or a two-word proper
+ * name ("American Airlines", "Chase Travel portal"). Same rule as
+ * Categories.inSentence in the iPhone app.
+ */
+export function categoryInSentence(c: Category): string {
+  const label = categoryLabel(c);
+  const [first = '', second = ''] = label.split(' ');
+  const isAcronym = /^[A-Z]{2,}$/.test(first);
+  const isProperName = /^[A-Z]/.test(second);
+  if (first === '' || isAcronym || isProperName) return label;
+  return label.charAt(0).toLowerCase() + label.slice(1);
+}
+
+/** Display names for reward currencies. Same table as Format.currencyNames in the iPhone app. */
+export const CURRENCY_NAMES: Readonly<Record<string, string>> = {
+  cash: 'Cash back',
+  chase_ur: 'Chase Ultimate Rewards',
+  amex_mr: 'Amex Membership Rewards',
+  united_miles: 'United miles',
+  aa_miles: 'American AAdvantage miles',
+};
+
+/** "amex_mr" -> "Amex Membership Rewards". An unknown key reads as words: "citi_ty" -> "Citi ty". */
+export function currencyLabel(key: string): string {
+  const name = CURRENCY_NAMES[key];
+  if (name) return name;
+  const words = key.replaceAll('_', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /** A number typed into the card editor. Blank is NaN, not 0, so Save can refuse it. */

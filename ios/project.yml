@@ -21,7 +21,7 @@ settings:
     # Local.xcconfig (see Signing.xcconfig); never put it in this file.
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "2"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 packages:
   BestCardEngine:
@@ -75,6 +75,11 @@ targets:
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
+        # iPhone only. XcodeGen's iOS target preset says "1,2" (iPhone and iPad) and
+        # overrides the project-level "1", so every target repeats it. As an iPad app,
+        # App Store Connect rejects a portrait-only build (iPad multitasking needs all
+        # four orientations). preflight.sh checks this.
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: com.davidxie.bestcardpicker
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_CFBundleDisplayName: Card Picker
@@ -104,6 +109,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: com.davidxie.bestcardpicker.widget
   BestCardPickerTests:
     type: bundle.unit-test
@@ -114,6 +120,7 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: com.davidxie.bestcardpicker.tests
   BestCardPickerUITests:
     type: bundle.ui-testing
@@ -124,6 +131,7 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: com.davidxie.bestcardpicker.uitests
         TEST_TARGET_NAME: BestCardPicker
 schemes:

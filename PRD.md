@@ -196,7 +196,7 @@ A SwiftUI app that tells David which card to tap in a store, three ways: a one-t
 ### How it decides
 
 1. **Engine.** A Swift port of the TypeScript engine, reading the same cards.json schema and passing the same golden tests.
-2. **Location.** Core Location with precise location. "While Using" permission for nearby lookups; "Always" only if the user turns on saved place alerts.
+2. **Location.** Core Location with precise location. The Map tab asks for "While Using", then once for "Always" (David's choice on 2026-11-19, replacing the earlier alerts-only rule). Turning on saved place alerts asks for "Always" if it is still missing.
 3. **Place category.** An MKLocalPointsOfInterestRequest within about 100 m, mapped to engine categories (table below). Brand names in merchants.json win over the MapKit category, for example Costco, Walmart, Target, Trader Joe's and Whole Foods.
 4. **Saved places.** The user saves a place from the nearby list (name, coordinates, category). Each becomes a CLMonitor circular condition of about 100 m. On entry, the app posts a local notification with the best card.
 5. **Widget and intents.** A WidgetKit lock screen widget, plus an App Intent "Which card here?" that works from Siri, Shortcuts, the Action button and Control Center.
@@ -249,7 +249,7 @@ The whole point is that no company sees David's data, so these rules beat conven
 3. **No accounts, no servers, no cloud sync in v1.** Data moves between devices only by a file David exports and imports himself.
 4. **No analytics, crash reporting or ad SDKs, and no third-party runtime packages.** Build tools (Vite, TypeScript, test runners) are fine because they do not ship in the app.
 5. **Read pages, never forms.** The content script looks at the URL, page structure and prices. It never reads what is typed into inputs and never touches payment iframes.
-6. **Smallest permissions.** The extension starts with storage and activeTab; site-wide access is an opt-in switch. The iPhone app asks for "Always" location only when saved place alerts are turned on.
+6. **Smallest permissions.** The extension starts with storage and activeTab; site-wide access is an opt-in switch. The iPhone app asks for "Always" location once, from the Map tab (David's choice on 2026-11-19), and again only if saved place alerts are turned on without it.
 7. **Local history only.** Per-site category choices and cap toggles stay in local storage. A "Clear all data" button wipes them.
 8. **Code is public, data stays private.** On Nov 18, 2026 David chose to publish the code as a public GitHub repo (github.com/davidaxie/best-card-picker). Commit no personal data: the default cards.json holds card names and public earn rates only. Never commit exported cards.json files, per-site history, saved places, last-four digits, signing team IDs or provisioning profiles.
 
