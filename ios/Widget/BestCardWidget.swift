@@ -9,6 +9,8 @@ import CardPickerCore
 struct HereEntry: TimelineEntry {
     let date: Date
     let answer: LastAnswer?
+    /// No card is on yet: say "Add your cards" (PRD 6.10).
+    var noCards = false
 }
 
 struct HereProvider: TimelineProvider {
@@ -29,15 +31,17 @@ struct HereProvider: TimelineProvider {
         var entries = [entry]
         if let a = entry.answer {
             // Drop to the "tap to check" state once the answer goes stale.
-            entries.append(HereEntry(date: a.date.addingTimeInterval(Self.freshFor), answer: nil))
+            entries.append(HereEntry(date: a.date.addingTimeInterval(Self.freshFor), answer: nil, noCards: entry.noCards))
         }
         completion(Timeline(entries: entries, policy: .never))
     }
 
     private func current() -> HereEntry {
-        let a = SnapshotStore().load()?.lastAnswer
+        let snapshot = SnapshotStore().load()
+        let noCards = snapshot.map { !$0.appData.hasEnabledCards } ?? false
+        let a = noCards ? nil : snapshot?.lastAnswer
         let fresh = a.flatMap { Date().timeIntervalSince($0.date) < Self.freshFor ? $0 : nil }
-        return HereEntry(date: .now, answer: fresh)
+        return HereEntry(date: .now, answer: fresh, noCards: noCards)
     }
 }
 
@@ -48,7 +52,7 @@ struct HereWidgetView: View {
     var body: some View {
         switch family {
         case .accessoryInline:
-            if let a = entry.answer { Text("\(a.cardName) · \(a.rateText)") } else { Text("Which card here?") }
+            if let a = entry.answer { Text("\(a.cardName) · \(a.rateText)") } else { Text(entry.noCards ? "Add your cards" : "Which card here?") }
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
@@ -68,7 +72,7 @@ struct HereWidgetView: View {
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Label("Which card here?", systemImage: "creditcard").font(.headline)
-                    Text("Tap to check").font(.caption).foregroundStyle(.secondary)
+                    Text(entry.noCards ? AppData.addCardsMessage : "Tap to check").font(.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

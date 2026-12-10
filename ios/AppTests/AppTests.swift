@@ -7,28 +7,58 @@ import CardPickerCore
 
 @MainActor
 final class AppTests: XCTestCase {
-    private func tempModel() -> AppModel {
+    /// A fresh install: no Documents file yet.
+    private func tempModel(catalog: CatalogFile? = nil) -> AppModel {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return AppModel(store: DocumentStore(directory: dir), snapshots: SnapshotStore(directory: dir))
+        return AppModel(store: DocumentStore(directory: dir), snapshots: SnapshotStore(directory: dir), catalog: catalog)
     }
 
-    func testFirstLaunchWritesDefaultsAndSnapshot() {
+    /// An existing install with David's six cards, saved before the catalog existed.
+    private func fixtureModel(_ data: AppData = .fixture(), catalog: CatalogFile? = nil) -> AppModel {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try? DocumentStore(directory: dir).save(data)
+        return AppModel(store: DocumentStore(directory: dir), snapshots: SnapshotStore(directory: dir), catalog: catalog)
+    }
+
+    /// PRD Q2: a fresh install starts empty with the catalog search open.
+    func testFirstLaunchStartsEmptyWithTheCatalogOpen() {
         let m = tempModel()
         XCTAssertFalse(m.readOnly)
-        XCTAssertEqual(m.store.load()?.cardsFile.cards.count, 6)
+        XCTAssertEqual(m.store.load()?.cardsFile.cards.count, 0)
         XCTAssertNotNil(m.snapshots.load())
+        XCTAssertEqual(m.selectedTab, .cards)
+        XCTAssertTrue(m.showCatalog)
+        XCTAssertNil(m.answer(for: GridTile.all[0].context(foreign: false)))
+    }
+
+    /// PRD 7.6: an existing install links its cards on the first launch with
+    /// the catalog, saves the links, and keeps its own data.
+    func testExistingInstallLinksSilentlyAndKeepsItsData() {
+        var data = AppData.fixture()
+        data.offlineMode = true
+        data.placeCategories = ["shell|1.0|2.0": "gas_ev"]
+        let m = fixtureModel(data)
+        XCTAssertEqual(m.selectedTab, .pick)
+        XCTAssertFalse(m.showCatalog)
+        let saved = m.store.load()
+        XCTAssertEqual(saved?.cardsFile.cards.map(\.catalogId), data.cardsFile.cards.map(\.id))
+        XCTAssertNil(saved?.pendingReview)
+        XCTAssertEqual(saved?.offlineMode, true)
+        XCTAssertEqual(saved?.placeCategories, ["shell|1.0|2.0": "gas"])
+        XCTAssertEqual(saved?.cardsFile.pointValuesCents, data.cardsFile.pointValuesCents)
     }
 
     func testUpdatePersistsToDocumentsAndSnapshot() {
-        let m = tempModel()
+        let m = fixtureModel()
         m.update { $0.offlineMode = true }
         XCTAssertEqual(m.store.load()?.offlineMode, true)
         XCTAssertEqual(m.snapshots.load()?.appData.offlineMode, true)
     }
 
     func testEveryGridTileAnswersUnder200ms() {
-        let m = tempModel()
+        let m = fixtureModel()
         for tile in GridTile.all {
             let start = ContinuousClock.now
             let answer = m.answer(for: tile.context(foreign: false))
@@ -39,9 +69,10 @@ final class AppTests: XCTestCase {
     }
 
     func testGridAnswersMatchPRD() {
-        let m = tempModel()
+        let m = fixtureModel()
         func pick(_ id: String) -> String? { m.answer(for: GridTile.all.first { $0.id == id }!.context(foreign: false))?.card.id }
-        XCTAssertEqual(pick("gas_ev"), "chase-sapphire-preferred")
+        XCTAssertEqual(pick("gas"), "chase-sapphire-preferred")
+        XCTAssertEqual(pick("ev_charging"), "chase-sapphire-preferred")
         XCTAssertEqual(pick("restaurant"), "amex-gold")
         XCTAssertEqual(pick("us_supermarket"), "amex-gold")
         XCTAssertEqual(pick("drugstore"), "chase-freedom-unlimited")
@@ -49,7 +80,7 @@ final class AppTests: XCTestCase {
     }
 
     func testHereUsesSavedPlaceFirstAndRecordsForWidget() async {
-        let m = tempModel()
+        let m = fixtureModel()
         let tj = SavedPlace(name: "Trader Joe's", latitude: 37.3349, longitude: -122.0090, category: "us_supermarket")
         m.update { $0.savedPlaces = [tj]; $0.offlineMode = true }
         let r = await HereResolver.resolve(model: m, location: CLLocation(latitude: 37.33495, longitude: -122.00905))
@@ -60,7 +91,7 @@ final class AppTests: XCTestCase {
     }
 
     func testOfflineModeNeverSearches() async {
-        let m = tempModel()
+        let m = fixtureModel()
         m.update { $0.offlineMode = true }
         let r = await HereResolver.resolve(model: m, location: CLLocation(latitude: 0, longitude: 0))
         XCTAssertEqual(r.source, .none)
@@ -74,7 +105,7 @@ final class AppTests: XCTestCase {
     }
 
     func testImportKeepsCapsForRemainingCards() throws {
-        let m = tempModel()
+        let m = fixtureModel()
         m.update { $0.setCap(cardId: "amex-gold", category: "restaurant", reached: true) }
         var file = m.data.cardsFile
         file.cards.removeAll { $0.id == "amex-blue-cash-everyday" }
@@ -98,17 +129,124 @@ final class AppTests: XCTestCase {
     }
 
     func testExportReimportIdentical() throws {
-        let m = tempModel()
+        let m = fixtureModel()
         let data = try m.exportCardsData()
         let back = try CardsValidator.decode(data)
         XCTAssertEqual(back, m.data.cardsFile)
     }
 
     func testClearAllData() {
-        let m = tempModel()
+        let m = fixtureModel()
         m.update { $0.savedPlaces = [SavedPlace(name: "X", latitude: 1, longitude: 1, category: "general")] }
+        m.remove(m.data.cardsFile.cards[0])
         m.clearAllData()
         XCTAssertTrue(m.data.savedPlaces.isEmpty)
         XCTAssertEqual(m.data, AppData.defaults())
+        XCTAssertNil(m.undoOffer, "nothing to undo after Clear all data")
+    }
+
+    // MARK: Cards tab
+
+    /// PRD 6.10: with no card on, Siri and the Here sheet say "Add your cards"
+    /// without looking up the location.
+    func testNoCardsAnswerSurfaces() async {
+        let m = tempModel()
+        let r = await HereResolver.resolve(model: m)   // no location given: a lookup would fail in tests
+        XCTAssertEqual(r.source, .none)
+        XCTAssertEqual(r.message, "Add your cards to get answers. Open Card Picker and tap Cards.")
+        XCTAssertEqual(r.spoken, r.message)
+    }
+
+    /// Shortcuts keep the raw value "gas_ev"; it now asks about gas stations.
+    func testShortcutCategoriesAfterTheGasSplit() {
+        XCTAssertEqual(PurchaseCategory.gas_ev.context.category, "gas")
+        XCTAssertEqual(PurchaseCategory.ev_charging.context.category, "ev_charging")
+        XCTAssertEqual(PurchaseCategory.costco.context.merchant, "Costco")
+        XCTAssertNil(PurchaseCategory.costco.context.category)
+        let m = fixtureModel()
+        for c in PurchaseCategory.allCases {
+            XCTAssertNotNil(m.answer(for: c.context), c.rawValue)
+        }
+    }
+
+    func testAddFromCatalogSavesAndOffersUndo() throws {
+        let m = tempModel()
+        let entry = try XCTUnwrap(m.catalog.entry("chase-sapphire-reserve"))
+        let added = m.addFromCatalog(entry, choices: nil)
+        XCTAssertEqual(m.store.load()?.cardsFile.cards.map(\.id), ["chase-sapphire-reserve"])
+        XCTAssertEqual(m.undoOffer?.message, "Added Chase Sapphire Reserve.")
+        XCTAssertEqual(m.answer(for: PurchaseContext(category: "airline_direct"))?.card.id, added.card.id)
+        m.undo()
+        XCTAssertNil(m.undoOffer)
+        XCTAssertEqual(m.store.load()?.cardsFile.cards.count, 0)
+        XCTAssertEqual(m.data.cardsFile.pointValuesCents, ["cash": 1])
+    }
+
+    func testRemoveTurnOffAndUndo() throws {
+        let m = fixtureModel()
+        m.update { $0.setCap(cardId: "amex-gold", category: "restaurant", reached: true) }
+        let gold = try XCTUnwrap(m.data.card("amex-gold"))
+        m.remove(gold)
+        XCTAssertNil(m.data.card("amex-gold"))
+        XCTAssertEqual(m.undoOffer?.message, "Removed Amex Gold.")
+        let removeOffer = try XCTUnwrap(m.undoOffer?.id)
+        let csp = try XCTUnwrap(m.data.card("chase-sapphire-preferred"))
+        m.setEnabled(csp, false)
+        XCTAssertEqual(m.undoOffer?.message, "Turned off Chase Sapphire Preferred.")
+        m.dismissUndo(removeOffer)   // the first banner's timer ends
+        XCTAssertNotNil(m.undoOffer, "an older offer's timer doesn't end a newer one")
+        m.undo()
+        XCTAssertEqual(m.data.card("chase-sapphire-preferred")?.isEnabled, true)
+        XCTAssertNil(m.data.card("amex-gold"), "only the latest action is undone")
+
+        let m2 = fixtureModel()
+        m2.update { $0.setCap(cardId: "amex-gold", category: "restaurant", reached: true) }
+        m2.remove(try XCTUnwrap(m2.data.card("amex-gold")))
+        m2.undo()
+        XCTAssertEqual(m2.data.cardsFile.cards.first?.id, "amex-gold")
+        XCTAssertTrue(m2.data.capReached(cardId: "amex-gold", category: "restaurant"))
+        XCTAssertEqual(m2.store.load()?.cardsFile.cards.first?.id, "amex-gold")
+    }
+
+    func testRemoveAllCardsThenUndo() {
+        let m = fixtureModel()
+        let ids = m.data.cardsFile.cards.map(\.id)
+        m.removeAllCards()
+        XCTAssertTrue(m.data.cardsFile.cards.isEmpty)
+        XCTAssertEqual(m.undoOffer?.message, "Removed all cards.")
+        XCTAssertNil(m.answer(for: PurchaseContext(category: "restaurant")))
+        m.undo()
+        XCTAssertEqual(m.data.cardsFile.cards.map(\.id), ids)
+    }
+
+    /// Imported files from before the catalog link like stored ones; Review
+    /// flags only stay for cards that are still there.
+    func testImportLinksTheCatalog() {
+        let m = fixtureModel()
+        m.update { $0.pendingReview = ["amex-gold", "gone"] }
+        var file = DefaultData.cardsFile()
+        file.cards = file.cards.map { var c = $0; c.catalogId = nil; c.catalogRevision = nil; return c }
+        m.importCards(file)
+        XCTAssertTrue(m.data.cardsFile.cards.allSatisfy { $0.catalogId == $0.id })
+        XCTAssertEqual(m.data.pendingReview, ["amex-gold"])
+    }
+
+    func testUITestSwitches() throws {
+        let bumped = try XCTUnwrap(UITestSetup.catalog(["-catalogBump", "amex-gold"]))
+        XCTAssertEqual(bumped.entry("amex-gold")?.revision, 2)
+        XCTAssertNil(UITestSetup.catalog(["-catalogBump"]))
+        XCTAssertNil(UITestSetup.catalog(["-catalogBump", "no-such-card"]))
+        var d = AppData.defaults()
+        UITestSetup.apply(["-fixtureCards", "-olderRules", "-offline"], to: &d)
+        XCTAssertEqual(d.pendingReview, ["amex-blue-cash-everyday"])
+        XCTAssertTrue(d.cardsFile.cards.allSatisfy { $0.catalogRevision == 1 })
+        XCTAssertTrue(d.offlineMode)
+        // Linked under the shipped catalog, then a newer build's catalog arrives.
+        var linked = AppData.defaults()
+        UITestSetup.apply(["-fixtureCards"], to: &linked)
+        let m = fixtureModel(linked, catalog: bumped)
+        XCTAssertEqual(m.data.cardsWithUpdates(m.catalog).map(\.id), ["amex-gold"])
+        // Linking straight to the newer catalog is up to date.
+        XCTAssertTrue(fixtureModel(catalog: bumped).data.cardsWithUpdates(bumped).isEmpty)
     }
 }

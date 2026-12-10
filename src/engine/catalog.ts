@@ -798,6 +798,91 @@ export function unscoredLines(entry: CatalogEntry, choices: Record<string, strin
   return out;
 }
 
+// ---------- Card facts ----------
+
+/** "No annual fee" or "$95 a year". */
+export function feeText(entry: CatalogEntry): string {
+  return entry.annualFeeUsd === 0 ? 'No annual fee' : `${usdText(entry.annualFeeUsd)} a year`;
+}
+
+/** "No longer offered to new applicants", "Became <card> on <date>", or null for an open card. */
+export function statusText(entry: CatalogEntry, catalog: CatalogFile): string | null {
+  if (entry.status === 'open') return null;
+  if (entry.status === 'closed_to_new') return 'No longer offered to new applicants';
+  const next = findEntry(catalog, entry.replacedBy)?.card.name;
+  const when = entry.replacedOn ? ` on ${dateText(entry.replacedOn)}` : '';
+  return next ? `Became ${next}${when}` : `Discontinued${when}`;
+}
+
+/** "Chase · Visa · $795 a year · No foreign fee". An announced fee change still ahead is added in brackets. */
+export function factsLine(card: Pick<Card, 'network' | 'foreignFeePct'>, entry: CatalogEntry | undefined, today: string): string {
+  const issuer = entry?.issuer ?? 'Custom card';
+  const network = networkName(card.network);
+  const parts = network === issuer ? [issuer] : [issuer, network]; // not "American Express · American Express"
+  if (entry) {
+    let fee = feeText(entry);
+    if (entry.feeChange && entry.feeChange.from > today) fee += ` (${usdText(entry.feeChange.annualFeeUsd)} from ${dateText(entry.feeChange.from)})`;
+    parts.push(fee);
+  }
+  parts.push(card.foreignFeePct === 0 ? 'No foreign fee' : `${numText(card.foreignFeePct)}% foreign fee`);
+  return parts.join(' · ');
+}
+
+const VERIFY_FIELD_NAMES: Record<string, string> = {
+  foreignFeePct: 'foreign fee',
+  network: 'network',
+  annualFeeUsd: 'annual fee',
+  baseRate: 'base rate',
+  rules: 'bonus rates',
+  currency: 'rewards currency',
+};
+
+/** "Not confirmed with the issuer: foreign fee, network." for an entry's verify list, or null. */
+export function unconfirmedText(fields: readonly string[] | undefined): string | null {
+  if (!fields?.length) return null;
+  return `Not confirmed with the issuer: ${fields.map((f) => VERIFY_FIELD_NAMES[f] ?? f).join(', ')}.`;
+}
+
+/** "chase.com" from "https://creditcards.chase.com/...": the last two labels of the host. */
+export function siteName(url: string): string {
+  const host = /^[a-z][a-z0-9+.-]*:\/\/([^/?#:]+)/i.exec(url)?.[1];
+  return host ? host.split('.').slice(-2).join('.') : url;
+}
+
+/**
+ * The entry Add adds: a discontinued card's replacement when the catalog has
+ * it (PRD 6.2: Aviator Red shows "Became ..." with that card's Add), else the entry itself.
+ */
+export function addTarget(entry: CatalogEntry, catalog: CatalogFile): CatalogEntry {
+  return (entry.status === 'discontinued' && findEntry(catalog, entry.replacedBy)) || entry;
+}
+
+/** "Ranks first on United flights: free checked bag": a perk preference in words. */
+export function perkText(perk: PerkPreference): string {
+  return `Ranks first ${phrase(perk.category)}: ${perk.reason}`;
+}
+
+/**
+ * The alias a search matched when the card's own name and issuer don't, so
+ * "aviator" explains why Citi / AAdvantage Platinum Select is listed. Null otherwise.
+ */
+export function aliasMatch(entry: CatalogEntry, query: string): string | null {
+  const q = searchWords(query);
+  if (!q.length) return null;
+  const matches = (text: string) => {
+    const words = searchWords(text);
+    return q.every((w) => words.some((x) => x.startsWith(w)));
+  };
+  if (matches(`${entry.card.name} ${entry.issuer}`)) return null;
+  return entry.aliases?.find(matches) ?? null;
+}
+
+/** Where the rules came from and when they were checked (PRD 6.3). */
+export function sourceText(entry: CatalogEntry): string {
+  const others = entry.source.kind === 'issuer' ? '' : ' and other sources';
+  return `Rules from ${siteName(entry.source.url)}${others}, checked ${dateText(entry.source.checkedOn)}. Card terms change; your card agreement wins.`;
+}
+
 /** Days from `from` to `to` (both YYYY-MM-DD). */
 export function daysBetween(from: string, to: string): number {
   const ms = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));

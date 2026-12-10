@@ -147,3 +147,17 @@ Golden tests: written against these additions from the start (47 cases).
 - `data/cards.json` (David's six cards): the AA card's 2027-01-24 terms are dated rules (2x EV charging, streaming and Rides and Rails, 3x AAdvantage Hotels and Cars) and its gas rule is `gas`; Blue Cash Everyday's gas rule is `gas` (its issuer terms exclude EV charging); the Costco merchants use `costco` and `costco_gas`. All six cards still link to the catalog silently.
 
 **Golden tests**: 50 → 71 cases. 21 new (dated AA rules on the day before, first day, with no date and with a bad date; brand fallback for Delta, Hilton, Costco and Whole Foods; Costco gas and its shared cap; rotating quarters on their first and last days; a quarterly cap that leaves an uncapped rule; `bofa_cash` as cash). 13 existing cases changed only their expected `category` (and two their input, `gas_ev` → `gas`): the merchant now resolves to a brand or child category; every pick, rate and cent value is the same. `ts_parity.json` and `ts_random_parity.json` regenerated.
+
+## 2026-12-10 (catalog session): My cards in both apps (catalog PRD M2, M3, M5)
+
+No change to `cards.json`, `catalog.json` or the engine. Stored app state gains one key, and the default changes.
+
+**Stored state (`chrome.storage.local` and the iPhone's `AppData`)**
+- `pendingReview` (array of card ids, optional): cards linked to the catalog whose stored rules differ from it. The card shows Review until the user picks Use catalog rules or Keep mine. Absent in older data, which loads as empty.
+- A fresh install stores no cards (`cards: []`, `pointValuesCents: { cash: 1 }`) and writes nothing until the user adds one. An existing install keeps its cards. An extension updated from a version that never saved its cards keeps the six it was using, linked to the catalog.
+- On load, both apps link cards to the catalog (`catalogId`, `catalogRevision`, plus `catalogEdited` and a `pendingReview` entry when the rules differ), move per-site and per-place `gas_ev` choices to `gas`, move `card.last4` into the separate last-digits store, and clear cap switches from an earlier quarter or month. Running it twice changes nothing.
+- Last digits may be 4 or 5 digits (Amex prints 5). Anything longer is refused, never cut down.
+
+**New files**
+- `scripts/catalog-report.mjs` and `data/CATALOG_CHANGES.md` (PRD 9.5); see the README's catalog refresh checklist.
+- `ios/scripts/parity/app.test.ts` writes `ts_app.json`: every catalog entry's facts, fee, status, source line, unconfirmed fields, card face and alias matches, plus cap switch, currency, pick and rounding text. `AppParityTests.swift` checks the iPhone shows the same words and colours.

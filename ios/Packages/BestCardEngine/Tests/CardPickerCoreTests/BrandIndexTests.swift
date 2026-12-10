@@ -7,7 +7,7 @@ import BestCardEngine
 @Suite("Bundled brand list (brands.json)")
 struct BrandIndexTests {
     let brands = BrandIndex.shared
-    let engine = AppData.defaults().engine
+    let engine = AppData.fixture().engine
 
     @Test func loadsThousandsOfBrands() {
         #expect(brands.count > 3000)
@@ -72,7 +72,7 @@ struct BrandIndexTests {
     }
 
     @Test func searchAnswerUsesTheHitCategory() throws {
-        let data = AppData.defaults()
+        let data = AppData.fixture()
         let hit = try #require(brands.search("safeway").first)
         let answer = try #require(data.answer(for: PurchaseContext(category: hit.category, merchant: hit.name, channel: .inStore)))
         #expect(answer.card.id == data.cardsFile.cards.first { $0.shortCode == "GOLD" }?.id)

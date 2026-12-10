@@ -8,22 +8,11 @@ struct SettingsView: View {
     @Environment(ImportController.self) private var importer
     @State private var showImporter = false
     @State private var confirmClear = false
-    @State private var confirmReset = false
+    @State private var confirmRemoveAll = false
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    NavigationLink {
-                        CardsView()
-                    } label: {
-                        Label("My cards", systemImage: "creditcard.fill")
-                            .badge(model.data.cardsFile.cards.filter(\.isEnabled).count)
-                    }
-                    .accessibilityIdentifier("myCards")
-                } footer: {
-                    Text("Card rules, caps reached, and which cards are on.")
-                }
                 Section {
                     Toggle("Offline mode", isOn: Binding(get: { model.data.offlineMode }, set: { v in model.update { $0.offlineMode = v } }))
                         .accessibilityIdentifier("offlineToggle")
@@ -37,7 +26,7 @@ struct SettingsView: View {
                 }
                 Section("Point values (cents)") {
                     ForEach(model.data.cardsFile.pointValuesCents.keys.sorted(), id: \.self) { key in
-                        NumberField(title: Format.currency(key), value: Binding(
+                        NumberField(title: Format.currency(key, catalog: model.catalog), value: Binding(
                             get: { model.data.cardsFile.pointValuesCents[key] ?? 0 },
                             set: { v in model.update { $0.cardsFile.pointValuesCents[key] = v } }))
                     }
@@ -49,12 +38,14 @@ struct SettingsView: View {
                         Text("Export cards.json")
                     }
                     // Each dialog sits on its own button so its popover points at that button.
-                    Button("Reset cards to defaults", role: .destructive) { confirmReset = true }
-                        .confirmationDialog("Reset cards to the bundled defaults?", isPresented: $confirmReset, titleVisibility: .visible) {
-                            Button("Reset cards", role: .destructive) { model.resetCardsToDefaults() }
-                        }
+                    Button("Remove all cards", role: .destructive) { confirmRemoveAll = true }
+                        .disabled(model.data.cardsFile.cards.isEmpty)
+                        .confirmationDialog("Remove all your cards?", isPresented: $confirmRemoveAll, titleVisibility: .visible) {
+                            Button("Remove all cards", role: .destructive) { model.removeAllCards() }
+                        } message: { Text("You can undo this for a few seconds.") }
+                        .accessibilityIdentifier("removeAllCards")
                 } header: { Text("Card rules") } footer: {
-                    Text("Move rules between devices with a file: export from the extension, AirDrop it here, open it in Card Picker. Rules updated \(model.data.cardsFile.updated).")
+                    Text("Move rules between devices with a file: export from the extension, AirDrop it here, open it in Card Picker. Rules updated \(model.data.cardsFile.updated). Card catalog from \(Catalog.dateText(model.catalog.updated)).")
                 }
                 Section {
                     Button("Clear all data", role: .destructive) { confirmClear = true }
@@ -62,7 +53,7 @@ struct SettingsView: View {
                             Button("Clear all data", role: .destructive) { model.clearAllData() }
                         } message: { Text("This can't be undone.") }
                 } footer: {
-                    Text("Deletes saved places, per-place categories, cap toggles and edited cards from this phone. Nothing is stored anywhere else: no account, no iCloud, no analytics.")
+                    Text("Deletes your cards, saved places, per-place categories and cap toggles from this phone. Nothing is stored anywhere else: no account, no iCloud, no analytics.")
                 }
                 if let error = model.saveError {
                     Section { Text(error).foregroundStyle(.red) }

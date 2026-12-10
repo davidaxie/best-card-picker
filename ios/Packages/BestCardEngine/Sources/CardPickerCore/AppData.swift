@@ -18,6 +18,9 @@ public struct AppData: Codable, Equatable, Sendable {
     public var savedPlaces: [SavedPlace]
     /// "Ask once, then remember": category chosen for a nearby place, keyed by `PlaceKey`.
     public var placeCategories: [String: String]
+    /// Cards linked to the catalog whose rules differ from it (PRD 7.6). The
+    /// Cards tab offers Review until Update or Keep mine. Absent in older files.
+    public var pendingReview: [String]?
 
     public init(
         schema: Int = AppData.currentSchema,
@@ -27,7 +30,8 @@ public struct AppData: Codable, Equatable, Sendable {
         offlineMode: Bool = false,
         savedPlaceAlerts: Bool = false,
         savedPlaces: [SavedPlace] = [],
-        placeCategories: [String: String] = [:]
+        placeCategories: [String: String] = [:],
+        pendingReview: [String]? = nil
     ) {
         self.schema = schema
         self.cardsFile = cardsFile
@@ -37,9 +41,17 @@ public struct AppData: Codable, Equatable, Sendable {
         self.savedPlaceAlerts = savedPlaceAlerts
         self.savedPlaces = savedPlaces
         self.placeCategories = placeCategories
+        self.pendingReview = pendingReview
     }
 
-    public static func defaults() -> AppData {
+    /// A fresh install (and Clear all data): no cards yet (PRD Q2).
+    public static func defaults(today: String = Today.string()) -> AppData {
+        AppData(cardsFile: DefaultData.emptyCardsFile(today: today))
+    }
+
+    /// David's six cards from data/cards.json: the golden-test fixture, used
+    /// by tests and by UI tests launched with -fixtureCards.
+    public static func fixture() -> AppData {
         AppData(cardsFile: DefaultData.cardsFile())
     }
 
@@ -102,6 +114,12 @@ public enum PlaceKey {
 
 /// Bundled defaults, read from the engine's copy of data/.
 public enum DefaultData {
+    /// No cards; cash back at face value so a custom cash card can be saved.
+    public static func emptyCardsFile(today: String) -> CardsFile {
+        CardsFile(version: 1, updated: today, pointValuesCents: ["cash": 1], cards: [])
+    }
+
+    /// The fixture in data/cards.json (David's six cards).
     public static func cardsFile() -> CardsFile {
         guard let url = BundledData.cardsURL,
               let data = try? Data(contentsOf: url),

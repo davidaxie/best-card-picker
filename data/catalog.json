@@ -1218,7 +1218,7 @@
           {
             "category": "airline_direct",
             "rate": 5,
-            "note": "Airline tickets bought directly from the airline"
+            "note": "Airline tickets bought directly from the airline. The 5x on all other travel ended Dec 31, 2026"
           },
           {
             "category": "rental_car",

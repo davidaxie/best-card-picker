@@ -1,0 +1,8097 @@
+{
+ "dates": [
+  "2026-12-10",
+  "2027-01-24",
+  "2027-02-15"
+ ],
+ "aliasQueries": [
+  "",
+  "aviator",
+  "AVIATOR red",
+  "csp",
+  "amex plat",
+  "plat",
+  "sapphire",
+  "prime",
+  "boa",
+  "bofa custom",
+  "chase",
+  "zzz",
+  "café"
+ ],
+ "entries": [
+  {
+   "catalog": "real",
+   "catalogId": "chase-sapphire-preferred",
+   "card": {
+    "id": "chase-sapphire-preferred",
+    "name": "Chase Sapphire Preferred (mine)",
+    "shortCode": "CSP",
+    "color": "#1A4C8B",
+    "network": "visa",
+    "currency": "chase_ur",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "chase_travel",
+      "rate": 5,
+      "note": "FROSCH by Chase Travel bookings earn 2x"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3
+     },
+     {
+      "category": "online_grocery",
+      "rate": 3,
+      "note": "Excludes Target, Walmart and wholesale clubs"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 3
+     },
+     {
+      "category": "streaming",
+      "rate": 3,
+      "note": "Chase's list of top streaming services only"
+     },
+     {
+      "category": "vacation_rental",
+      "rate": 3,
+      "note": "Only Airbnb, Vrbo, Plum Guide, HomeAway, Homestay.com and Vacasa, booked directly"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 2
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 2
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 2
+     },
+     {
+      "category": "rental_car",
+      "rate": 2
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "chase_travel",
+      "reason": "uses the $100 Chase Travel hotel credit"
+     }
+    ],
+    "catalogId": "chase-sapphire-preferred",
+    "catalogRevision": 1
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Chase · Visa · $95 a year · No foreign fee",
+    "Chase · Visa · $95 a year · No foreign fee",
+    "Chase · Visa · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1A4C8B",
+    "color2": "#0E2F5A",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Chase Sapphire Preferred",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1A4C8B",
+    "color2": "#0E2F5A",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Chase Sapphire Preferred (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1A4C8B",
+    "color2": "#123561",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Chase Sapphire Preferred (mine)",
+    "network": "visa"
+   },
+   "addTarget": "chase-sapphire-preferred",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    "CSP",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first through Chase Travel: uses the $100 Chase Travel hotel credit"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "chase-sapphire-reserve",
+   "card": {
+    "id": "chase-sapphire-reserve",
+    "name": "Chase Sapphire Reserve (mine)",
+    "shortCode": "CSR",
+    "color": "#1C2B39",
+    "network": "visa",
+    "currency": "chase_ur",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "chase_travel",
+      "rate": 8,
+      "note": "Includes The Edit; FROSCH and Valerie Wilson Travel excluded"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 4
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 4
+     },
+     {
+      "category": "restaurant",
+      "rate": 3
+     }
+    ],
+    "catalogId": "chase-sapphire-reserve",
+    "catalogRevision": 1
+   },
+   "fee": "$795 a year",
+   "status": null,
+   "facts": [
+    "Chase · Visa · $795 a year · No foreign fee",
+    "Chase · Visa · $795 a year · No foreign fee",
+    "Chase · Visa · $795 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1C2B39",
+    "color2": "#3A4D5E",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Chase Sapphire Reserve",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1C2B39",
+    "color2": "#3A4D5E",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Chase Sapphire Reserve (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1C2B39",
+    "color2": "#141E28",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Chase Sapphire Reserve (mine)",
+    "network": "visa"
+   },
+   "addTarget": "chase-sapphire-reserve",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "chase-freedom-unlimited",
+   "card": {
+    "id": "chase-freedom-unlimited",
+    "name": "Chase Freedom Unlimited (mine)",
+    "shortCode": "FU",
+    "color": "#2E7D9A",
+    "network": "visa",
+    "currency": "chase_ur",
+    "foreignFeePct": 3,
+    "baseRate": 1.5,
+    "rules": [
+     {
+      "category": "chase_travel",
+      "rate": 5
+     },
+     {
+      "category": "restaurant",
+      "rate": 3
+     },
+     {
+      "category": "drugstore",
+      "rate": 3,
+      "note": "Excludes warehouse clubs, discount stores and grocery stores with a pharmacy"
+     }
+    ],
+    "catalogId": "chase-freedom-unlimited",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Chase · Visa · No annual fee · 3% foreign fee",
+    "Chase · Visa · No annual fee · 3% foreign fee",
+    "Chase · Visa · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#2E7D9A",
+    "color2": "#14506A",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Chase Freedom Unlimited",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#2E7D9A",
+    "color2": "#14506A",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Chase Freedom Unlimited (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#2E7D9A",
+    "color2": "#20576C",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Chase Freedom Unlimited (mine)",
+    "network": "visa"
+   },
+   "addTarget": "chase-freedom-unlimited",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "chase-freedom-flex",
+   "card": {
+    "id": "chase-freedom-flex",
+    "name": "Chase Freedom Flex (mine)",
+    "shortCode": "CFF",
+    "color": "#0F4C81",
+    "network": "mastercard",
+    "currency": "chase_ur",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "chase_travel",
+      "rate": 5
+     },
+     {
+      "category": "restaurant",
+      "rate": 3
+     },
+     {
+      "category": "drugstore",
+      "rate": 3
+     }
+    ],
+    "catalogId": "chase-freedom-flex",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Chase · Mastercard · No annual fee · No foreign fee",
+    "Chase · Mastercard · No annual fee · No foreign fee",
+    "Chase · Mastercard · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#0F4C81",
+    "color2": "#177F90",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Chase Freedom Flex",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#0F4C81",
+    "color2": "#177F90",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Chase Freedom Flex (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#0F4C81",
+    "color2": "#0B355A",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Chase Freedom Flex (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "chase-freedom-flex",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "chase-prime-visa",
+   "card": {
+    "id": "chase-prime-visa",
+    "name": "Prime Visa (mine)",
+    "shortCode": "PV",
+    "color": "#232F3E",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "amazon",
+      "rate": 5,
+      "usOnly": true,
+      "note": "With an eligible Prime membership (3% without); Amazon.com and Prime Video"
+     },
+     {
+      "category": "whole_foods",
+      "rate": 5,
+      "usOnly": true,
+      "note": "US Whole Foods Market stores; Prime membership needed (3% without)"
+     },
+     {
+      "category": "chase_travel",
+      "rate": 5,
+      "note": "With Prime (3% without)"
+     },
+     {
+      "category": "gas",
+      "rate": 2,
+      "note": "Gas stations; EV charging earns 1%"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 2,
+      "note": "Local transit and commuting, including rideshare"
+     }
+    ],
+    "catalogId": "chase-prime-visa",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Chase · Visa · No annual fee · No foreign fee",
+    "Chase · Visa · No annual fee · No foreign fee",
+    "Chase · Visa · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#232F3E",
+    "color2": "#37475A",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Prime Visa",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#232F3E",
+    "color2": "#37475A",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Prime Visa (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#232F3E",
+    "color2": "#19212B",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Prime Visa (mine)",
+    "network": "visa"
+   },
+   "addTarget": "chase-prime-visa",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "chase-amazon-visa",
+   "card": {
+    "id": "chase-amazon-visa",
+    "name": "Amazon Visa (mine)",
+    "shortCode": "AMZN",
+    "color": "#4A5A6A",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "amazon",
+      "rate": 3,
+      "usOnly": true,
+      "verify": true,
+      "note": "Amazon.com and Prime Video. Chase's footnote says 5% with Prime; the card page says 3%"
+     },
+     {
+      "category": "whole_foods",
+      "rate": 3,
+      "usOnly": true,
+      "verify": true,
+      "note": "US Whole Foods Market stores. Chase's footnote says 5% with Prime"
+     },
+     {
+      "category": "chase_travel",
+      "rate": 3
+     },
+     {
+      "category": "gas",
+      "rate": 2,
+      "note": "Gas stations; EV charging earns 1%"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 2,
+      "note": "Local transit and commuting, including rideshare"
+     }
+    ],
+    "catalogId": "chase-amazon-visa",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Chase · Visa · No annual fee · No foreign fee",
+    "Chase · Visa · No annual fee · No foreign fee",
+    "Chase · Visa · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#4A5A6A",
+    "color2": "#67778E",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Amazon Visa",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#4A5A6A",
+    "color2": "#67778E",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Amazon Visa (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#4A5A6A",
+    "color2": "#343F4A",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Amazon Visa (mine)",
+    "network": "visa"
+   },
+   "addTarget": "chase-amazon-visa",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "united-explorer",
+   "card": {
+    "id": "united-explorer",
+    "name": "United Explorer Card (mine)",
+    "shortCode": "UA",
+    "color": "#0033A0",
+    "network": "visa",
+    "currency": "united_miles",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_united",
+      "rate": 3,
+      "note": "Purchases from United: tickets, upgrades, inflight purchases and fees"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 2,
+      "note": "Hotel stays booked directly with the hotel"
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_united",
+      "reason": "free first checked bag and priority boarding on United"
+     }
+    ],
+    "catalogId": "united-explorer",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$150 a year",
+   "status": null,
+   "facts": [
+    "Chase · Visa · $150 a year · No foreign fee",
+    "Chase · Visa · $150 a year · No foreign fee",
+    "Chase · Visa · $150 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#0033A0",
+    "color2": "#00205B",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "United Explorer Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#0033A0",
+    "color2": "#00205B",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "United Explorer Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#0033A0",
+    "color2": "#002470",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "United Explorer Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "united-explorer",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on United: free first checked bag and priority boarding on United"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "united-quest",
+   "card": {
+    "id": "united-quest",
+    "name": "United Quest Card (mine)",
+    "shortCode": "UQ",
+    "color": "#1B2A4A",
+    "network": "visa",
+    "currency": "united_miles",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_united",
+      "rate": 4,
+      "note": "All United purchases, flights included"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 2
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 2
+     },
+     {
+      "category": "vacation_rental",
+      "rate": 2
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 2
+     },
+     {
+      "category": "rental_car",
+      "rate": 2
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "streaming",
+      "rate": 2,
+      "note": "Select streaming services only"
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_united",
+      "reason": "free first and second checked bags on United"
+     }
+    ],
+    "catalogId": "united-quest",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$350 a year",
+   "status": null,
+   "facts": [
+    "Chase · Visa · $350 a year · No foreign fee",
+    "Chase · Visa · $350 a year · No foreign fee",
+    "Chase · Visa · $350 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1B2A4A",
+    "color2": "#3C4F78",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "United Quest Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1B2A4A",
+    "color2": "#3C4F78",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "United Quest Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1B2A4A",
+    "color2": "#131D34",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "United Quest Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "united-quest",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on United: free first and second checked bags on United"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "southwest-plus",
+   "card": {
+    "id": "southwest-plus",
+    "name": "Southwest Rapid Rewards Plus Credit Card (mine)",
+    "shortCode": "SWP",
+    "color": "#304CB2",
+    "network": "visa",
+    "currency": "southwest_rr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_southwest",
+      "rate": 2,
+      "note": "Purchases made directly with Southwest"
+     },
+     {
+      "category": "gas",
+      "rate": 2,
+      "capUsdPerYear": 5000,
+      "capPeriod": "year",
+      "capGroup": "gas-grocery",
+      "note": "Gas stations only; cap shared with grocery, per account anniversary year"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "capUsdPerYear": 5000,
+      "capPeriod": "year",
+      "capGroup": "gas-grocery",
+      "note": "Cap shared with gas, per account anniversary year"
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_southwest",
+      "reason": "free first checked bag on Southwest"
+     }
+    ],
+    "catalogId": "southwest-plus",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$99 a year",
+   "status": null,
+   "facts": [
+    "Chase · Visa · $99 a year · No foreign fee",
+    "Chase · Visa · $99 a year · No foreign fee",
+    "Chase · Visa · $99 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#304CB2",
+    "color2": "#1A2C75",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Southwest Rapid Rewards Plus Credit Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#304CB2",
+    "color2": "#1A2C75",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Southwest Rapid Rewards Plus Credit Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#304CB2",
+    "color2": "#22357D",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Southwest Rapid Rewards Plus Credit Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "southwest-plus",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on Southwest: free first checked bag on Southwest"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "southwest-priority",
+   "card": {
+    "id": "southwest-priority",
+    "name": "Southwest Rapid Rewards Priority Credit Card (mine)",
+    "shortCode": "SWPR",
+    "color": "#111B40",
+    "network": "visa",
+    "currency": "southwest_rr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_southwest",
+      "rate": 4,
+      "note": "Purchases made directly with Southwest"
+     },
+     {
+      "category": "gas",
+      "rate": 2,
+      "note": "Gas stations only"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_southwest",
+      "reason": "free first checked bag on Southwest"
+     }
+    ],
+    "catalogId": "southwest-priority",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$229 a year",
+   "status": null,
+   "facts": [
+    "Chase · Visa · $229 a year · No foreign fee",
+    "Chase · Visa · $229 a year · No foreign fee",
+    "Chase · Visa · $229 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#111B40",
+    "color2": "#304CB2",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Southwest Rapid Rewards Priority Credit Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#111B40",
+    "color2": "#304CB2",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Southwest Rapid Rewards Priority Credit Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#111B40",
+    "color2": "#0C132D",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Southwest Rapid Rewards Priority Credit Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "southwest-priority",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on Southwest: free first checked bag on Southwest"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "marriott-bonvoy-boundless",
+   "card": {
+    "id": "marriott-bonvoy-boundless",
+    "name": "Marriott Bonvoy Boundless (mine)",
+    "shortCode": "MBB",
+    "color": "#1C1F3B",
+    "network": "visa",
+    "currency": "marriott_bonvoy",
+    "foreignFeePct": 0,
+    "baseRate": 2,
+    "rules": [
+     {
+      "category": "hotel_marriott",
+      "rate": 6,
+      "note": "Hotels participating in Marriott Bonvoy"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "capGroup": "combined",
+      "note": "Cap shared with gas and dining; the year ends with the December statement"
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "capGroup": "combined",
+      "note": "Gas stations only; cap shared with grocery and dining"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "capGroup": "combined",
+      "note": "Cap shared with grocery and gas"
+     }
+    ],
+    "catalogId": "marriott-bonvoy-boundless",
+    "catalogRevision": 1
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Chase · Visa · $95 a year · No foreign fee",
+    "Chase · Visa · $95 a year · No foreign fee",
+    "Chase · Visa · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1C1F3B",
+    "color2": "#3E4A7A",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Marriott Bonvoy Boundless",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1C1F3B",
+    "color2": "#3E4A7A",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "Marriott Bonvoy Boundless (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1C1F3B",
+    "color2": "#141629",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Marriott Bonvoy Boundless (mine)",
+    "network": "visa"
+   },
+   "addTarget": "marriott-bonvoy-boundless",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "world-of-hyatt",
+   "card": {
+    "id": "world-of-hyatt",
+    "name": "World of Hyatt Credit Card (mine)",
+    "shortCode": "WOH",
+    "color": "#1D3B6E",
+    "network": "visa",
+    "currency": "hyatt_points",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "hotel_hyatt",
+      "rate": 4,
+      "note": "Hyatt hotels and resorts, plus Hyatt experiences"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "airline_direct",
+      "rate": 2
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 2,
+      "note": "Includes taxis, transit, tolls and parking"
+     }
+    ],
+    "catalogId": "world-of-hyatt",
+    "catalogRevision": 1
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Chase · Visa · $95 a year · No foreign fee",
+    "Chase · Visa · $95 a year · No foreign fee",
+    "Chase · Visa · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1D3B6E",
+    "color2": "#4A78B2",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "World of Hyatt Credit Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1D3B6E",
+    "color2": "#4A78B2",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "World of Hyatt Credit Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1D3B6E",
+    "color2": "#14294D",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "World of Hyatt Credit Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "world-of-hyatt",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "ihg-premier",
+   "card": {
+    "id": "ihg-premier",
+    "name": "IHG One Rewards Premier Credit Card (mine)",
+    "shortCode": "IHG",
+    "color": "#1F2A30",
+    "network": "mastercard",
+    "currency": "ihg_points",
+    "foreignFeePct": 0,
+    "baseRate": 3,
+    "rules": [
+     {
+      "category": "hotel_ihg",
+      "rate": 10,
+      "note": "IHG hotels and resorts"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 5,
+      "note": "Airline tickets bought directly from the airline. The 5x on all other travel ended Dec 31, 2026"
+     },
+     {
+      "category": "rental_car",
+      "rate": 5,
+      "note": "Car rental agencies"
+     },
+     {
+      "category": "gas",
+      "rate": 5,
+      "note": "Gas stations only"
+     },
+     {
+      "category": "restaurant",
+      "rate": 5
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 5
+     }
+    ],
+    "note": "Chase says IHG card annual fees change in 2027; no amount published yet.",
+    "catalogId": "ihg-premier",
+    "catalogRevision": 1
+   },
+   "fee": "$150 a year",
+   "status": null,
+   "facts": [
+    "Chase · Mastercard · $150 a year · No foreign fee",
+    "Chase · Mastercard · $150 a year · No foreign fee",
+    "Chase · Mastercard · $150 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "chase.com",
+   "source": "Rules from chase.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1F2A30",
+    "color2": "#4E6E5D",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "IHG One Rewards Premier Credit Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#1F2A30",
+    "color2": "#4E6E5D",
+    "text": "#FFFFFF",
+    "issuer": "Chase",
+    "name": "IHG One Rewards Premier Credit Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#1F2A30",
+    "color2": "#161D22",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "IHG One Rewards Premier Credit Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "ihg-premier",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "amex-gold",
+   "card": {
+    "id": "amex-gold",
+    "name": "American Express Gold Card (mine)",
+    "shortCode": "GOLD",
+    "color": "#B8860B",
+    "network": "amex",
+    "currency": "amex_mr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 4,
+      "capUsdPerYear": 50000,
+      "capPeriod": "year",
+      "note": "Restaurants worldwide"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 4,
+      "capUsdPerYear": 25000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "Excludes superstores, warehouse clubs and convenience stores"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Also flights booked on AmexTravel.com"
+     },
+     {
+      "category": "amex_travel_prepaid_hotel",
+      "rate": 5
+     }
+    ],
+    "catalogId": "amex-gold",
+    "catalogRevision": 1
+   },
+   "fee": "$325 a year",
+   "status": null,
+   "facts": [
+    "American Express · $325 a year · No foreign fee",
+    "American Express · $325 a year · No foreign fee",
+    "American Express · $325 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#B8860B",
+    "color2": "#E3C565",
+    "text": "#1A1A1A",
+    "issuer": "American Express",
+    "name": "American Express Gold Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#B8860B",
+    "color2": "#E3C565",
+    "text": "#1A1A1A",
+    "issuer": "American Express",
+    "name": "American Express Gold Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#B8860B",
+    "color2": "#815E08",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "American Express Gold Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "amex-gold",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "amex-platinum",
+   "card": {
+    "id": "amex-platinum",
+    "name": "The Platinum Card from American Express (mine)",
+    "shortCode": "PLAT",
+    "color": "#B4B8BC",
+    "network": "amex",
+    "currency": "amex_mr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_direct",
+      "rate": 5,
+      "capUsdPerYear": 500000,
+      "capPeriod": "year",
+      "note": "Also flights booked through Amex Travel; one cap for both"
+     },
+     {
+      "category": "amex_travel_prepaid_hotel",
+      "rate": 5
+     }
+    ],
+    "catalogId": "amex-platinum",
+    "catalogRevision": 1
+   },
+   "fee": "$895 a year",
+   "status": null,
+   "facts": [
+    "American Express · $895 a year · No foreign fee",
+    "American Express · $895 a year · No foreign fee",
+    "American Express · $895 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#B4B8BC",
+    "color2": "#E5E7E9",
+    "text": "#1A1A1A",
+    "issuer": "American Express",
+    "name": "The Platinum Card from American Express",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#B4B8BC",
+    "color2": "#E5E7E9",
+    "text": "#1A1A1A",
+    "issuer": "American Express",
+    "name": "The Platinum Card from American Express (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#B4B8BC",
+    "color2": "#7E8184",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "The Platinum Card from American Express (mine)",
+    "network": "amex"
+   },
+   "addTarget": "amex-platinum",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    "Amex Platinum",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "amex-green",
+   "card": {
+    "id": "amex-green",
+    "name": "American Express Classic Green Card (mine)",
+    "shortCode": "GRN",
+    "color": "#3E6B4A",
+    "network": "amex",
+    "currency": "amex_mr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Restaurants worldwide"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Also airfare bought through third-party travel sites"
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 3,
+      "note": "Also hotels booked through third-party travel sites"
+     },
+     {
+      "category": "vacation_rental",
+      "rate": 3
+     },
+     {
+      "category": "rental_car",
+      "rate": 3
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 3,
+      "note": "Includes tolls and parking"
+     },
+     {
+      "category": "amex_travel_prepaid_hotel",
+      "rate": 3
+     }
+    ],
+    "catalogId": "amex-green",
+    "catalogRevision": 1
+   },
+   "fee": "$150 a year",
+   "status": "No longer offered to new applicants",
+   "facts": [
+    "American Express · $150 a year · No foreign fee",
+    "American Express · $150 a year · No foreign fee",
+    "American Express · $150 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#3E6B4A",
+    "color2": "#548061",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "American Express Classic Green Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#3E6B4A",
+    "color2": "#548061",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "American Express Classic Green Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#3E6B4A",
+    "color2": "#2B4B34",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "American Express Classic Green Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "amex-green",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "amex-blue-cash-everyday",
+   "card": {
+    "id": "amex-blue-cash-everyday",
+    "name": "Blue Cash Everyday Card from American Express (mine)",
+    "shortCode": "BCE",
+    "color": "#2F6DC4",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "Excludes superstores, warehouse clubs and convenience stores; online grocery orders count"
+     },
+     {
+      "category": "us_online_retail",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "US online retail only; not restaurants, travel, streaming or services"
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "US gas stations only; EV charging and warehouse-club gas earn 1%"
+     }
+    ],
+    "catalogId": "amex-blue-cash-everyday",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "American Express · No annual fee · 2.7% foreign fee",
+    "American Express · No annual fee · 2.7% foreign fee",
+    "American Express · No annual fee · 2.7% foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#2F6DC4",
+    "color2": "#3077CD",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Blue Cash Everyday Card from American Express",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#2F6DC4",
+    "color2": "#3077CD",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Blue Cash Everyday Card from American Express (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#2F6DC4",
+    "color2": "#214C89",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Blue Cash Everyday Card from American Express (mine)",
+    "network": "amex"
+   },
+   "addTarget": "amex-blue-cash-everyday",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "amex-blue-cash-preferred",
+   "card": {
+    "id": "amex-blue-cash-preferred",
+    "name": "Blue Cash Preferred Card from American Express (mine)",
+    "shortCode": "BCP",
+    "color": "#1F4E8C",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 6,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "Excludes superstores, warehouse clubs and convenience stores"
+     },
+     {
+      "category": "streaming",
+      "rate": 6,
+      "usOnly": true,
+      "note": "Select US streaming providers only, billed directly"
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 3,
+      "note": "Includes tolls and parking"
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "usOnly": true,
+      "note": "US gas stations only; no EV charging"
+     }
+    ],
+    "catalogId": "amex-blue-cash-preferred",
+    "catalogRevision": 1
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "American Express · $95 a year · 2.7% foreign fee",
+    "American Express · $95 a year · 2.7% foreign fee",
+    "American Express · $95 a year · 2.7% foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1F4E8C",
+    "color2": "#3478C3",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Blue Cash Preferred Card from American Express",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#1F4E8C",
+    "color2": "#3478C3",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Blue Cash Preferred Card from American Express (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#1F4E8C",
+    "color2": "#163762",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Blue Cash Preferred Card from American Express (mine)",
+    "network": "amex"
+   },
+   "addTarget": "amex-blue-cash-preferred",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "delta-gold",
+   "card": {
+    "id": "delta-gold",
+    "name": "Delta SkyMiles Gold American Express Card (mine)",
+    "shortCode": "DLG",
+    "color": "#C5A25A",
+    "network": "amex",
+    "currency": "delta_skymiles",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_delta",
+      "rate": 2,
+      "note": "Purchases with Delta, including Delta Stays and Delta Vacations"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2,
+      "note": "Restaurants worldwide"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "usOnly": true
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_delta",
+      "reason": "free first checked bag on Delta"
+     }
+    ],
+    "catalogId": "delta-gold",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$150 a year",
+   "status": null,
+   "facts": [
+    "American Express · $150 a year · No foreign fee",
+    "American Express · $150 a year · No foreign fee",
+    "American Express · $150 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#C5A25A",
+    "color2": "#E8D3A2",
+    "text": "#1A1A1A",
+    "issuer": "American Express",
+    "name": "Delta SkyMiles Gold American Express Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#C5A25A",
+    "color2": "#E8D3A2",
+    "text": "#1A1A1A",
+    "issuer": "American Express",
+    "name": "Delta SkyMiles Gold American Express Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#C5A25A",
+    "color2": "#8A713F",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Delta SkyMiles Gold American Express Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "delta-gold",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on Delta: free first checked bag on Delta"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "delta-platinum",
+   "card": {
+    "id": "delta-platinum",
+    "name": "Delta SkyMiles Platinum American Express Card (mine)",
+    "shortCode": "DLP",
+    "color": "#8E949A",
+    "network": "amex",
+    "currency": "delta_skymiles",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_delta",
+      "rate": 3,
+      "note": "Purchases with Delta, including Delta Stays and Delta Vacations"
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 3,
+      "note": "Purchases made directly with hotels"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2,
+      "note": "Restaurants worldwide"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "usOnly": true
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_delta",
+      "reason": "free first checked bag on Delta"
+     }
+    ],
+    "catalogId": "delta-platinum",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$350 a year",
+   "status": null,
+   "facts": [
+    "American Express · $350 a year · No foreign fee",
+    "American Express · $350 a year · No foreign fee",
+    "American Express · $350 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#8E949A",
+    "color2": "#C9CDD1",
+    "text": "#1A1A1A",
+    "issuer": "American Express",
+    "name": "Delta SkyMiles Platinum American Express Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#8E949A",
+    "color2": "#C9CDD1",
+    "text": "#1A1A1A",
+    "issuer": "American Express",
+    "name": "Delta SkyMiles Platinum American Express Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#8E949A",
+    "color2": "#63686C",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Delta SkyMiles Platinum American Express Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "delta-platinum",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on Delta: free first checked bag on Delta"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "delta-reserve",
+   "card": {
+    "id": "delta-reserve",
+    "name": "Delta SkyMiles Reserve American Express Card (mine)",
+    "shortCode": "DLR",
+    "color": "#4A4F55",
+    "network": "amex",
+    "currency": "delta_skymiles",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_delta",
+      "rate": 3,
+      "note": "Purchases with Delta, including Delta Stays and Delta Vacations"
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_delta",
+      "reason": "free first checked bag on Delta"
+     }
+    ],
+    "catalogId": "delta-reserve",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$650 a year",
+   "status": null,
+   "facts": [
+    "American Express · $650 a year · No foreign fee",
+    "American Express · $650 a year · No foreign fee",
+    "American Express · $650 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#4A4F55",
+    "color2": "#72777F",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Delta SkyMiles Reserve American Express Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#4A4F55",
+    "color2": "#72777F",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Delta SkyMiles Reserve American Express Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#4A4F55",
+    "color2": "#34373B",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Delta SkyMiles Reserve American Express Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "delta-reserve",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on Delta: free first checked bag on Delta"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "hilton-honors",
+   "card": {
+    "id": "hilton-honors",
+    "name": "Hilton Honors American Express Card (mine)",
+    "shortCode": "HH",
+    "color": "#1E3E6F",
+    "network": "amex",
+    "currency": "hilton_honors",
+    "foreignFeePct": 0,
+    "baseRate": 3,
+    "rules": [
+     {
+      "category": "hotel_hilton",
+      "rate": 7,
+      "note": "Charged directly with a Hilton portfolio property"
+     },
+     {
+      "category": "restaurant",
+      "rate": 5,
+      "usOnly": true
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 5,
+      "usOnly": true
+     },
+     {
+      "category": "gas",
+      "rate": 5,
+      "usOnly": true,
+      "note": "US gas stations only; no EV charging"
+     }
+    ],
+    "catalogId": "hilton-honors",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "American Express · No annual fee · No foreign fee",
+    "American Express · No annual fee · No foreign fee",
+    "American Express · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1E3E6F",
+    "color2": "#5577AD",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Hilton Honors American Express Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#1E3E6F",
+    "color2": "#5577AD",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Hilton Honors American Express Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#1E3E6F",
+    "color2": "#152B4E",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Hilton Honors American Express Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "hilton-honors",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "hilton-surpass",
+   "card": {
+    "id": "hilton-surpass",
+    "name": "Hilton Honors American Express Surpass Card (mine)",
+    "shortCode": "HS",
+    "color": "#22303F",
+    "network": "amex",
+    "currency": "hilton_honors",
+    "foreignFeePct": 0,
+    "baseRate": 3,
+    "rules": [
+     {
+      "category": "hotel_hilton",
+      "rate": 12,
+      "note": "Charged directly with a Hilton portfolio property"
+     },
+     {
+      "category": "restaurant",
+      "rate": 6,
+      "usOnly": true
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 6,
+      "usOnly": true
+     },
+     {
+      "category": "gas",
+      "rate": 6,
+      "usOnly": true,
+      "note": "US gas stations only; no EV charging"
+     },
+     {
+      "category": "us_online_retail",
+      "rate": 4,
+      "usOnly": true
+     }
+    ],
+    "catalogId": "hilton-surpass",
+    "catalogRevision": 1
+   },
+   "fee": "$150 a year",
+   "status": null,
+   "facts": [
+    "American Express · $150 a year · No foreign fee",
+    "American Express · $150 a year · No foreign fee",
+    "American Express · $150 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#22303F",
+    "color2": "#50647A",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Hilton Honors American Express Surpass Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#22303F",
+    "color2": "#50647A",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Hilton Honors American Express Surpass Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#22303F",
+    "color2": "#18222C",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Hilton Honors American Express Surpass Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "hilton-surpass",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "hilton-aspire",
+   "card": {
+    "id": "hilton-aspire",
+    "name": "Hilton Honors American Express Aspire Card (mine)",
+    "shortCode": "HA",
+    "color": "#0F1E33",
+    "network": "amex",
+    "currency": "hilton_honors",
+    "foreignFeePct": 0,
+    "baseRate": 3,
+    "rules": [
+     {
+      "category": "hotel_hilton",
+      "rate": 14,
+      "note": "Charged directly with a Hilton portfolio property"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 7,
+      "note": "Also flights booked on AmexTravel.com"
+     },
+     {
+      "category": "rental_car",
+      "rate": 7,
+      "note": "Only 12 named rental companies, booked directly"
+     },
+     {
+      "category": "restaurant",
+      "rate": 7,
+      "usOnly": true
+     }
+    ],
+    "catalogId": "hilton-aspire",
+    "catalogRevision": 1
+   },
+   "fee": "$550 a year",
+   "status": null,
+   "facts": [
+    "American Express · $550 a year · No foreign fee",
+    "American Express · $550 a year · No foreign fee",
+    "American Express · $550 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#0F1E33",
+    "color2": "#3A5578",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Hilton Honors American Express Aspire Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#0F1E33",
+    "color2": "#3A5578",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Hilton Honors American Express Aspire Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#0F1E33",
+    "color2": "#0B1524",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Hilton Honors American Express Aspire Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "hilton-aspire",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "marriott-bonvoy-brilliant",
+   "card": {
+    "id": "marriott-bonvoy-brilliant",
+    "name": "Marriott Bonvoy Brilliant American Express Card (mine)",
+    "shortCode": "MBR",
+    "color": "#2A2A2E",
+    "network": "amex",
+    "currency": "marriott_bonvoy",
+    "foreignFeePct": 0,
+    "baseRate": 2,
+    "rules": [
+     {
+      "category": "hotel_marriott",
+      "rate": 6,
+      "note": "Participating Marriott Bonvoy hotels, plus Marriott shops"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Restaurants worldwide"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Flights booked directly with airlines"
+     }
+    ],
+    "catalogId": "marriott-bonvoy-brilliant",
+    "catalogRevision": 1
+   },
+   "fee": "$650 a year",
+   "status": null,
+   "facts": [
+    "American Express · $650 a year · No foreign fee",
+    "American Express · $650 a year · No foreign fee",
+    "American Express · $650 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "americanexpress.com",
+   "source": "Rules from americanexpress.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#2A2A2E",
+    "color2": "#5A5A60",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Marriott Bonvoy Brilliant American Express Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#2A2A2E",
+    "color2": "#5A5A60",
+    "text": "#FFFFFF",
+    "issuer": "American Express",
+    "name": "Marriott Bonvoy Brilliant American Express Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#2A2A2E",
+    "color2": "#1D1D20",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Marriott Bonvoy Brilliant American Express Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "marriott-bonvoy-brilliant",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "citi-double-cash",
+   "card": {
+    "id": "citi-double-cash",
+    "name": "Citi Double Cash Card (mine)",
+    "shortCode": "DC",
+    "color": "#2F6F9F",
+    "network": "mastercard",
+    "currency": "citi_typ",
+    "foreignFeePct": 3,
+    "baseRate": 2,
+    "rules": [],
+    "catalogId": "citi-double-cash",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Citi · Mastercard · No annual fee · 3% foreign fee",
+    "Citi · Mastercard · No annual fee · 3% foreign fee",
+    "Citi · Mastercard · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "citi.com",
+   "source": "Rules from citi.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#2F6F9F",
+    "color2": "#3E7AA7",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi Double Cash Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#2F6F9F",
+    "color2": "#3E7AA7",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi Double Cash Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#2F6F9F",
+    "color2": "#214E6F",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Citi Double Cash Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "citi-double-cash",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "citi-custom-cash",
+   "card": {
+    "id": "citi-custom-cash",
+    "name": "Citi Custom Cash Card (mine)",
+    "shortCode": "CC",
+    "color": "#1E7F82",
+    "network": "mastercard",
+    "currency": "citi_typ",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 5,
+      "capUsdPerYear": 500,
+      "capPeriod": "month",
+      "capGroup": "top",
+      "note": "Third-party delivery services excluded"
+     }
+    ],
+    "catalogId": "citi-custom-cash",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "top": [
+      "restaurant"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": "No longer offered to new applicants",
+   "facts": [
+    "Citi · Mastercard · No annual fee · 3% foreign fee",
+    "Citi · Mastercard · No annual fee · 3% foreign fee",
+    "Citi · Mastercard · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "citi.com",
+   "source": "Rules from citi.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1E7F82",
+    "color2": "#36827F",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi Custom Cash Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#1E7F82",
+    "color2": "#36827F",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi Custom Cash Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#1E7F82",
+    "color2": "#15595B",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Citi Custom Cash Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "citi-custom-cash",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "citi-strata-premier",
+   "card": {
+    "id": "citi-strata-premier",
+    "name": "Citi Strata Premier Card (mine)",
+    "shortCode": "CSPR",
+    "color": "#0B2545",
+    "network": "mastercard",
+    "currency": "citi_typ",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 3
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "note": "Excludes superstores, warehouse clubs and drugstores"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 3,
+      "note": "Gas and EV charging stations"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Also travel agencies"
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 3,
+      "note": "Also travel agencies; hotels on Citi Travel earn 10x"
+     }
+    ],
+    "catalogId": "citi-strata-premier",
+    "catalogRevision": 1
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Citi · Mastercard · $95 a year · No foreign fee",
+    "Citi · Mastercard · $95 a year · No foreign fee",
+    "Citi · Mastercard · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "citi.com",
+   "source": "Rules from citi.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#0B2545",
+    "color2": "#2D4E7E",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi Strata Premier Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#0B2545",
+    "color2": "#2D4E7E",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi Strata Premier Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#0B2545",
+    "color2": "#081A30",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Citi Strata Premier Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "citi-strata-premier",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "citi-strata-elite",
+   "card": {
+    "id": "citi-strata-elite",
+    "name": "Citi Strata Elite Card (mine)",
+    "shortCode": "CSE",
+    "color": "#141414",
+    "network": "mastercard",
+    "currency": "citi_typ",
+    "foreignFeePct": 0,
+    "baseRate": 1.5,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Includes delivery and takeout"
+     }
+    ],
+    "catalogId": "citi-strata-elite",
+    "catalogRevision": 1
+   },
+   "fee": "$595 a year",
+   "status": null,
+   "facts": [
+    "Citi · Mastercard · $595 a year · No foreign fee",
+    "Citi · Mastercard · $595 a year · No foreign fee",
+    "Citi · Mastercard · $595 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "citi.com",
+   "source": "Rules from citi.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#141414",
+    "color2": "#3C3C3C",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi Strata Elite Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#141414",
+    "color2": "#3C3C3C",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi Strata Elite Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#141414",
+    "color2": "#0E0E0E",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Citi Strata Elite Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "citi-strata-elite",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "costco-anywhere-visa",
+   "card": {
+    "id": "costco-anywhere-visa",
+    "name": "Costco Anywhere Visa Card by Citi (mine)",
+    "shortCode": "COST",
+    "color": "#2E2E2E",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "costco_gas",
+      "rate": 5,
+      "capUsdPerYear": 7000,
+      "capPeriod": "year",
+      "capGroup": "gas",
+      "note": "Gas at Costco; shares the $7,000 cap with other gas and EV charging"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 4,
+      "capUsdPerYear": 7000,
+      "capPeriod": "year",
+      "capGroup": "gas",
+      "note": "Other gas and EV charging; gas at other warehouse clubs and superstores earns 1%"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Worldwide; 1% at restaurants inside stores and warehouse clubs"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Also travel agencies and Costco Travel"
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 3,
+      "note": "Also travel agencies and Costco Travel"
+     },
+     {
+      "category": "rental_car",
+      "rate": 3
+     },
+     {
+      "category": "costco",
+      "rate": 2,
+      "note": "Costco and costco.com"
+     }
+    ],
+    "catalogId": "costco-anywhere-visa",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Citi · Visa · No annual fee · No foreign fee",
+    "Citi · Visa · No annual fee · No foreign fee",
+    "Citi · Visa · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "citi.com",
+   "source": "Rules from citi.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#2E2E2E",
+    "color2": "#E31837",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Costco Anywhere Visa Card by Citi",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#2E2E2E",
+    "color2": "#E31837",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Costco Anywhere Visa Card by Citi (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#2E2E2E",
+    "color2": "#202020",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Costco Anywhere Visa Card by Citi (mine)",
+    "network": "visa"
+   },
+   "addTarget": "costco-anywhere-visa",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "citi-aa-platinum",
+   "card": {
+    "id": "citi-aa-platinum",
+    "name": "Citi / AAdvantage Platinum Select World Elite Mastercard (mine)",
+    "shortCode": "AA",
+    "color": "#C8102E",
+    "network": "mastercard",
+    "currency": "aa_miles",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_aa",
+      "rate": 2,
+      "note": "Purchases billed by American Airlines"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "gas",
+      "rate": 2,
+      "note": "Gas stations only; EV charging joins on 2027-01-24"
+     },
+     {
+      "category": "ev_charging",
+      "rate": 2,
+      "from": "2027-01-24"
+     },
+     {
+      "category": "streaming",
+      "rate": 2,
+      "from": "2027-01-24",
+      "verify": true,
+      "note": "Select streaming services only; Citi hasn't named them yet"
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 2,
+      "from": "2027-01-24",
+      "verify": true,
+      "note": "The card's \"Rides and Rails\" category, not yet defined; parking may not count"
+     },
+     {
+      "category": "aa_hotels_cars",
+      "rate": 3,
+      "from": "2027-01-24"
+     }
+    ],
+    "note": "New bonuses start and the fee rises to $150 on 2027-01-24. Aviator Red accounts became this card in April 2026.",
+    "preferredFor": [
+     {
+      "category": "airline_aa",
+      "reason": "free first checked bag and boarding perks on American"
+     }
+    ],
+    "catalogId": "citi-aa-platinum",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$99 a year",
+   "status": null,
+   "facts": [
+    "Citi · Mastercard · $99 a year ($150 from Jan 24, 2027) · No foreign fee",
+    "Citi · Mastercard · $99 a year · No foreign fee",
+    "Citi · Mastercard · $99 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "citi.com",
+   "source": "Rules from citi.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#C8102E",
+    "color2": "#7A0A1C",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi / AAdvantage Platinum Select World Elite Mastercard",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#C8102E",
+    "color2": "#7A0A1C",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi / AAdvantage Platinum Select World Elite Mastercard (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#C8102E",
+    "color2": "#8C0B20",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Citi / AAdvantage Platinum Select World Elite Mastercard (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "citi-aa-platinum",
+   "aliasMatches": [
+    null,
+    "Aviator Red",
+    "Aviator Red",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on American: free first checked bag and boarding perks on American"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "citi-aa-executive",
+   "card": {
+    "id": "citi-aa-executive",
+    "name": "Citi / AAdvantage Executive World Legend Mastercard (mine)",
+    "shortCode": "AAX",
+    "color": "#1B1F2A",
+    "network": "mastercard",
+    "currency": "aa_miles",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_aa",
+      "rate": 4,
+      "note": "5x for the rest of the calendar year after $150,000 spent in it"
+     },
+     {
+      "category": "aa_hotels_cars",
+      "rate": 12
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_aa",
+      "reason": "free first checked bag and Admirals Club access on American"
+     }
+    ],
+    "catalogId": "citi-aa-executive",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$695 a year",
+   "status": null,
+   "facts": [
+    "Citi · Mastercard · $695 a year · No foreign fee",
+    "Citi · Mastercard · $695 a year · No foreign fee",
+    "Citi · Mastercard · $695 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "citi.com",
+   "source": "Rules from citi.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1B1F2A",
+    "color2": "#46506A",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi / AAdvantage Executive World Legend Mastercard",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#1B1F2A",
+    "color2": "#46506A",
+    "text": "#FFFFFF",
+    "issuer": "Citi",
+    "name": "Citi / AAdvantage Executive World Legend Mastercard (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#1B1F2A",
+    "color2": "#13161D",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Citi / AAdvantage Executive World Legend Mastercard (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "citi-aa-executive",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on American: free first checked bag and Admirals Club access on American"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "capital-one-venture-x",
+   "card": {
+    "id": "capital-one-venture-x",
+    "name": "Capital One Venture X Rewards Credit Card (mine)",
+    "shortCode": "VX",
+    "color": "#1F2326",
+    "network": "visa",
+    "currency": "cap1_miles",
+    "foreignFeePct": 0,
+    "baseRate": 2,
+    "rules": [],
+    "catalogId": "capital-one-venture-x",
+    "catalogRevision": 1
+   },
+   "fee": "$395 a year",
+   "status": null,
+   "facts": [
+    "Capital One · Visa · $395 a year · No foreign fee",
+    "Capital One · Visa · $395 a year · No foreign fee",
+    "Capital One · Visa · $395 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "capitalone.com",
+   "source": "Rules from capitalone.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1F2326",
+    "color2": "#4A5258",
+    "text": "#FFFFFF",
+    "issuer": "Capital One",
+    "name": "Capital One Venture X Rewards Credit Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1F2326",
+    "color2": "#4A5258",
+    "text": "#FFFFFF",
+    "issuer": "Capital One",
+    "name": "Capital One Venture X Rewards Credit Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1F2326",
+    "color2": "#16191B",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Capital One Venture X Rewards Credit Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "capital-one-venture-x",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "capital-one-venture",
+   "card": {
+    "id": "capital-one-venture",
+    "name": "Capital One Venture Rewards Credit Card (mine)",
+    "shortCode": "VEN",
+    "color": "#1E2A3A",
+    "network": "visa",
+    "currency": "cap1_miles",
+    "foreignFeePct": 0,
+    "baseRate": 2,
+    "rules": [],
+    "verify": [
+     "network"
+    ],
+    "catalogId": "capital-one-venture",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "network": [
+      "visa"
+     ]
+    }
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Capital One · Visa · $95 a year · No foreign fee",
+    "Capital One · Visa · $95 a year · No foreign fee",
+    "Capital One · Visa · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": "Not confirmed with the issuer: network.",
+   "site": "capitalone.com",
+   "source": "Rules from capitalone.com and other sources, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1E2A3A",
+    "color2": "#44566E",
+    "text": "#FFFFFF",
+    "issuer": "Capital One",
+    "name": "Capital One Venture Rewards Credit Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1E2A3A",
+    "color2": "#44566E",
+    "text": "#FFFFFF",
+    "issuer": "Capital One",
+    "name": "Capital One Venture Rewards Credit Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1E2A3A",
+    "color2": "#151D29",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Capital One Venture Rewards Credit Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "capital-one-venture",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "capital-one-ventureone",
+   "card": {
+    "id": "capital-one-ventureone",
+    "name": "Capital One VentureOne Rewards Credit Card (mine)",
+    "shortCode": "V1",
+    "color": "#3D5A80",
+    "network": "visa",
+    "currency": "cap1_miles",
+    "foreignFeePct": 0,
+    "baseRate": 1.25,
+    "rules": [],
+    "verify": [
+     "network"
+    ],
+    "catalogId": "capital-one-ventureone",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "network": [
+      "visa"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Capital One · Visa · No annual fee · No foreign fee",
+    "Capital One · Visa · No annual fee · No foreign fee",
+    "Capital One · Visa · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": "Not confirmed with the issuer: network.",
+   "site": "capitalone.com",
+   "source": "Rules from capitalone.com and other sources, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#3D5A80",
+    "color2": "#5177A0",
+    "text": "#FFFFFF",
+    "issuer": "Capital One",
+    "name": "Capital One VentureOne Rewards Credit Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#3D5A80",
+    "color2": "#5177A0",
+    "text": "#FFFFFF",
+    "issuer": "Capital One",
+    "name": "Capital One VentureOne Rewards Credit Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#3D5A80",
+    "color2": "#2B3F5A",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Capital One VentureOne Rewards Credit Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "capital-one-ventureone",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "capital-one-quicksilver",
+   "card": {
+    "id": "capital-one-quicksilver",
+    "name": "Capital One Quicksilver Cash Rewards Credit Card (mine)",
+    "shortCode": "QS",
+    "color": "#A7ADB3",
+    "network": "mastercard",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1.5,
+    "rules": [],
+    "verify": [
+     "network"
+    ],
+    "catalogId": "capital-one-quicksilver",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "network": [
+      "mastercard"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Capital One · Mastercard · No annual fee · No foreign fee",
+    "Capital One · Mastercard · No annual fee · No foreign fee",
+    "Capital One · Mastercard · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": "Not confirmed with the issuer: network.",
+   "site": "capitalone.com",
+   "source": "Rules from capitalone.com and other sources, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#A7ADB3",
+    "color2": "#D9DDE1",
+    "text": "#1A1A1A",
+    "issuer": "Capital One",
+    "name": "Capital One Quicksilver Cash Rewards Credit Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#A7ADB3",
+    "color2": "#D9DDE1",
+    "text": "#1A1A1A",
+    "issuer": "Capital One",
+    "name": "Capital One Quicksilver Cash Rewards Credit Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#A7ADB3",
+    "color2": "#75797D",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Capital One Quicksilver Cash Rewards Credit Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "capital-one-quicksilver",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "capital-one-savor",
+   "card": {
+    "id": "capital-one-savor",
+    "name": "Capital One Savor Cash Rewards Credit Card (mine)",
+    "shortCode": "SAV",
+    "color": "#5E3527",
+    "network": "mastercard",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Includes cafes, bars, fast food and bakeries"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "note": "Excludes superstores like Walmart and Target"
+     },
+     {
+      "category": "streaming",
+      "rate": 3,
+      "note": "Popular services; Prime Video excluded"
+     }
+    ],
+    "verify": [
+     "network"
+    ],
+    "catalogId": "capital-one-savor",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "network": [
+      "mastercard"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Capital One · Mastercard · No annual fee · No foreign fee",
+    "Capital One · Mastercard · No annual fee · No foreign fee",
+    "Capital One · Mastercard · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": "Not confirmed with the issuer: network.",
+   "site": "capitalone.com",
+   "source": "Rules from capitalone.com and other sources, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#5E3527",
+    "color2": "#A4672E",
+    "text": "#FFFFFF",
+    "issuer": "Capital One",
+    "name": "Capital One Savor Cash Rewards Credit Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#5E3527",
+    "color2": "#A4672E",
+    "text": "#FFFFFF",
+    "issuer": "Capital One",
+    "name": "Capital One Savor Cash Rewards Credit Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#5E3527",
+    "color2": "#42251B",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Capital One Savor Cash Rewards Credit Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "capital-one-savor",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "bofa-customized-cash",
+   "card": {
+    "id": "bofa-customized-cash",
+    "name": "Bank of America Customized Cash Rewards (mine)",
+    "shortCode": "BCC",
+    "color": "#C41230",
+    "network": "visa",
+    "currency": "bofa_cash",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q",
+      "note": "Excludes superstores; shares the $2,500 quarterly cap with the 3% category"
+     },
+     {
+      "category": "wholesale_club",
+      "rate": 2,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q",
+      "note": "Shares the $2,500 quarterly cap with grocery and the 3% category"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 3,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q"
+     }
+    ],
+    "verify": [
+     "network"
+    ],
+    "catalogId": "bofa-customized-cash",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "choice": [
+      "gas"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Bank of America · Visa · No annual fee · 3% foreign fee",
+    "Bank of America · Visa · No annual fee · 3% foreign fee",
+    "Bank of America · Visa · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": "Not confirmed with the issuer: network.",
+   "site": "bankofamerica.com",
+   "source": "Rules from bankofamerica.com and other sources, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#C41230",
+    "color2": "#E02E3B",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Bank of America Customized Cash Rewards",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#C41230",
+    "color2": "#E02E3B",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Bank of America Customized Cash Rewards (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#C41230",
+    "color2": "#890D22",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Bank of America Customized Cash Rewards (mine)",
+    "network": "visa"
+   },
+   "addTarget": "bofa-customized-cash",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "BofA Customized Cash",
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "bofa-unlimited-cash",
+   "card": {
+    "id": "bofa-unlimited-cash",
+    "name": "Bank of America Unlimited Cash Rewards (mine)",
+    "shortCode": "BUC",
+    "color": "#012169",
+    "network": "visa",
+    "currency": "bofa_cash",
+    "foreignFeePct": 3,
+    "baseRate": 1.5,
+    "rules": [],
+    "verify": [
+     "network"
+    ],
+    "catalogId": "bofa-unlimited-cash",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Bank of America · Visa · No annual fee · 3% foreign fee",
+    "Bank of America · Visa · No annual fee · 3% foreign fee",
+    "Bank of America · Visa · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": "Not confirmed with the issuer: network.",
+   "site": "bankofamerica.com",
+   "source": "Rules from bankofamerica.com and other sources, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#012169",
+    "color2": "#3A5BA0",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Bank of America Unlimited Cash Rewards",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#012169",
+    "color2": "#3A5BA0",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Bank of America Unlimited Cash Rewards (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#012169",
+    "color2": "#01174A",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Bank of America Unlimited Cash Rewards (mine)",
+    "network": "visa"
+   },
+   "addTarget": "bofa-unlimited-cash",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "bofa-travel-rewards",
+   "card": {
+    "id": "bofa-travel-rewards",
+    "name": "Bank of America Travel Rewards (mine)",
+    "shortCode": "BTR",
+    "color": "#0A3C7D",
+    "network": "visa",
+    "currency": "bofa_points",
+    "foreignFeePct": 0,
+    "baseRate": 1.5,
+    "rules": [],
+    "catalogId": "bofa-travel-rewards",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Bank of America · Visa · No annual fee · No foreign fee",
+    "Bank of America · Visa · No annual fee · No foreign fee",
+    "Bank of America · Visa · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "bankofamerica.com",
+   "source": "Rules from bankofamerica.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#0A3C7D",
+    "color2": "#3B78BB",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Bank of America Travel Rewards",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#0A3C7D",
+    "color2": "#3B78BB",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Bank of America Travel Rewards (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#0A3C7D",
+    "color2": "#072A57",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Bank of America Travel Rewards (mine)",
+    "network": "visa"
+   },
+   "addTarget": "bofa-travel-rewards",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "bofa-premium-rewards",
+   "card": {
+    "id": "bofa-premium-rewards",
+    "name": "Bank of America Premium Rewards (mine)",
+    "shortCode": "BPR",
+    "color": "#1B2B48",
+    "network": "visa",
+    "currency": "bofa_points",
+    "foreignFeePct": 0,
+    "baseRate": 1.5,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "airline_direct",
+      "rate": 2
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 2
+     },
+     {
+      "category": "vacation_rental",
+      "rate": 2
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 2
+     },
+     {
+      "category": "rental_car",
+      "rate": 2
+     }
+    ],
+    "catalogId": "bofa-premium-rewards",
+    "catalogRevision": 1
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Bank of America · Visa · $95 a year · No foreign fee",
+    "Bank of America · Visa · $95 a year · No foreign fee",
+    "Bank of America · Visa · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "bankofamerica.com",
+   "source": "Rules from bankofamerica.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1B2B48",
+    "color2": "#4F6A93",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Bank of America Premium Rewards",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1B2B48",
+    "color2": "#4F6A93",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Bank of America Premium Rewards (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1B2B48",
+    "color2": "#131E32",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Bank of America Premium Rewards (mine)",
+    "network": "visa"
+   },
+   "addTarget": "bofa-premium-rewards",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "atmos-ascent",
+   "card": {
+    "id": "atmos-ascent",
+    "name": "Atmos Rewards Ascent Visa Signature (mine)",
+    "shortCode": "ATM",
+    "color": "#01426A",
+    "network": "visa",
+    "currency": "atmos_points",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_alaska",
+      "rate": 3,
+      "note": "Eligible Alaska Airlines and Hawaiian Airlines purchases; the issuer doesn't define them"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 2
+     },
+     {
+      "category": "streaming",
+      "rate": 2
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 2,
+      "note": "Local transit, including rideshare"
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_alaska",
+      "reason": "free checked bag and preferred boarding on Alaska"
+     }
+    ],
+    "catalogId": "atmos-ascent",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Bank of America · Visa · $95 a year · No foreign fee",
+    "Bank of America · Visa · $95 a year · No foreign fee",
+    "Bank of America · Visa · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "bankofamerica.com",
+   "source": "Rules from bankofamerica.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#01426A",
+    "color2": "#397D9B",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Atmos Rewards Ascent Visa Signature",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#01426A",
+    "color2": "#397D9B",
+    "text": "#FFFFFF",
+    "issuer": "Bank of America",
+    "name": "Atmos Rewards Ascent Visa Signature (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#01426A",
+    "color2": "#012E4A",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Atmos Rewards Ascent Visa Signature (mine)",
+    "network": "visa"
+   },
+   "addTarget": "atmos-ascent",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on Alaska and Hawaiian: free checked bag and preferred boarding on Alaska"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "wells-fargo-active-cash",
+   "card": {
+    "id": "wells-fargo-active-cash",
+    "name": "Wells Fargo Active Cash (mine)",
+    "shortCode": "WFAC",
+    "color": "#A3161C",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 3,
+    "baseRate": 2,
+    "rules": [],
+    "catalogId": "wells-fargo-active-cash",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Wells Fargo · Visa · No annual fee · 3% foreign fee",
+    "Wells Fargo · Visa · No annual fee · 3% foreign fee",
+    "Wells Fargo · Visa · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "wellsfargo.com",
+   "source": "Rules from wellsfargo.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#A3161C",
+    "color2": "#D53F37",
+    "text": "#FFFFFF",
+    "issuer": "Wells Fargo",
+    "name": "Wells Fargo Active Cash",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#A3161C",
+    "color2": "#D53F37",
+    "text": "#FFFFFF",
+    "issuer": "Wells Fargo",
+    "name": "Wells Fargo Active Cash (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#A3161C",
+    "color2": "#720F14",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Wells Fargo Active Cash (mine)",
+    "network": "visa"
+   },
+   "addTarget": "wells-fargo-active-cash",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "wells-fargo-autograph",
+   "card": {
+    "id": "wells-fargo-autograph",
+    "name": "Wells Fargo Autograph (mine)",
+    "shortCode": "WFA",
+    "color": "#23272F",
+    "network": "visa",
+    "currency": "wf_rewards",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Excludes third-party delivery services"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 3
+     },
+     {
+      "category": "streaming",
+      "rate": 3,
+      "note": "Excludes streaming billed by app stores, cable providers or retailers"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Also travel agencies and discount travel sites"
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 3,
+      "note": "Also travel agencies and discount travel sites"
+     },
+     {
+      "category": "rental_car",
+      "rate": 3
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 3,
+      "note": "Taxis, limousines, trains, ferries, tolls and parking; buses and subways not listed"
+     }
+    ],
+    "catalogId": "wells-fargo-autograph",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Wells Fargo · Visa · No annual fee · No foreign fee",
+    "Wells Fargo · Visa · No annual fee · No foreign fee",
+    "Wells Fargo · Visa · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "wellsfargo.com",
+   "source": "Rules from wellsfargo.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#23272F",
+    "color2": "#59606E",
+    "text": "#FFFFFF",
+    "issuer": "Wells Fargo",
+    "name": "Wells Fargo Autograph",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#23272F",
+    "color2": "#59606E",
+    "text": "#FFFFFF",
+    "issuer": "Wells Fargo",
+    "name": "Wells Fargo Autograph (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#23272F",
+    "color2": "#191B21",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Wells Fargo Autograph (mine)",
+    "network": "visa"
+   },
+   "addTarget": "wells-fargo-autograph",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "wells-fargo-autograph-journey",
+   "card": {
+    "id": "wells-fargo-autograph-journey",
+    "name": "Wells Fargo Autograph Journey (mine)",
+    "shortCode": "WFAJ",
+    "color": "#14213D",
+    "network": "visa",
+    "currency": "wf_rewards",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "hotel_direct",
+      "rate": 5,
+      "note": "Merchants coded as hotels or motels"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 4,
+      "note": "Merchants coded as airlines"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Excludes third-party delivery services"
+     },
+     {
+      "category": "rental_car",
+      "rate": 3
+     }
+    ],
+    "catalogId": "wells-fargo-autograph-journey",
+    "catalogRevision": 1
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Wells Fargo · Visa · $95 a year · No foreign fee",
+    "Wells Fargo · Visa · $95 a year · No foreign fee",
+    "Wells Fargo · Visa · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "wellsfargo.com",
+   "source": "Rules from wellsfargo.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#14213D",
+    "color2": "#3B5C8C",
+    "text": "#FFFFFF",
+    "issuer": "Wells Fargo",
+    "name": "Wells Fargo Autograph Journey",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#14213D",
+    "color2": "#3B5C8C",
+    "text": "#FFFFFF",
+    "issuer": "Wells Fargo",
+    "name": "Wells Fargo Autograph Journey (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#14213D",
+    "color2": "#0E172B",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Wells Fargo Autograph Journey (mine)",
+    "network": "visa"
+   },
+   "addTarget": "wells-fargo-autograph-journey",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "discover-it-cash-back",
+   "card": {
+    "id": "discover-it-cash-back",
+    "name": "Discover it Cash Back (mine)",
+    "shortCode": "DIT",
+    "color": "#EF6B1F",
+    "network": "discover",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [],
+    "catalogId": "discover-it-cash-back",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Discover · No annual fee · No foreign fee",
+    "Discover · No annual fee · No foreign fee",
+    "Discover · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "discover.com",
+   "source": "Rules from discover.com and other sources, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#EF6B1F",
+    "color2": "#F9A15A",
+    "text": "#1A1A1A",
+    "issuer": "Discover",
+    "name": "Discover it Cash Back",
+    "network": "discover"
+   },
+   "cardArt": {
+    "color": "#EF6B1F",
+    "color2": "#F9A15A",
+    "text": "#1A1A1A",
+    "issuer": "Discover",
+    "name": "Discover it Cash Back (mine)",
+    "network": "discover"
+   },
+   "unlinkedArt": {
+    "color": "#EF6B1F",
+    "color2": "#A74B16",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Discover it Cash Back (mine)",
+    "network": "discover"
+   },
+   "addTarget": "discover-it-cash-back",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "discover-it-miles",
+   "card": {
+    "id": "discover-it-miles",
+    "name": "Discover it Miles (mine)",
+    "shortCode": "DITM",
+    "color": "#1F5FAD",
+    "network": "discover",
+    "currency": "discover_miles",
+    "foreignFeePct": 0,
+    "baseRate": 1.5,
+    "rules": [],
+    "catalogId": "discover-it-miles",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Discover · No annual fee · No foreign fee",
+    "Discover · No annual fee · No foreign fee",
+    "Discover · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "discover.com",
+   "source": "Rules from discover.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1F5FAD",
+    "color2": "#3A77C2",
+    "text": "#FFFFFF",
+    "issuer": "Discover",
+    "name": "Discover it Miles",
+    "network": "discover"
+   },
+   "cardArt": {
+    "color": "#1F5FAD",
+    "color2": "#3A77C2",
+    "text": "#FFFFFF",
+    "issuer": "Discover",
+    "name": "Discover it Miles (mine)",
+    "network": "discover"
+   },
+   "unlinkedArt": {
+    "color": "#1F5FAD",
+    "color2": "#164379",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Discover it Miles (mine)",
+    "network": "discover"
+   },
+   "addTarget": "discover-it-miles",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "discover-it-chrome",
+   "card": {
+    "id": "discover-it-chrome",
+    "name": "Discover it Chrome (mine)",
+    "shortCode": "DCHR",
+    "color": "#9EA4AA",
+    "network": "discover",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "gas_ev",
+      "rate": 2,
+      "capUsdPerYear": 1000,
+      "capPeriod": "quarter",
+      "capGroup": "q",
+      "usOnly": true,
+      "note": "Stand-alone gas stations and some public EV chargers; cap shared with restaurants"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2,
+      "capUsdPerYear": 1000,
+      "capPeriod": "quarter",
+      "capGroup": "q",
+      "usOnly": true,
+      "note": "Cap shared with gas and EV charging"
+     }
+    ],
+    "catalogId": "discover-it-chrome",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Discover · No annual fee · No foreign fee",
+    "Discover · No annual fee · No foreign fee",
+    "Discover · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "discover.com",
+   "source": "Rules from discover.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#9EA4AA",
+    "color2": "#D0D4D8",
+    "text": "#1A1A1A",
+    "issuer": "Discover",
+    "name": "Discover it Chrome",
+    "network": "discover"
+   },
+   "cardArt": {
+    "color": "#9EA4AA",
+    "color2": "#D0D4D8",
+    "text": "#1A1A1A",
+    "issuer": "Discover",
+    "name": "Discover it Chrome (mine)",
+    "network": "discover"
+   },
+   "unlinkedArt": {
+    "color": "#9EA4AA",
+    "color2": "#6F7377",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Discover it Chrome (mine)",
+    "network": "discover"
+   },
+   "addTarget": "discover-it-chrome",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "usbank-cash-plus",
+   "card": {
+    "id": "usbank-cash-plus",
+    "name": "U.S. Bank Cash+ Visa Signature (mine)",
+    "shortCode": "USBC",
+    "color": "#0C2074",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "streaming",
+      "rate": 5,
+      "capUsdPerYear": 2000,
+      "capPeriod": "quarter",
+      "capGroup": "five"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "note": "Excludes supercenters and wholesale clubs"
+     },
+     {
+      "category": "online_grocery",
+      "rate": 2
+     }
+    ],
+    "catalogId": "usbank-cash-plus",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "five": [
+      "utilities",
+      "tv_streaming"
+     ],
+     "two": [
+      "grocery"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "U.S. Bank · Visa · No annual fee · 3% foreign fee",
+    "U.S. Bank · Visa · No annual fee · 3% foreign fee",
+    "U.S. Bank · Visa · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "usbank.com",
+   "source": "Rules from usbank.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#0C2074",
+    "color2": "#2D7AB9",
+    "text": "#FFFFFF",
+    "issuer": "U.S. Bank",
+    "name": "U.S. Bank Cash+ Visa Signature",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#0C2074",
+    "color2": "#2D7AB9",
+    "text": "#FFFFFF",
+    "issuer": "U.S. Bank",
+    "name": "U.S. Bank Cash+ Visa Signature (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#0C2074",
+    "color2": "#081651",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "U.S. Bank Cash+ Visa Signature (mine)",
+    "network": "visa"
+   },
+   "addTarget": "usbank-cash-plus",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "usbank-altitude-go",
+   "card": {
+    "id": "usbank-altitude-go",
+    "name": "U.S. Bank Altitude Go Visa Signature (mine)",
+    "shortCode": "USBG",
+    "color": "#1F5F99",
+    "network": "visa",
+    "currency": "usb_points",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 4,
+      "capUsdPerYear": 2000,
+      "capPeriod": "quarter",
+      "note": "Includes takeout and restaurant delivery"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "note": "Excludes Walmart, Target and wholesale clubs"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 2,
+      "note": "Excludes supercenters, wholesale clubs and grocery stores"
+     },
+     {
+      "category": "streaming",
+      "rate": 2,
+      "note": "About 34 named streaming services"
+     }
+    ],
+    "catalogId": "usbank-altitude-go",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "U.S. Bank · Visa · No annual fee · 3% foreign fee",
+    "U.S. Bank · Visa · No annual fee · 3% foreign fee",
+    "U.S. Bank · Visa · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "usbank.com",
+   "source": "Rules from usbank.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1F5F99",
+    "color2": "#3B7AAF",
+    "text": "#FFFFFF",
+    "issuer": "U.S. Bank",
+    "name": "U.S. Bank Altitude Go Visa Signature",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1F5F99",
+    "color2": "#3B7AAF",
+    "text": "#FFFFFF",
+    "issuer": "U.S. Bank",
+    "name": "U.S. Bank Altitude Go Visa Signature (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1F5F99",
+    "color2": "#16436B",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "U.S. Bank Altitude Go Visa Signature (mine)",
+    "network": "visa"
+   },
+   "addTarget": "usbank-altitude-go",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "usbank-altitude-connect",
+   "card": {
+    "id": "usbank-altitude-connect",
+    "name": "U.S. Bank Altitude Connect Visa Signature (mine)",
+    "shortCode": "USBA",
+    "color": "#0E3D4F",
+    "network": "visa",
+    "currency": "usb_points",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_direct",
+      "rate": 4
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 4
+     },
+     {
+      "category": "rental_car",
+      "rate": 4
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 4,
+      "note": "Taxis, limousines and passenger trains only"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 4,
+      "capUsdPerYear": 1000,
+      "capPeriod": "quarter",
+      "note": "Excludes supercenters, wholesale clubs and grocery stores"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "note": "Excludes supercenters and wholesale clubs"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "streaming",
+      "rate": 2,
+      "note": "Named streaming services only"
+     }
+    ],
+    "catalogId": "usbank-altitude-connect",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "U.S. Bank · Visa · No annual fee · No foreign fee",
+    "U.S. Bank · Visa · No annual fee · No foreign fee",
+    "U.S. Bank · Visa · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "usbank.com",
+   "source": "Rules from usbank.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#0E3D4F",
+    "color2": "#29808D",
+    "text": "#FFFFFF",
+    "issuer": "U.S. Bank",
+    "name": "U.S. Bank Altitude Connect Visa Signature",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#0E3D4F",
+    "color2": "#29808D",
+    "text": "#FFFFFF",
+    "issuer": "U.S. Bank",
+    "name": "U.S. Bank Altitude Connect Visa Signature (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#0E3D4F",
+    "color2": "#0A2B37",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "U.S. Bank Altitude Connect Visa Signature (mine)",
+    "network": "visa"
+   },
+   "addTarget": "usbank-altitude-connect",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "jetblue-plus",
+   "card": {
+    "id": "jetblue-plus",
+    "name": "JetBlue Plus Card (mine)",
+    "shortCode": "JBP",
+    "color": "#002F6C",
+    "network": "mastercard",
+    "currency": "jetblue_points",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_jetblue",
+      "rate": 6,
+      "note": "JetBlue purchases, including JetBlue Vacations packages"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2
+     }
+    ],
+    "note": "Barclays may not pay bonus points on digital wallet, mobile card reader or marketplace purchases.",
+    "preferredFor": [
+     {
+      "category": "airline_jetblue",
+      "reason": "free first checked bag on JetBlue"
+     }
+    ],
+    "catalogId": "jetblue-plus",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "$99 a year",
+   "status": null,
+   "facts": [
+    "Barclays · Mastercard · $99 a year · No foreign fee",
+    "Barclays · Mastercard · $99 a year · No foreign fee",
+    "Barclays · Mastercard · $99 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "barclaycardus.com",
+   "source": "Rules from barclaycardus.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#002F6C",
+    "color2": "#3776C5",
+    "text": "#FFFFFF",
+    "issuer": "Barclays",
+    "name": "JetBlue Plus Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#002F6C",
+    "color2": "#3776C5",
+    "text": "#FFFFFF",
+    "issuer": "Barclays",
+    "name": "JetBlue Plus Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#002F6C",
+    "color2": "#00214C",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "JetBlue Plus Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "jetblue-plus",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on JetBlue: free first checked bag on JetBlue"
+   ]
+  },
+  {
+   "catalog": "real",
+   "catalogId": "apple-card",
+   "card": {
+    "id": "apple-card",
+    "name": "Apple Card (mine)",
+    "shortCode": "APPL",
+    "color": "#F2F2F2",
+    "network": "mastercard",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 2,
+    "rules": [
+     {
+      "category": "apple",
+      "rate": 3,
+      "note": "Apple Store, apple.com, App Store and Apple services"
+     }
+    ],
+    "catalogId": "apple-card",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "pay": [
+      "apple_pay"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Goldman Sachs · Mastercard · No annual fee · No foreign fee",
+    "Goldman Sachs · Mastercard · No annual fee · No foreign fee",
+    "Goldman Sachs · Mastercard · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "apple.com",
+   "source": "Rules from apple.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#F2F2F2",
+    "color2": "#D4D4D6",
+    "text": "#1D1D1F",
+    "issuer": "Goldman Sachs",
+    "name": "Apple Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#F2F2F2",
+    "color2": "#D4D4D6",
+    "text": "#1D1D1F",
+    "issuer": "Goldman Sachs",
+    "name": "Apple Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#F2F2F2",
+    "color2": "#A9A9A9",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Apple Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "apple-card",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "bilt-blue",
+   "card": {
+    "id": "bilt-blue",
+    "name": "Bilt Blue Card (mine)",
+    "shortCode": "BLTB",
+    "color": "#2448B8",
+    "network": "mastercard",
+    "currency": "bilt_points",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [],
+    "catalogId": "bilt-blue",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Column N.A. · Mastercard · No annual fee · No foreign fee",
+    "Column N.A. · Mastercard · No annual fee · No foreign fee",
+    "Column N.A. · Mastercard · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "bilt.com",
+   "source": "Rules from bilt.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#2448B8",
+    "color2": "#3F6AF0",
+    "text": "#FFFFFF",
+    "issuer": "Column N.A.",
+    "name": "Bilt Blue Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#2448B8",
+    "color2": "#3F6AF0",
+    "text": "#FFFFFF",
+    "issuer": "Column N.A.",
+    "name": "Bilt Blue Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#2448B8",
+    "color2": "#193281",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Bilt Blue Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "bilt-blue",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "bilt-obsidian",
+   "card": {
+    "id": "bilt-obsidian",
+    "name": "Bilt Obsidian Card (mine)",
+    "shortCode": "BLTO",
+    "color": "#0B0B0D",
+    "network": "mastercard",
+    "currency": "bilt_points",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_direct",
+      "rate": 2,
+      "note": "Booked directly with the airline"
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 2,
+      "note": "Booked directly with the hotel"
+     },
+     {
+      "category": "rental_car",
+      "rate": 2,
+      "note": "Booked directly with the rental agency"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Includes bakeries"
+     }
+    ],
+    "catalogId": "bilt-obsidian",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "three": [
+      "dining"
+     ]
+    }
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Column N.A. · Mastercard · $95 a year · No foreign fee",
+    "Column N.A. · Mastercard · $95 a year · No foreign fee",
+    "Column N.A. · Mastercard · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "bilt.com",
+   "source": "Rules from bilt.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#0B0B0D",
+    "color2": "#3A3A40",
+    "text": "#FFFFFF",
+    "issuer": "Column N.A.",
+    "name": "Bilt Obsidian Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#0B0B0D",
+    "color2": "#3A3A40",
+    "text": "#FFFFFF",
+    "issuer": "Column N.A.",
+    "name": "Bilt Obsidian Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#0B0B0D",
+    "color2": "#080809",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Bilt Obsidian Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "bilt-obsidian",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "real",
+   "catalogId": "bilt-palladium",
+   "card": {
+    "id": "bilt-palladium",
+    "name": "Bilt Palladium Card (mine)",
+    "shortCode": "BLTP",
+    "color": "#7E8186",
+    "network": "mastercard",
+    "currency": "bilt_points",
+    "foreignFeePct": 0,
+    "baseRate": 2,
+    "rules": [],
+    "catalogId": "bilt-palladium",
+    "catalogRevision": 1
+   },
+   "fee": "$495 a year",
+   "status": null,
+   "facts": [
+    "Column N.A. · Mastercard · $495 a year · No foreign fee",
+    "Column N.A. · Mastercard · $495 a year · No foreign fee",
+    "Column N.A. · Mastercard · $495 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "bilt.com",
+   "source": "Rules from bilt.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#7E8186",
+    "color2": "#C5C8CC",
+    "text": "#111111",
+    "issuer": "Column N.A.",
+    "name": "Bilt Palladium Card",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#7E8186",
+    "color2": "#C5C8CC",
+    "text": "#111111",
+    "issuer": "Column N.A.",
+    "name": "Bilt Palladium Card (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#7E8186",
+    "color2": "#585A5E",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Bilt Palladium Card (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "bilt-palladium",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "fixture",
+   "catalogId": "test-travel",
+   "card": {
+    "id": "test-travel",
+    "name": "Test Travel Card (mine)",
+    "shortCode": "TT",
+    "color": "#1A4C8B",
+    "network": "visa",
+    "currency": "pts",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "note": "Test card.",
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Includes delivery."
+     },
+     {
+      "category": "chase_travel",
+      "rate": 5
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 4,
+      "capUsdPerYear": 25000,
+      "usOnly": true
+     },
+     {
+      "category": "gas",
+      "rate": 2,
+      "from": "2027-01-24"
+     },
+     {
+      "category": "streaming",
+      "rate": 2,
+      "until": "2026-12-31",
+      "verify": true
+     }
+    ],
+    "catalogId": "test-travel",
+    "catalogRevision": 2
+   },
+   "fee": "$95 a year",
+   "status": null,
+   "facts": [
+    "Test Bank · Visa · $95 a year ($150 from Jan 24, 2027) · No foreign fee",
+    "Test Bank · Visa · $95 a year · No foreign fee",
+    "Test Bank · Visa · $95 a year · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "example.com",
+   "source": "Rules from example.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#1A4C8B",
+    "color2": "#0E2A4F",
+    "text": "#FFFFFF",
+    "issuer": "Test Bank",
+    "name": "Test Travel Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#1A4C8B",
+    "color2": "#0E2A4F",
+    "text": "#FFFFFF",
+    "issuer": "Test Bank",
+    "name": "Test Travel Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#1A4C8B",
+    "color2": "#123561",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Test Travel Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "test-travel",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "fixture",
+   "catalogId": "test-choice",
+   "card": {
+    "id": "test-choice",
+    "name": "Test Choice Cash (mine)",
+    "network": "visa",
+    "currency": "bank_cash",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q"
+     },
+     {
+      "category": "wholesale_club",
+      "rate": 2,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q"
+     }
+    ],
+    "verify": [
+     "network"
+    ],
+    "catalogId": "test-choice",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "choice": [
+      "dining"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Test Bank · Visa · No annual fee · 3% foreign fee",
+    "Test Bank · Visa · No annual fee · 3% foreign fee",
+    "Test Bank · Visa · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": "Not confirmed with the issuer: network.",
+   "site": "example.com",
+   "source": "Rules from example.com and other sources, checked Aug 1, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#C41230",
+    "color2": "#7A0B1E",
+    "text": "#FFFFFF",
+    "issuer": "Test Bank",
+    "name": "Test Choice Cash",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#C41230",
+    "color2": "#7A0B1E",
+    "text": "#FFFFFF",
+    "issuer": "Test Bank",
+    "name": "Test Choice Cash (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Test Choice Cash (mine)",
+    "network": "visa"
+   },
+   "addTarget": "test-choice",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "fixture",
+   "catalogId": "test-network",
+   "card": {
+    "id": "test-network",
+    "name": "Test Network Cash (mine)",
+    "network": "mastercard",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 2,
+    "rules": [
+     {
+      "category": "drugstore",
+      "rate": 3
+     }
+    ],
+    "catalogId": "test-network",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "network": [
+      "mastercard"
+     ],
+     "pay": [
+      "phone"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": "No longer offered to new applicants",
+   "facts": [
+    "Other Bank · Mastercard · No annual fee · No foreign fee",
+    "Other Bank · Mastercard · No annual fee · No foreign fee",
+    "Other Bank · Mastercard · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "example.com",
+   "source": "Rules from example.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#222222",
+    "color2": "#555555",
+    "text": "#FFFFFF",
+    "issuer": "Other Bank",
+    "name": "Test Network Cash",
+    "network": "mastercard"
+   },
+   "cardArt": {
+    "color": "#222222",
+    "color2": "#555555",
+    "text": "#FFFFFF",
+    "issuer": "Other Bank",
+    "name": "Test Network Cash (mine)",
+    "network": "mastercard"
+   },
+   "unlinkedArt": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Test Network Cash (mine)",
+    "network": "mastercard"
+   },
+   "addTarget": "test-network",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "fixture",
+   "catalogId": "test-rotating",
+   "card": {
+    "id": "test-rotating",
+    "name": "Test Rotating Cash (mine)",
+    "network": "discover",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [],
+    "catalogId": "test-rotating",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Other Bank · Discover · No annual fee · No foreign fee",
+    "Other Bank · Discover · No annual fee · No foreign fee",
+    "Other Bank · Discover · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "example.com",
+   "source": "Rules from example.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#FF6000",
+    "color2": "#B34300",
+    "text": "#000000",
+    "issuer": "Other Bank",
+    "name": "Test Rotating Cash",
+    "network": "discover"
+   },
+   "cardArt": {
+    "color": "#FF6000",
+    "color2": "#B34300",
+    "text": "#000000",
+    "issuer": "Other Bank",
+    "name": "Test Rotating Cash (mine)",
+    "network": "discover"
+   },
+   "unlinkedArt": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Test Rotating Cash (mine)",
+    "network": "discover"
+   },
+   "addTarget": "test-rotating",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "fixture",
+   "catalogId": "test-airline",
+   "card": {
+    "id": "test-airline",
+    "name": "Test Delta Card (mine)",
+    "network": "amex",
+    "currency": "air",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_delta",
+      "rate": 2
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_delta",
+      "reason": "free first checked bag on Delta"
+     }
+    ],
+    "catalogId": "test-airline",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Test Bank · American Express · No annual fee · No foreign fee",
+    "Test Bank · American Express · No annual fee · No foreign fee",
+    "Test Bank · American Express · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "example.com",
+   "source": "Rules from example.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#003366",
+    "color2": "#C8102E",
+    "text": "#FFFFFF",
+    "issuer": "Test Bank",
+    "name": "Test Delta Card",
+    "network": "amex"
+   },
+   "cardArt": {
+    "color": "#003366",
+    "color2": "#C8102E",
+    "text": "#FFFFFF",
+    "issuer": "Test Bank",
+    "name": "Test Delta Card (mine)",
+    "network": "amex"
+   },
+   "unlinkedArt": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Test Delta Card (mine)",
+    "network": "amex"
+   },
+   "addTarget": "test-airline",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": [
+    "Ranks first on Delta: free first checked bag on Delta"
+   ]
+  },
+  {
+   "catalog": "fixture",
+   "catalogId": "test-old",
+   "card": {
+    "id": "test-old",
+    "name": "Test Legacy Card (mine)",
+    "network": "visa",
+    "currency": "pts",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [],
+    "catalogId": "test-old",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": "Became Test Travel Card on Jun 1, 2026",
+   "facts": [
+    "Test Bank · Visa · No annual fee · 3% foreign fee",
+    "Test Bank · Visa · No annual fee · 3% foreign fee",
+    "Test Bank · Visa · No annual fee · 3% foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "example.com",
+   "source": "Rules from example.com and other sources, checked Jun 1, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#777777",
+    "color2": "#444444",
+    "text": "#FFFFFF",
+    "issuer": "Test Bank",
+    "name": "Test Legacy Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#777777",
+    "color2": "#444444",
+    "text": "#FFFFFF",
+    "issuer": "Test Bank",
+    "name": "Test Legacy Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Test Legacy Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "test-travel",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  },
+  {
+   "catalog": "fixture",
+   "catalogId": "test-hotel",
+   "card": {
+    "id": "test-hotel",
+    "name": "Hôtel Café Card (mine)",
+    "network": "visa",
+    "currency": "pts",
+    "foreignFeePct": 0,
+    "baseRate": 2,
+    "rules": [
+     {
+      "category": "hotel_marriott",
+      "rate": 6
+     }
+    ],
+    "catalogId": "test-hotel",
+    "catalogRevision": 1
+   },
+   "fee": "No annual fee",
+   "status": null,
+   "facts": [
+    "Other Bank · Visa · No annual fee · No foreign fee",
+    "Other Bank · Visa · No annual fee · No foreign fee",
+    "Other Bank · Visa · No annual fee · No foreign fee"
+   ],
+   "unconfirmed": null,
+   "site": "example.com",
+   "source": "Rules from example.com, checked Dec 10, 2026. Card terms change; your card agreement wins.",
+   "entryArt": {
+    "color": "#5B2C6F",
+    "color2": "#2E1638",
+    "text": "#FFFFFF",
+    "issuer": "Other Bank",
+    "name": "Hôtel Café Card",
+    "network": "visa"
+   },
+   "cardArt": {
+    "color": "#5B2C6F",
+    "color2": "#2E1638",
+    "text": "#FFFFFF",
+    "issuer": "Other Bank",
+    "name": "Hôtel Café Card (mine)",
+    "network": "visa"
+   },
+   "unlinkedArt": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Hôtel Café Card (mine)",
+    "network": "visa"
+   },
+   "addTarget": "test-hotel",
+   "aliasMatches": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "perks": []
+  }
+ ],
+ "customs": [
+  {
+   "card": {
+    "id": "custom-0",
+    "name": "Custom 0",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": []
+   },
+   "art": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Custom 0",
+    "network": "visa"
+   },
+   "facts": "Custom card · Visa · No foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-1",
+    "name": "Custom 1",
+    "network": "mastercard",
+    "currency": "cash",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [],
+    "color": "#FFFFFF"
+   },
+   "art": {
+    "color": "#FFFFFF",
+    "color2": "#B3B3B3",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Custom 1",
+    "network": "mastercard"
+   },
+   "facts": "Custom card · Mastercard · 3% foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-2",
+    "name": "Custom 2",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "rules": [],
+    "color": "#000000"
+   },
+   "art": {
+    "color": "#000000",
+    "color2": "#000000",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Custom 2",
+    "network": "amex"
+   },
+   "facts": "Custom card · American Express · 2.7% foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-3",
+    "name": "Custom 3",
+    "network": "discover",
+    "currency": "cash",
+    "foreignFeePct": 1.5,
+    "baseRate": 1,
+    "rules": [],
+    "color": "#FFD700"
+   },
+   "art": {
+    "color": "#FFD700",
+    "color2": "#B39700",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Custom 3",
+    "network": "discover"
+   },
+   "facts": "Custom card · Discover · 1.5% foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-4",
+    "name": "Custom 4",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [],
+    "color": "#1A4C8B"
+   },
+   "art": {
+    "color": "#1A4C8B",
+    "color2": "#123561",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Custom 4",
+    "network": "visa"
+   },
+   "facts": "Custom card · Visa · No foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-5",
+    "name": "Custom 5",
+    "network": "mastercard",
+    "currency": "cash",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [],
+    "color": "#7F7F7F"
+   },
+   "art": {
+    "color": "#7F7F7F",
+    "color2": "#595959",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Custom 5",
+    "network": "mastercard"
+   },
+   "facts": "Custom card · Mastercard · 3% foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-6",
+    "name": "Custom 6",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "rules": [],
+    "color": "#767676"
+   },
+   "art": {
+    "color": "#767676",
+    "color2": "#535353",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Custom 6",
+    "network": "amex"
+   },
+   "facts": "Custom card · American Express · 2.7% foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-7",
+    "name": "Custom 7",
+    "network": "discover",
+    "currency": "cash",
+    "foreignFeePct": 1.5,
+    "baseRate": 1,
+    "rules": [],
+    "color": " #00A86B "
+   },
+   "art": {
+    "color": "#00A86B",
+    "color2": "#00764B",
+    "text": "#1A1A1A",
+    "issuer": null,
+    "name": "Custom 7",
+    "network": "discover"
+   },
+   "facts": "Custom card · Discover · 1.5% foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-8",
+    "name": "Custom 8",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [],
+    "color": "#abc"
+   },
+   "art": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Custom 8",
+    "network": "visa"
+   },
+   "facts": "Custom card · Visa · No foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-9",
+    "name": "Custom 9",
+    "network": "mastercard",
+    "currency": "cash",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [],
+    "color": "red"
+   },
+   "art": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Custom 9",
+    "network": "mastercard"
+   },
+   "facts": "Custom card · Mastercard · 3% foreign fee"
+  },
+  {
+   "card": {
+    "id": "custom-10",
+    "name": "Custom 10",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "rules": [],
+    "color": "#12345G"
+   },
+   "art": {
+    "color": "#4A5568",
+    "color2": "#343B49",
+    "text": "#FFFFFF",
+    "issuer": null,
+    "name": "Custom 10",
+    "network": "amex"
+   },
+   "facts": "Custom card · American Express · 2.7% foreign fee"
+  }
+ ],
+ "caps": [
+  {
+   "card": {
+    "id": "amex-gold",
+    "name": "Amex Gold",
+    "shortCode": "GOLD",
+    "color": "#B8860B",
+    "network": "amex",
+    "currency": "amex_mr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 4,
+      "capUsdPerYear": 50000
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 4,
+      "capUsdPerYear": 25000,
+      "usOnly": true
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Issuer page (americanexpress.com Gold Card, checked 2026-12-03): 3X on flights booked directly with airlines or on AmexTravel.com."
+     },
+     {
+      "category": "amex_travel_prepaid_hotel",
+      "rate": 5,
+      "note": "Issuer page (americanexpress.com Gold Card, checked 2026-12-03): 5X on prepaid hotels booked on AmexTravel.com or the Amex Travel App."
+     }
+    ]
+   },
+   "key": "restaurant",
+   "withCard": {
+    "title": "GOLD restaurants and food delivery",
+    "detail": "$50k a year at 4x"
+   },
+   "alone": {
+    "title": "Restaurants and food delivery",
+    "detail": "$50k a year at 4x"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-gold",
+    "name": "Amex Gold",
+    "shortCode": "GOLD",
+    "color": "#B8860B",
+    "network": "amex",
+    "currency": "amex_mr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 4,
+      "capUsdPerYear": 50000
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 4,
+      "capUsdPerYear": 25000,
+      "usOnly": true
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Issuer page (americanexpress.com Gold Card, checked 2026-12-03): 3X on flights booked directly with airlines or on AmexTravel.com."
+     },
+     {
+      "category": "amex_travel_prepaid_hotel",
+      "rate": 5,
+      "note": "Issuer page (americanexpress.com Gold Card, checked 2026-12-03): 5X on prepaid hotels booked on AmexTravel.com or the Amex Travel App."
+     }
+    ]
+   },
+   "key": "us_supermarket",
+   "withCard": {
+    "title": "GOLD US supermarkets",
+    "detail": "$25k a year at 4x"
+   },
+   "alone": {
+    "title": "US supermarkets",
+    "detail": "$25k a year at 4x"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-blue-cash-everyday",
+    "name": "Amex Blue Cash Everyday",
+    "shortCode": "BCE",
+    "color": "#3A7BD5",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "note": "Amex Card Member Agreement as of 2026-09-30 (read 2026-12-03): 3% on the first $6,000 a calendar year in each of the three categories, then 1%; 1% elsewhere; 2.7% foreign fee; no annual fee; reward dollars redeem at $1 each.",
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "usOnly": true,
+      "note": "Superstores, convenience stores, warehouse clubs and meal-kit services are not supermarkets for this card."
+     },
+     {
+      "category": "us_online_retail",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "usOnly": true,
+      "note": "U.S. online retail only: not restaurants, supermarkets, gas stations, car dealers, travel, entertainment or services."
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "usOnly": true,
+      "note": "Gasoline at U.S. gas stations only. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%."
+     }
+    ]
+   },
+   "key": "us_supermarket",
+   "withCard": {
+    "title": "BCE US supermarkets",
+    "detail": "$6k a year at 3%"
+   },
+   "alone": {
+    "title": "US supermarkets",
+    "detail": "$6k a year at 3%"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-blue-cash-everyday",
+    "name": "Amex Blue Cash Everyday",
+    "shortCode": "BCE",
+    "color": "#3A7BD5",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "note": "Amex Card Member Agreement as of 2026-09-30 (read 2026-12-03): 3% on the first $6,000 a calendar year in each of the three categories, then 1%; 1% elsewhere; 2.7% foreign fee; no annual fee; reward dollars redeem at $1 each.",
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "usOnly": true,
+      "note": "Superstores, convenience stores, warehouse clubs and meal-kit services are not supermarkets for this card."
+     },
+     {
+      "category": "us_online_retail",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "usOnly": true,
+      "note": "U.S. online retail only: not restaurants, supermarkets, gas stations, car dealers, travel, entertainment or services."
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "usOnly": true,
+      "note": "Gasoline at U.S. gas stations only. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%."
+     }
+    ]
+   },
+   "key": "us_online_retail",
+   "withCard": {
+    "title": "BCE US online retail",
+    "detail": "$6k a year at 3%"
+   },
+   "alone": {
+    "title": "US online retail",
+    "detail": "$6k a year at 3%"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-blue-cash-everyday",
+    "name": "Amex Blue Cash Everyday",
+    "shortCode": "BCE",
+    "color": "#3A7BD5",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "note": "Amex Card Member Agreement as of 2026-09-30 (read 2026-12-03): 3% on the first $6,000 a calendar year in each of the three categories, then 1%; 1% elsewhere; 2.7% foreign fee; no annual fee; reward dollars redeem at $1 each.",
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "usOnly": true,
+      "note": "Superstores, convenience stores, warehouse clubs and meal-kit services are not supermarkets for this card."
+     },
+     {
+      "category": "us_online_retail",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "usOnly": true,
+      "note": "U.S. online retail only: not restaurants, supermarkets, gas stations, car dealers, travel, entertainment or services."
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "usOnly": true,
+      "note": "Gasoline at U.S. gas stations only. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%."
+     }
+    ]
+   },
+   "key": "gas",
+   "withCard": {
+    "title": "BCE gas stations",
+    "detail": "$6k a year at 3%"
+   },
+   "alone": {
+    "title": "Gas stations",
+    "detail": "$6k a year at 3%"
+   }
+  },
+  {
+   "card": {
+    "id": "southwest-plus",
+    "name": "Southwest Rapid Rewards Plus Credit Card",
+    "shortCode": "SWP",
+    "color": "#304CB2",
+    "network": "visa",
+    "currency": "southwest_rr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_southwest",
+      "rate": 2,
+      "note": "Purchases made directly with Southwest"
+     },
+     {
+      "category": "gas",
+      "rate": 2,
+      "capUsdPerYear": 5000,
+      "capPeriod": "year",
+      "capGroup": "gas-grocery",
+      "note": "Gas stations only; cap shared with grocery, per account anniversary year"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "capUsdPerYear": 5000,
+      "capPeriod": "year",
+      "capGroup": "gas-grocery",
+      "note": "Cap shared with gas, per account anniversary year"
+     }
+    ],
+    "preferredFor": [
+     {
+      "category": "airline_southwest",
+      "reason": "free first checked bag on Southwest"
+     }
+    ],
+    "catalogId": "southwest-plus",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "bag": [
+      "yes"
+     ]
+    }
+   },
+   "key": "gas-grocery",
+   "withCard": {
+    "title": "SWP gas stations and US supermarkets",
+    "detail": "$5k a year at 2x, shared"
+   },
+   "alone": {
+    "title": "Gas stations and US supermarkets",
+    "detail": "$5k a year at 2x, shared"
+   }
+  },
+  {
+   "card": {
+    "id": "marriott-bonvoy-boundless",
+    "name": "Marriott Bonvoy Boundless",
+    "shortCode": "MBB",
+    "color": "#1C1F3B",
+    "network": "visa",
+    "currency": "marriott_bonvoy",
+    "foreignFeePct": 0,
+    "baseRate": 2,
+    "rules": [
+     {
+      "category": "hotel_marriott",
+      "rate": 6,
+      "note": "Hotels participating in Marriott Bonvoy"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "capGroup": "combined",
+      "note": "Cap shared with gas and dining; the year ends with the December statement"
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "capGroup": "combined",
+      "note": "Gas stations only; cap shared with grocery and dining"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "capGroup": "combined",
+      "note": "Cap shared with grocery and gas"
+     }
+    ],
+    "catalogId": "marriott-bonvoy-boundless",
+    "catalogRevision": 1
+   },
+   "key": "combined",
+   "withCard": {
+    "title": "MBB US supermarkets, gas stations, and restaurants and food delivery",
+    "detail": "$6k a year at 3x, shared"
+   },
+   "alone": {
+    "title": "US supermarkets, gas stations, and restaurants and food delivery",
+    "detail": "$6k a year at 3x, shared"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-gold",
+    "name": "American Express Gold Card",
+    "shortCode": "GOLD",
+    "color": "#B8860B",
+    "network": "amex",
+    "currency": "amex_mr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 4,
+      "capUsdPerYear": 50000,
+      "capPeriod": "year",
+      "note": "Restaurants worldwide"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 4,
+      "capUsdPerYear": 25000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "Excludes superstores, warehouse clubs and convenience stores"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Also flights booked on AmexTravel.com"
+     },
+     {
+      "category": "amex_travel_prepaid_hotel",
+      "rate": 5
+     }
+    ],
+    "catalogId": "amex-gold",
+    "catalogRevision": 1
+   },
+   "key": "restaurant",
+   "withCard": {
+    "title": "GOLD restaurants and food delivery",
+    "detail": "$50k a year at 4x"
+   },
+   "alone": {
+    "title": "Restaurants and food delivery",
+    "detail": "$50k a year at 4x"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-gold",
+    "name": "American Express Gold Card",
+    "shortCode": "GOLD",
+    "color": "#B8860B",
+    "network": "amex",
+    "currency": "amex_mr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 4,
+      "capUsdPerYear": 50000,
+      "capPeriod": "year",
+      "note": "Restaurants worldwide"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 4,
+      "capUsdPerYear": 25000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "Excludes superstores, warehouse clubs and convenience stores"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Also flights booked on AmexTravel.com"
+     },
+     {
+      "category": "amex_travel_prepaid_hotel",
+      "rate": 5
+     }
+    ],
+    "catalogId": "amex-gold",
+    "catalogRevision": 1
+   },
+   "key": "us_supermarket",
+   "withCard": {
+    "title": "GOLD US supermarkets",
+    "detail": "$25k a year at 4x"
+   },
+   "alone": {
+    "title": "US supermarkets",
+    "detail": "$25k a year at 4x"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-platinum",
+    "name": "The Platinum Card from American Express",
+    "shortCode": "PLAT",
+    "color": "#B4B8BC",
+    "network": "amex",
+    "currency": "amex_mr",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_direct",
+      "rate": 5,
+      "capUsdPerYear": 500000,
+      "capPeriod": "year",
+      "note": "Also flights booked through Amex Travel; one cap for both"
+     },
+     {
+      "category": "amex_travel_prepaid_hotel",
+      "rate": 5
+     }
+    ],
+    "catalogId": "amex-platinum",
+    "catalogRevision": 1
+   },
+   "key": "airline_direct",
+   "withCard": {
+    "title": "PLAT airlines (direct)",
+    "detail": "$500k a year at 5x"
+   },
+   "alone": {
+    "title": "Airlines (direct)",
+    "detail": "$500k a year at 5x"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-blue-cash-everyday",
+    "name": "Blue Cash Everyday Card from American Express",
+    "shortCode": "BCE",
+    "color": "#2F6DC4",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "Excludes superstores, warehouse clubs and convenience stores; online grocery orders count"
+     },
+     {
+      "category": "us_online_retail",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "US online retail only; not restaurants, travel, streaming or services"
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "US gas stations only; EV charging and warehouse-club gas earn 1%"
+     }
+    ],
+    "catalogId": "amex-blue-cash-everyday",
+    "catalogRevision": 1
+   },
+   "key": "us_supermarket",
+   "withCard": {
+    "title": "BCE US supermarkets",
+    "detail": "$6k a year at 3%"
+   },
+   "alone": {
+    "title": "US supermarkets",
+    "detail": "$6k a year at 3%"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-blue-cash-everyday",
+    "name": "Blue Cash Everyday Card from American Express",
+    "shortCode": "BCE",
+    "color": "#2F6DC4",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "Excludes superstores, warehouse clubs and convenience stores; online grocery orders count"
+     },
+     {
+      "category": "us_online_retail",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "US online retail only; not restaurants, travel, streaming or services"
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "US gas stations only; EV charging and warehouse-club gas earn 1%"
+     }
+    ],
+    "catalogId": "amex-blue-cash-everyday",
+    "catalogRevision": 1
+   },
+   "key": "us_online_retail",
+   "withCard": {
+    "title": "BCE US online retail",
+    "detail": "$6k a year at 3%"
+   },
+   "alone": {
+    "title": "US online retail",
+    "detail": "$6k a year at 3%"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-blue-cash-everyday",
+    "name": "Blue Cash Everyday Card from American Express",
+    "shortCode": "BCE",
+    "color": "#2F6DC4",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "Excludes superstores, warehouse clubs and convenience stores; online grocery orders count"
+     },
+     {
+      "category": "us_online_retail",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "US online retail only; not restaurants, travel, streaming or services"
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "US gas stations only; EV charging and warehouse-club gas earn 1%"
+     }
+    ],
+    "catalogId": "amex-blue-cash-everyday",
+    "catalogRevision": 1
+   },
+   "key": "gas",
+   "withCard": {
+    "title": "BCE gas stations",
+    "detail": "$6k a year at 3%"
+   },
+   "alone": {
+    "title": "Gas stations",
+    "detail": "$6k a year at 3%"
+   }
+  },
+  {
+   "card": {
+    "id": "amex-blue-cash-preferred",
+    "name": "Blue Cash Preferred Card from American Express",
+    "shortCode": "BCP",
+    "color": "#1F4E8C",
+    "network": "amex",
+    "currency": "cash",
+    "foreignFeePct": 2.7,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 6,
+      "capUsdPerYear": 6000,
+      "capPeriod": "year",
+      "usOnly": true,
+      "note": "Excludes superstores, warehouse clubs and convenience stores"
+     },
+     {
+      "category": "streaming",
+      "rate": 6,
+      "usOnly": true,
+      "note": "Select US streaming providers only, billed directly"
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 3,
+      "note": "Includes tolls and parking"
+     },
+     {
+      "category": "gas",
+      "rate": 3,
+      "usOnly": true,
+      "note": "US gas stations only; no EV charging"
+     }
+    ],
+    "catalogId": "amex-blue-cash-preferred",
+    "catalogRevision": 1
+   },
+   "key": "us_supermarket",
+   "withCard": {
+    "title": "BCP US supermarkets",
+    "detail": "$6k a year at 6%"
+   },
+   "alone": {
+    "title": "US supermarkets",
+    "detail": "$6k a year at 6%"
+   }
+  },
+  {
+   "card": {
+    "id": "citi-custom-cash",
+    "name": "Citi Custom Cash Card",
+    "shortCode": "CC",
+    "color": "#1E7F82",
+    "network": "mastercard",
+    "currency": "citi_typ",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 5,
+      "capUsdPerYear": 500,
+      "capPeriod": "month",
+      "capGroup": "top",
+      "note": "Third-party delivery services excluded"
+     }
+    ],
+    "catalogId": "citi-custom-cash",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "top": [
+      "restaurant"
+     ]
+    }
+   },
+   "key": "top",
+   "withCard": {
+    "title": "CC restaurants and food delivery",
+    "detail": "$500 a month at 5x"
+   },
+   "alone": {
+    "title": "Restaurants and food delivery",
+    "detail": "$500 a month at 5x"
+   }
+  },
+  {
+   "card": {
+    "id": "costco-anywhere-visa",
+    "name": "Costco Anywhere Visa Card by Citi",
+    "shortCode": "COST",
+    "color": "#2E2E2E",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "costco_gas",
+      "rate": 5,
+      "capUsdPerYear": 7000,
+      "capPeriod": "year",
+      "capGroup": "gas",
+      "note": "Gas at Costco; shares the $7,000 cap with other gas and EV charging"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 4,
+      "capUsdPerYear": 7000,
+      "capPeriod": "year",
+      "capGroup": "gas",
+      "note": "Other gas and EV charging; gas at other warehouse clubs and superstores earns 1%"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Worldwide; 1% at restaurants inside stores and warehouse clubs"
+     },
+     {
+      "category": "airline_direct",
+      "rate": 3,
+      "note": "Also travel agencies and Costco Travel"
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 3,
+      "note": "Also travel agencies and Costco Travel"
+     },
+     {
+      "category": "rental_car",
+      "rate": 3
+     },
+     {
+      "category": "costco",
+      "rate": 2,
+      "note": "Costco and costco.com"
+     }
+    ],
+    "catalogId": "costco-anywhere-visa",
+    "catalogRevision": 1
+   },
+   "key": "gas",
+   "withCard": {
+    "title": "COST Costco gas stations and gas and EV charging",
+    "detail": "$7k a year at 5% and 4%, shared"
+   },
+   "alone": {
+    "title": "Costco gas stations and gas and EV charging",
+    "detail": "$7k a year at 5% and 4%, shared"
+   }
+  },
+  {
+   "card": {
+    "id": "bofa-customized-cash",
+    "name": "Bank of America Customized Cash Rewards",
+    "shortCode": "BCC",
+    "color": "#C41230",
+    "network": "visa",
+    "currency": "bofa_cash",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q",
+      "note": "Excludes superstores; shares the $2,500 quarterly cap with the 3% category"
+     },
+     {
+      "category": "wholesale_club",
+      "rate": 2,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q",
+      "note": "Shares the $2,500 quarterly cap with grocery and the 3% category"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 3,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q"
+     }
+    ],
+    "verify": [
+     "network"
+    ],
+    "catalogId": "bofa-customized-cash",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "choice": [
+      "gas"
+     ]
+    }
+   },
+   "key": "q",
+   "withCard": {
+    "title": "BCC US supermarkets, wholesale clubs, and gas and EV charging",
+    "detail": "$2,500 a quarter at 3% and 2%, shared"
+   },
+   "alone": {
+    "title": "US supermarkets, wholesale clubs, and gas and EV charging",
+    "detail": "$2,500 a quarter at 3% and 2%, shared"
+   }
+  },
+  {
+   "card": {
+    "id": "discover-it-chrome",
+    "name": "Discover it Chrome",
+    "shortCode": "DCHR",
+    "color": "#9EA4AA",
+    "network": "discover",
+    "currency": "cash",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "gas_ev",
+      "rate": 2,
+      "capUsdPerYear": 1000,
+      "capPeriod": "quarter",
+      "capGroup": "q",
+      "usOnly": true,
+      "note": "Stand-alone gas stations and some public EV chargers; cap shared with restaurants"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2,
+      "capUsdPerYear": 1000,
+      "capPeriod": "quarter",
+      "capGroup": "q",
+      "usOnly": true,
+      "note": "Cap shared with gas and EV charging"
+     }
+    ],
+    "catalogId": "discover-it-chrome",
+    "catalogRevision": 1
+   },
+   "key": "q",
+   "withCard": {
+    "title": "DCHR gas and EV charging and restaurants and food delivery",
+    "detail": "$1k a quarter at 2%, shared"
+   },
+   "alone": {
+    "title": "Gas and EV charging and restaurants and food delivery",
+    "detail": "$1k a quarter at 2%, shared"
+   }
+  },
+  {
+   "card": {
+    "id": "usbank-cash-plus",
+    "name": "U.S. Bank Cash+ Visa Signature",
+    "shortCode": "USBC",
+    "color": "#0C2074",
+    "network": "visa",
+    "currency": "cash",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "streaming",
+      "rate": 5,
+      "capUsdPerYear": 2000,
+      "capPeriod": "quarter",
+      "capGroup": "five"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "note": "Excludes supercenters and wholesale clubs"
+     },
+     {
+      "category": "online_grocery",
+      "rate": 2
+     }
+    ],
+    "catalogId": "usbank-cash-plus",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "five": [
+      "utilities",
+      "tv_streaming"
+     ],
+     "two": [
+      "grocery"
+     ]
+    }
+   },
+   "key": "five",
+   "withCard": {
+    "title": "USBC streaming",
+    "detail": "$2k a quarter at 5%"
+   },
+   "alone": {
+    "title": "Streaming",
+    "detail": "$2k a quarter at 5%"
+   }
+  },
+  {
+   "card": {
+    "id": "usbank-altitude-go",
+    "name": "U.S. Bank Altitude Go Visa Signature",
+    "shortCode": "USBG",
+    "color": "#1F5F99",
+    "network": "visa",
+    "currency": "usb_points",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 4,
+      "capUsdPerYear": 2000,
+      "capPeriod": "quarter",
+      "note": "Includes takeout and restaurant delivery"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "note": "Excludes Walmart, Target and wholesale clubs"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 2,
+      "note": "Excludes supercenters, wholesale clubs and grocery stores"
+     },
+     {
+      "category": "streaming",
+      "rate": 2,
+      "note": "About 34 named streaming services"
+     }
+    ],
+    "catalogId": "usbank-altitude-go",
+    "catalogRevision": 1
+   },
+   "key": "restaurant",
+   "withCard": {
+    "title": "USBG restaurants and food delivery",
+    "detail": "$2k a quarter at 4x"
+   },
+   "alone": {
+    "title": "Restaurants and food delivery",
+    "detail": "$2k a quarter at 4x"
+   }
+  },
+  {
+   "card": {
+    "id": "usbank-altitude-connect",
+    "name": "U.S. Bank Altitude Connect Visa Signature",
+    "shortCode": "USBA",
+    "color": "#0E3D4F",
+    "network": "visa",
+    "currency": "usb_points",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "airline_direct",
+      "rate": 4
+     },
+     {
+      "category": "hotel_direct",
+      "rate": 4
+     },
+     {
+      "category": "rental_car",
+      "rate": 4
+     },
+     {
+      "category": "rideshare_transit",
+      "rate": 4,
+      "note": "Taxis, limousines and passenger trains only"
+     },
+     {
+      "category": "gas_ev",
+      "rate": 4,
+      "capUsdPerYear": 1000,
+      "capPeriod": "quarter",
+      "note": "Excludes supercenters, wholesale clubs and grocery stores"
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "note": "Excludes supercenters and wholesale clubs"
+     },
+     {
+      "category": "restaurant",
+      "rate": 2
+     },
+     {
+      "category": "streaming",
+      "rate": 2,
+      "note": "Named streaming services only"
+     }
+    ],
+    "catalogId": "usbank-altitude-connect",
+    "catalogRevision": 1
+   },
+   "key": "gas_ev",
+   "withCard": {
+    "title": "USBA gas and EV charging",
+    "detail": "$1k a quarter at 4x"
+   },
+   "alone": {
+    "title": "Gas and EV charging",
+    "detail": "$1k a quarter at 4x"
+   }
+  },
+  {
+   "card": {
+    "id": "test-travel",
+    "name": "Test Travel Card",
+    "shortCode": "TT",
+    "color": "#1A4C8B",
+    "network": "visa",
+    "currency": "pts",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "note": "Test card.",
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "note": "Includes delivery."
+     },
+     {
+      "category": "chase_travel",
+      "rate": 5
+     },
+     {
+      "category": "us_supermarket",
+      "rate": 4,
+      "capUsdPerYear": 25000,
+      "usOnly": true
+     },
+     {
+      "category": "gas",
+      "rate": 2,
+      "from": "2027-01-24"
+     },
+     {
+      "category": "streaming",
+      "rate": 2,
+      "until": "2026-12-31",
+      "verify": true
+     }
+    ],
+    "catalogId": "test-travel",
+    "catalogRevision": 2
+   },
+   "key": "us_supermarket",
+   "withCard": {
+    "title": "TT US supermarkets",
+    "detail": "$25k a year at 4x"
+   },
+   "alone": {
+    "title": "US supermarkets",
+    "detail": "$25k a year at 4x"
+   }
+  },
+  {
+   "card": {
+    "id": "test-choice",
+    "name": "Test Choice Cash",
+    "network": "visa",
+    "currency": "bank_cash",
+    "foreignFeePct": 3,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "us_supermarket",
+      "rate": 2,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q"
+     },
+     {
+      "category": "wholesale_club",
+      "rate": 2,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q"
+     },
+     {
+      "category": "restaurant",
+      "rate": 3,
+      "capUsdPerYear": 2500,
+      "capPeriod": "quarter",
+      "capGroup": "q"
+     }
+    ],
+    "verify": [
+     "network"
+    ],
+    "catalogId": "test-choice",
+    "catalogRevision": 1,
+    "catalogChoices": {
+     "choice": [
+      "dining"
+     ]
+    }
+   },
+   "key": "q",
+   "withCard": {
+    "title": "Test Choice Cash US supermarkets, wholesale clubs, and restaurants and food delivery",
+    "detail": "$2,500 a quarter at 3% and 2%, shared"
+   },
+   "alone": {
+    "title": "US supermarkets, wholesale clubs, and restaurants and food delivery",
+    "detail": "$2,500 a quarter at 3% and 2%, shared"
+   }
+  },
+  {
+   "card": {
+    "id": "monthly",
+    "name": "Monthly card",
+    "shortCode": "MO",
+    "network": "visa",
+    "currency": "chase_ur",
+    "foreignFeePct": 0,
+    "baseRate": 1,
+    "rules": [
+     {
+      "category": "restaurant",
+      "rate": 5,
+      "capUsdPerYear": 500,
+      "capPeriod": "month"
+     }
+    ]
+   },
+   "key": "restaurant",
+   "withCard": {
+    "title": "MO restaurants and food delivery",
+    "detail": "$500 a month at 5x"
+   },
+   "alone": {
+    "title": "Restaurants and food delivery",
+    "detail": "$500 a month at 5x"
+   }
+  }
+ ],
+ "currencies": [
+  {
+   "key": "aa_miles",
+   "real": "American AAdvantage miles",
+   "fixture": "American AAdvantage miles",
+   "none": "American AAdvantage miles"
+  },
+  {
+   "key": "air",
+   "real": "Air",
+   "fixture": "Test miles",
+   "none": "Air"
+  },
+  {
+   "key": "amex_mr",
+   "real": "Amex Membership Rewards points",
+   "fixture": "Amex Membership Rewards",
+   "none": "Amex Membership Rewards"
+  },
+  {
+   "key": "atmos_points",
+   "real": "Atmos Rewards points",
+   "fixture": "Atmos points",
+   "none": "Atmos points"
+  },
+  {
+   "key": "bank_cash",
+   "real": "Bank cash",
+   "fixture": "Test Bank cash back",
+   "none": "Bank cash"
+  },
+  {
+   "key": "bilt_points",
+   "real": "Bilt Points",
+   "fixture": "Bilt points",
+   "none": "Bilt points"
+  },
+  {
+   "key": "bofa_cash",
+   "real": "Bank of America cash back",
+   "fixture": "Bofa cash",
+   "none": "Bofa cash"
+  },
+  {
+   "key": "bofa_points",
+   "real": "Bank of America points",
+   "fixture": "Bofa points",
+   "none": "Bofa points"
+  },
+  {
+   "key": "cap1_miles",
+   "real": "Capital One miles",
+   "fixture": "Cap1 miles",
+   "none": "Cap1 miles"
+  },
+  {
+   "key": "cash",
+   "real": "Cash back",
+   "fixture": "Cash back",
+   "none": "Cash back"
+  },
+  {
+   "key": "chase_ur",
+   "real": "Chase Ultimate Rewards points",
+   "fixture": "Chase Ultimate Rewards",
+   "none": "Chase Ultimate Rewards"
+  },
+  {
+   "key": "citi_ty_unknown",
+   "real": "Citi ty unknown",
+   "fixture": "Citi ty unknown",
+   "none": "Citi ty unknown"
+  },
+  {
+   "key": "citi_typ",
+   "real": "Citi ThankYou Points",
+   "fixture": "Citi typ",
+   "none": "Citi typ"
+  },
+  {
+   "key": "delta_skymiles",
+   "real": "Delta SkyMiles",
+   "fixture": "Delta skymiles",
+   "none": "Delta skymiles"
+  },
+  {
+   "key": "discover_miles",
+   "real": "Discover miles",
+   "fixture": "Discover miles",
+   "none": "Discover miles"
+  },
+  {
+   "key": "hilton_honors",
+   "real": "Hilton Honors points",
+   "fixture": "Hilton honors",
+   "none": "Hilton honors"
+  },
+  {
+   "key": "hyatt_points",
+   "real": "World of Hyatt points",
+   "fixture": "Hyatt points",
+   "none": "Hyatt points"
+  },
+  {
+   "key": "ihg_points",
+   "real": "IHG One Rewards points",
+   "fixture": "Ihg points",
+   "none": "Ihg points"
+  },
+  {
+   "key": "jetblue_points",
+   "real": "JetBlue TrueBlue points",
+   "fixture": "Jetblue points",
+   "none": "Jetblue points"
+  },
+  {
+   "key": "marriott_bonvoy",
+   "real": "Marriott Bonvoy points",
+   "fixture": "Marriott bonvoy",
+   "none": "Marriott bonvoy"
+  },
+  {
+   "key": "pts",
+   "real": "Pts",
+   "fixture": "Test points",
+   "none": "Pts"
+  },
+  {
+   "key": "southwest_rr",
+   "real": "Southwest Rapid Rewards points",
+   "fixture": "Southwest rr",
+   "none": "Southwest rr"
+  },
+  {
+   "key": "united_miles",
+   "real": "United MileagePlus miles",
+   "fixture": "United miles",
+   "none": "United miles"
+  },
+  {
+   "key": "usb_points",
+   "real": "U.S. Bank Altitude points",
+   "fixture": "Usb points",
+   "none": "Usb points"
+  },
+  {
+   "key": "wf_rewards",
+   "real": "Wells Fargo Rewards points",
+   "fixture": "Wf rewards",
+   "none": "Wf rewards"
+  },
+  {
+   "key": "x",
+   "real": "X",
+   "fixture": "X",
+   "none": "X"
+  }
+ ],
+ "picks": [
+  {
+   "picks": [],
+   "othersOn": true,
+   "held": true,
+   "on": true,
+   "text": "It isn't your pick for anything right now."
+  },
+  {
+   "picks": [],
+   "othersOn": true,
+   "held": true,
+   "on": false,
+   "text": "It isn't your pick for anything right now."
+  },
+  {
+   "picks": [],
+   "othersOn": true,
+   "held": false,
+   "on": true,
+   "text": "It wouldn't change any of your picks."
+  },
+  {
+   "picks": [],
+   "othersOn": true,
+   "held": false,
+   "on": false,
+   "text": "It wouldn't change any of your picks."
+  },
+  {
+   "picks": [],
+   "othersOn": false,
+   "held": true,
+   "on": true,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [],
+   "othersOn": false,
+   "held": true,
+   "on": false,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [],
+   "othersOn": false,
+   "held": false,
+   "on": true,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [],
+   "othersOn": false,
+   "held": false,
+   "on": false,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "restaurant"
+   ],
+   "othersOn": true,
+   "held": true,
+   "on": true,
+   "text": "Your pick for: Restaurants and food delivery"
+  },
+  {
+   "picks": [
+    "restaurant"
+   ],
+   "othersOn": true,
+   "held": true,
+   "on": false,
+   "text": "With your cards, this would be your pick for: Restaurants and food delivery"
+  },
+  {
+   "picks": [
+    "restaurant"
+   ],
+   "othersOn": true,
+   "held": false,
+   "on": true,
+   "text": "With your cards, this would be your pick for: Restaurants and food delivery"
+  },
+  {
+   "picks": [
+    "restaurant"
+   ],
+   "othersOn": true,
+   "held": false,
+   "on": false,
+   "text": "With your cards, this would be your pick for: Restaurants and food delivery"
+  },
+  {
+   "picks": [
+    "restaurant"
+   ],
+   "othersOn": false,
+   "held": true,
+   "on": true,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "restaurant"
+   ],
+   "othersOn": false,
+   "held": true,
+   "on": false,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "restaurant"
+   ],
+   "othersOn": false,
+   "held": false,
+   "on": true,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "restaurant"
+   ],
+   "othersOn": false,
+   "held": false,
+   "on": false,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "restaurant",
+    "gas"
+   ],
+   "othersOn": true,
+   "held": true,
+   "on": true,
+   "text": "Your pick for: Restaurants and food delivery and Gas stations"
+  },
+  {
+   "picks": [
+    "restaurant",
+    "gas"
+   ],
+   "othersOn": true,
+   "held": true,
+   "on": false,
+   "text": "With your cards, this would be your pick for: Restaurants and food delivery and Gas stations"
+  },
+  {
+   "picks": [
+    "restaurant",
+    "gas"
+   ],
+   "othersOn": true,
+   "held": false,
+   "on": true,
+   "text": "With your cards, this would be your pick for: Restaurants and food delivery and Gas stations"
+  },
+  {
+   "picks": [
+    "restaurant",
+    "gas"
+   ],
+   "othersOn": true,
+   "held": false,
+   "on": false,
+   "text": "With your cards, this would be your pick for: Restaurants and food delivery and Gas stations"
+  },
+  {
+   "picks": [
+    "restaurant",
+    "gas"
+   ],
+   "othersOn": false,
+   "held": true,
+   "on": true,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "restaurant",
+    "gas"
+   ],
+   "othersOn": false,
+   "held": true,
+   "on": false,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "restaurant",
+    "gas"
+   ],
+   "othersOn": false,
+   "held": false,
+   "on": true,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "restaurant",
+    "gas"
+   ],
+   "othersOn": false,
+   "held": false,
+   "on": false,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "airline_direct",
+    "hotel_direct",
+    "us_online_retail",
+    "ev_charging"
+   ],
+   "othersOn": true,
+   "held": true,
+   "on": true,
+   "text": "Your pick for: Airlines (direct), Hotels (direct), US online retail, and EV charging"
+  },
+  {
+   "picks": [
+    "airline_direct",
+    "hotel_direct",
+    "us_online_retail",
+    "ev_charging"
+   ],
+   "othersOn": true,
+   "held": true,
+   "on": false,
+   "text": "With your cards, this would be your pick for: Airlines (direct), Hotels (direct), US online retail, and EV charging"
+  },
+  {
+   "picks": [
+    "airline_direct",
+    "hotel_direct",
+    "us_online_retail",
+    "ev_charging"
+   ],
+   "othersOn": true,
+   "held": false,
+   "on": true,
+   "text": "With your cards, this would be your pick for: Airlines (direct), Hotels (direct), US online retail, and EV charging"
+  },
+  {
+   "picks": [
+    "airline_direct",
+    "hotel_direct",
+    "us_online_retail",
+    "ev_charging"
+   ],
+   "othersOn": true,
+   "held": false,
+   "on": false,
+   "text": "With your cards, this would be your pick for: Airlines (direct), Hotels (direct), US online retail, and EV charging"
+  },
+  {
+   "picks": [
+    "airline_direct",
+    "hotel_direct",
+    "us_online_retail",
+    "ev_charging"
+   ],
+   "othersOn": false,
+   "held": true,
+   "on": true,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "airline_direct",
+    "hotel_direct",
+    "us_online_retail",
+    "ev_charging"
+   ],
+   "othersOn": false,
+   "held": true,
+   "on": false,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "airline_direct",
+    "hotel_direct",
+    "us_online_retail",
+    "ev_charging"
+   ],
+   "othersOn": false,
+   "held": false,
+   "on": true,
+   "text": "It would be your pick for everything until you add more cards."
+  },
+  {
+   "picks": [
+    "airline_direct",
+    "hotel_direct",
+    "us_online_retail",
+    "ev_charging"
+   ],
+   "othersOn": false,
+   "held": false,
+   "on": false,
+   "text": "It would be your pick for everything until you add more cards."
+  }
+ ],
+ "sites": [
+  {
+   "url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "site": "chase.com"
+  },
+  {
+   "url": "https://www.americanexpress.com/us/",
+   "site": "americanexpress.com"
+  },
+  {
+   "url": "http://localhost:8080/x",
+   "site": "localhost"
+  },
+  {
+   "url": "https://a.b.c.co.uk/path?q=1",
+   "site": "co.uk"
+  },
+  {
+   "url": "not a url",
+   "site": "not a url"
+  },
+  {
+   "url": "",
+   "site": ""
+  }
+ ],
+ "lists": [
+  {
+   "items": [],
+   "text": ""
+  },
+  {
+   "items": [
+    "a"
+   ],
+   "text": "a"
+  },
+  {
+   "items": [
+    "a",
+    "b"
+   ],
+   "text": "a and b"
+  },
+  {
+   "items": [
+    "a",
+    "b",
+    "c"
+   ],
+   "text": "a, b, and c"
+  },
+  {
+   "items": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "text": "a, b, c, and d"
+  }
+ ],
+ "cents": [
+  {
+   "x": 0,
+   "text": "0.0"
+  },
+  {
+   "x": 0.05,
+   "text": "0.1"
+  },
+  {
+   "x": 0.25,
+   "text": "0.3"
+  },
+  {
+   "x": 0.35,
+   "text": "0.4"
+  },
+  {
+   "x": 1,
+   "text": "1.0"
+  },
+  {
+   "x": 1.25,
+   "text": "1.3"
+  },
+  {
+   "x": 1.5,
+   "text": "1.5"
+  },
+  {
+   "x": 1.875,
+   "text": "1.9"
+  },
+  {
+   "x": 2.05,
+   "text": "2.1"
+  },
+  {
+   "x": 2.45,
+   "text": "2.5"
+  },
+  {
+   "x": 2.675,
+   "text": "2.7"
+  },
+  {
+   "x": 3.15,
+   "text": "3.2"
+  },
+  {
+   "x": 6,
+   "text": "6.0"
+  },
+  {
+   "x": 16,
+   "text": "16.0"
+  },
+  {
+   "x": 0.6,
+   "text": "0.6"
+  },
+  {
+   "x": 3.3000000000000003,
+   "text": "3.3"
+  },
+  {
+   "x": 2.55,
+   "text": "2.6"
+  },
+  {
+   "x": 99.95,
+   "text": "100.0"
+  }
+ ],
+ "unconfirmed": [
+  {
+   "fields": null,
+   "text": null
+  },
+  {
+   "fields": [],
+   "text": null
+  },
+  {
+   "fields": [
+    "network"
+   ],
+   "text": "Not confirmed with the issuer: network."
+  },
+  {
+   "fields": [
+    "foreignFeePct",
+    "rules",
+    "somethingNew"
+   ],
+   "text": "Not confirmed with the issuer: foreign fee, bonus rates, somethingNew."
+  }
+ ],
+ "categoryCount": 34,
+ "fixtureCatalog": {
+  "version": 1,
+  "updated": "2026-12-10",
+  "currencies": {
+   "cash": {
+    "label": "Cash back",
+    "defaultCents": 1
+   },
+   "pts": {
+    "label": "Test points",
+    "defaultCents": 1,
+    "note": "1 cent as cash."
+   },
+   "air": {
+    "label": "Test miles",
+    "defaultCents": 1.2,
+    "estimate": true
+   },
+   "bank_cash": {
+    "label": "Test Bank cash back",
+    "defaultCents": 1,
+    "tiers": [
+     {
+      "label": "No tier",
+      "cents": 1
+     },
+     {
+      "label": "Gold (25%)",
+      "cents": 1.25
+     },
+     {
+      "label": "Platinum (50%)",
+      "cents": 1.5
+     }
+    ]
+   }
+  },
+  "issuerAliases": {
+   "Test Bank": [
+    "TB"
+   ]
+  },
+  "cards": [
+   {
+    "catalogId": "test-travel",
+    "revision": 2,
+    "status": "open",
+    "issuer": "Test Bank",
+    "kind": "travel",
+    "aliases": [
+     "TT",
+     "Travel Plus"
+    ],
+    "annualFeeUsd": 95,
+    "feeChange": {
+     "from": "2027-01-24",
+     "annualFeeUsd": 150
+    },
+    "perks": [
+     "$100 hotel credit each year",
+     "No foreign transaction fee"
+    ],
+    "unscored": [
+     {
+      "text": "5x on Lyft rides",
+      "until": "2027-09-30"
+     },
+     {
+      "text": "10x on an old promo",
+      "until": "2026-01-31"
+     },
+     {
+      "text": "3x on cruises",
+      "from": "2027-02-01"
+     }
+    ],
+    "source": {
+     "url": "https://example.com/travel",
+     "checkedOn": "2026-12-10",
+     "kind": "issuer"
+    },
+    "art": {
+     "color": "#1A4C8B",
+     "color2": "#0E2A4F",
+     "text": "#FFFFFF"
+    },
+    "replaces": [
+     "test-travel-old"
+    ],
+    "card": {
+     "name": "Test Travel Card",
+     "shortCode": "TT",
+     "color": "#1A4C8B",
+     "network": "visa",
+     "currency": "pts",
+     "foreignFeePct": 0,
+     "baseRate": 1,
+     "note": "Test card.",
+     "rules": [
+      {
+       "category": "restaurant",
+       "rate": 3,
+       "note": "Includes delivery."
+      },
+      {
+       "category": "chase_travel",
+       "rate": 5
+      },
+      {
+       "category": "us_supermarket",
+       "rate": 4,
+       "capUsdPerYear": 25000,
+       "usOnly": true
+      },
+      {
+       "category": "gas",
+       "rate": 2,
+       "from": "2027-01-24"
+      },
+      {
+       "category": "streaming",
+       "rate": 2,
+       "until": "2026-12-31",
+       "verify": true
+      }
+     ]
+    }
+   },
+   {
+    "catalogId": "test-choice",
+    "revision": 1,
+    "status": "open",
+    "issuer": "Test Bank",
+    "kind": "cash",
+    "annualFeeUsd": 0,
+    "verify": [
+     "network"
+    ],
+    "source": {
+     "url": "https://example.com/choice",
+     "checkedOn": "2026-08-01",
+     "kind": "mixed"
+    },
+    "art": {
+     "color": "#C41230",
+     "color2": "#7A0B1E",
+     "text": "#FFFFFF"
+    },
+    "card": {
+     "name": "Test Choice Cash",
+     "network": "visa",
+     "currency": "bank_cash",
+     "foreignFeePct": 3,
+     "baseRate": 1,
+     "rules": [
+      {
+       "category": "us_supermarket",
+       "rate": 2,
+       "capUsdPerYear": 2500,
+       "capPeriod": "quarter",
+       "capGroup": "q"
+      },
+      {
+       "category": "wholesale_club",
+       "rate": 2,
+       "capUsdPerYear": 2500,
+       "capPeriod": "quarter",
+       "capGroup": "q"
+      }
+     ]
+    },
+    "options": [
+     {
+      "id": "choice",
+      "question": "Which 3% category did you choose?",
+      "pick": 1,
+      "default": [
+       "dining"
+      ],
+      "choices": [
+       {
+        "id": "dining",
+        "label": "Dining",
+        "addRules": [
+         {
+          "category": "restaurant",
+          "rate": 3,
+          "capUsdPerYear": 2500,
+          "capPeriod": "quarter",
+          "capGroup": "q"
+         }
+        ]
+       },
+       {
+        "id": "gas",
+        "label": "Gas and EV charging",
+        "addRules": [
+         {
+          "category": "gas_ev",
+          "rate": 3,
+          "capUsdPerYear": 2500,
+          "capPeriod": "quarter",
+          "capGroup": "q"
+         }
+        ]
+       },
+       {
+        "id": "home",
+        "label": "Home improvement",
+        "unscored": "3% on home improvement"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "catalogId": "test-network",
+    "revision": 1,
+    "status": "closed_to_new",
+    "issuer": "Other Bank",
+    "kind": "cash",
+    "annualFeeUsd": 0,
+    "source": {
+     "url": "https://example.com/network",
+     "checkedOn": "2026-12-10",
+     "kind": "issuer"
+    },
+    "art": {
+     "color": "#222222",
+     "color2": "#555555",
+     "text": "#FFFFFF"
+    },
+    "card": {
+     "name": "Test Network Cash",
+     "network": "mastercard",
+     "currency": "cash",
+     "foreignFeePct": 0,
+     "baseRate": 1,
+     "rules": [
+      {
+       "category": "drugstore",
+       "rate": 3
+      }
+     ]
+    },
+    "options": [
+     {
+      "id": "network",
+      "question": "Which network logo is on your card?",
+      "pick": 1,
+      "default": [
+       "mastercard"
+      ],
+      "choices": [
+       {
+        "id": "mastercard",
+        "label": "Mastercard",
+        "set": {
+         "network": "mastercard"
+        }
+       },
+       {
+        "id": "discover",
+        "label": "Discover",
+        "set": {
+         "network": "discover"
+        }
+       }
+      ]
+     },
+     {
+      "id": "pay",
+      "question": "How do you usually pay with it?",
+      "pick": 1,
+      "default": [
+       "phone"
+      ],
+      "choices": [
+       {
+        "id": "phone",
+        "label": "Phone wallet",
+        "set": {
+         "baseRate": 2
+        }
+       },
+       {
+        "id": "card",
+        "label": "Plastic card",
+        "set": {
+         "baseRate": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "catalogId": "test-rotating",
+    "revision": 1,
+    "status": "open",
+    "issuer": "Other Bank",
+    "kind": "cash",
+    "annualFeeUsd": 0,
+    "source": {
+     "url": "https://example.com/rotating",
+     "checkedOn": "2026-12-10",
+     "kind": "issuer"
+    },
+    "art": {
+     "color": "#FF6000",
+     "color2": "#B34300",
+     "text": "#000000"
+    },
+    "card": {
+     "name": "Test Rotating Cash",
+     "network": "discover",
+     "currency": "cash",
+     "foreignFeePct": 0,
+     "baseRate": 1,
+     "rules": []
+    },
+    "quarters": [
+     {
+      "id": "2026-q4",
+      "label": "Oct–Dec 2026",
+      "from": "2026-10-01",
+      "until": "2026-12-31",
+      "text": "Grocery stores and restaurants",
+      "activateBy": "2026-12-14",
+      "rules": [
+       {
+        "category": "us_supermarket",
+        "rate": 5,
+        "capUsdPerYear": 1500,
+        "capPeriod": "quarter",
+        "capGroup": "q2026-4"
+       },
+       {
+        "category": "restaurant",
+        "rate": 5,
+        "capUsdPerYear": 1500,
+        "capPeriod": "quarter",
+        "capGroup": "q2026-4"
+       }
+      ]
+     },
+     {
+      "id": "2027-q1",
+      "label": "Jan–Mar 2027",
+      "from": "2027-01-01",
+      "until": "2027-03-31",
+      "text": "Streaming and department stores",
+      "rules": [
+       {
+        "category": "streaming",
+        "rate": 5,
+        "capUsdPerYear": 1500,
+        "capPeriod": "quarter",
+        "capGroup": "q2027-1",
+        "verify": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "catalogId": "test-airline",
+    "revision": 1,
+    "status": "open",
+    "issuer": "Test Bank",
+    "kind": "airline",
+    "annualFeeUsd": 0,
+    "source": {
+     "url": "https://example.com/airline",
+     "checkedOn": "2026-12-10",
+     "kind": "issuer"
+    },
+    "art": {
+     "color": "#003366",
+     "color2": "#C8102E",
+     "text": "#FFFFFF"
+    },
+    "card": {
+     "name": "Test Delta Card",
+     "network": "amex",
+     "currency": "air",
+     "foreignFeePct": 0,
+     "baseRate": 1,
+     "rules": [
+      {
+       "category": "airline_delta",
+       "rate": 2
+      },
+      {
+       "category": "restaurant",
+       "rate": 2
+      }
+     ]
+    },
+    "options": [
+     {
+      "id": "bag",
+      "question": "Rank this card first on Delta for the free checked bag?",
+      "pick": 1,
+      "default": [
+       "yes"
+      ],
+      "choices": [
+       {
+        "id": "yes",
+        "label": "Yes",
+        "addPreferredFor": [
+         {
+          "category": "airline_delta",
+          "reason": "free first checked bag on Delta"
+         }
+        ]
+       },
+       {
+        "id": "no",
+        "label": "No"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "catalogId": "test-old",
+    "revision": 1,
+    "status": "discontinued",
+    "issuer": "Test Bank",
+    "kind": "travel",
+    "annualFeeUsd": 0,
+    "replacedBy": "test-travel",
+    "replacedOn": "2026-06-01",
+    "source": {
+     "url": "https://example.com/old",
+     "checkedOn": "2026-06-01",
+     "kind": "secondary"
+    },
+    "art": {
+     "color": "#777777",
+     "color2": "#444444",
+     "text": "#FFFFFF"
+    },
+    "card": {
+     "name": "Test Legacy Card",
+     "network": "visa",
+     "currency": "pts",
+     "foreignFeePct": 3,
+     "baseRate": 1,
+     "rules": []
+    }
+   },
+   {
+    "catalogId": "test-hotel",
+    "revision": 1,
+    "status": "open",
+    "issuer": "Other Bank",
+    "kind": "hotel",
+    "annualFeeUsd": 0,
+    "source": {
+     "url": "https://example.com/hotel",
+     "checkedOn": "2026-12-10",
+     "kind": "issuer"
+    },
+    "art": {
+     "color": "#5B2C6F",
+     "color2": "#2E1638",
+     "text": "#FFFFFF"
+    },
+    "card": {
+     "name": "Hôtel Café Card",
+     "network": "visa",
+     "currency": "pts",
+     "foreignFeePct": 0,
+     "baseRate": 2,
+     "rules": [
+      {
+       "category": "hotel_marriott",
+       "rate": 6
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

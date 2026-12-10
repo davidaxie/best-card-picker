@@ -27,6 +27,10 @@ enum HereResolver {
 
     static func resolve(model: AppModel = .shared, location: CLLocation? = nil) async -> Result {
         let data = model.data
+        // No card on: say so without looking up where you are.
+        guard data.hasEnabledCards else {
+            return Result(message: "\(AppData.addCardsMessage) Open Card Picker and tap Cards.", source: .none)
+        }
         let loc: CLLocation
         do {
             if let location { loc = location } else { loc = try await LocationService.shared.currentLocation() }
@@ -51,7 +55,7 @@ enum HereResolver {
             }
             let (answer, _) = data.answer(for: nearest)
             guard let answer else {
-                return Result(message: "None of your cards is accepted at \(nearest.name).", source: .none)
+                return Result(message: data.noAnswerText(at: nearest.name), source: .none)
             }
             model.record(answer, placeName: nearest.name)
             return Result(placeName: nearest.name, answer: answer, message: answer.headline, source: .nearby)

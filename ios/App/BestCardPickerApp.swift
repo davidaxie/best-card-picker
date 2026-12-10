@@ -40,9 +40,14 @@ struct BestCardPickerApp: App {
                     model.showHere = true
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active, Shared.defaults.bool(forKey: Shared.pendingHereKey) {
-                        Shared.defaults.set(false, forKey: Shared.pendingHereKey)
-                        model.showHere = true
+                    if phase == .active {
+                        model.rollCapPeriods()   // a new quarter or month clears its cap switches
+                        if Shared.defaults.bool(forKey: Shared.pendingHereKey) {
+                            Shared.defaults.set(false, forKey: Shared.pendingHereKey)
+                            model.showHere = true
+                        }
+                    } else if phase == .background {
+                        model.dismissUndo()   // the Undo buffer lives in memory only (PRD 7.7)
                     }
                 }
                 .task {

@@ -23,12 +23,23 @@ final class AppModel {
     var saveError: String?
     var showHere = false
 
+    enum Tab: Hashable { case pick, map, cards, settings }
+    var selectedTab: Tab = .pick
+    /// The catalog search sheet (Cards > Add a card).
+    var showCatalog = false
+    /// The bundled data/catalog.json.
+    let catalog: CatalogFile
+    /// "Removed Amex Gold. Undo", shown for about 8 seconds (PRD 6.6). Held in
+    /// memory only and dropped when the app goes to the background.
+    private(set) var undoOffer: UndoOffer?
+
     let store: DocumentStore
     let snapshots: SnapshotStore
     private var protectedDataObserver: NSObjectProtocol?
 
-    init(store: DocumentStore? = nil, snapshots: SnapshotStore? = nil) {
-        let testing = ProcessInfo.processInfo.arguments.contains("-uiTesting")
+    init(store: DocumentStore? = nil, snapshots: SnapshotStore? = nil, catalog: CatalogFile? = nil) {
+        let arguments = ProcessInfo.processInfo.arguments
+        let testing = arguments.contains("-uiTesting")
         if testing {
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent("uitest-\(UUID().uuidString)")
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -38,18 +49,27 @@ final class AppModel {
             self.store = store ?? DocumentStore()
             self.snapshots = snapshots ?? SnapshotStore()
         }
+        self.catalog = catalog ?? (testing ? UITestSetup.catalog(arguments) : nil) ?? CatalogFile.bundled ?? CatalogFile()
         let snapshot = self.snapshots.load()
         lastAnswer = snapshot?.lastAnswer
+        let firstLaunch = !FileManager.default.fileExists(atPath: self.store.url.path)
         (data, readOnly) = Self.loadInitial(store: self.store, snapshot: snapshot)
-        if testing, ProcessInfo.processInfo.arguments.contains("-offline") { data.offlineMode = true }
+        if testing { UITestSetup.apply(arguments, to: &data) }
+        let migrated = data.migrate(catalog: self.catalog)
+        let rolled = Self.rollCapPeriods(in: &data)
         if readOnly {
             protectedDataObserver = NotificationCenter.default.addObserver(
                 forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.reloadAfterUnlock() }
             }
-        } else if !FileManager.default.fileExists(atPath: self.store.url.path) {
-            persist()   // first launch: write the bundled defaults
+        } else if firstLaunch || migrated || rolled {
+            persist()   // first launch writes the empty defaults; later ones save the catalog links
+        }
+        // A fresh install starts empty with the catalog search open (PRD Q2).
+        if firstLaunch, data.cardsFile.cards.isEmpty {
+            selectedTab = .cards
+            showCatalog = true
         }
     }
 
@@ -62,10 +82,26 @@ final class AppModel {
     }
 
     private func reloadAfterUnlock() {
-        guard readOnly, let d = store.load() else { return }
+        guard readOnly, var d = store.load() else { return }
+        let migrated = d.migrate(catalog: catalog)
+        let changed = Self.rollCapPeriods(in: &d) || migrated
         data = d
         readOnly = false
-        writeSnapshot()
+        if changed { persist() } else { writeSnapshot() }
+    }
+
+    /// Quarterly and monthly cap switches clear in a new period. Run at launch
+    /// and whenever the app comes to the front.
+    @discardableResult
+    private static func rollCapPeriods(in d: inout AppData) -> Bool {
+        let before = d.capState
+        d.rollCaps(today: Today.string())
+        return d.capState != before
+    }
+
+    func rollCapPeriods() {
+        var d = data
+        if Self.rollCapPeriods(in: &d) { update { $0 = d } }
     }
 
     // MARK: Changes
@@ -111,24 +147,78 @@ final class AppModel {
         data.answer(for: context, likely: likely)
     }
 
-    // MARK: Import, export, reset
+    // MARK: My cards, with Undo
 
-    /// Replace the card rules with an imported cards.json. Cap toggles are kept
-    /// for card ids that still exist.
+    @discardableResult
+    func addFromCatalog(_ entry: CatalogEntry, choices: [String: [String]]?) -> AddedCard {
+        var added: AddedCard?
+        update { added = $0.add(entry, choices: choices, catalog: catalog, today: Today.string()) }
+        guard let added else { preconditionFailure("add always returns a card") }
+        offerUndo("Added \(entry.card.name).") { $0.undoAdd(added) }
+        return added
+    }
+
+    func remove(_ ids: [String], message: String) {
+        var removed = RemovedCards()
+        update { removed = $0.removeCards(ids) }
+        guard !removed.items.isEmpty else { return }
+        offerUndo(message) { $0.restore(removed) }
+    }
+
+    func remove(_ card: Card) { remove([card.id], message: "Removed \(card.name).") }
+
+    func setEnabled(_ card: Card, _ on: Bool) {
+        update { $0.setEnabled(card.id, on) }
+        offerUndo(on ? "Turned on \(card.name)." : "Turned off \(card.name).") { $0.setEnabled(card.id, !on) }
+    }
+
+    /// Settings > Remove all cards (it replaced "Reset cards to defaults").
+    func removeAllCards() {
+        remove(data.cardsFile.cards.map(\.id), message: "Removed all cards.")
+    }
+
+    // MARK: Undo
+
+    struct UndoOffer: Identifiable {
+        let id = UUID()
+        let message: String
+        let undo: @MainActor (inout AppData) -> Void
+    }
+
+    func offerUndo(_ message: String, _ undo: @escaping @MainActor (inout AppData) -> Void) {
+        undoOffer = UndoOffer(message: message, undo: undo)
+        UIAccessibility.post(notification: .announcement, argument: "\(message) Undo is available.")
+    }
+
+    func undo() {
+        guard let offer = undoOffer else { return }
+        undoOffer = nil
+        update(offer.undo)
+    }
+
+    /// Ends the offer; with an id, only if that offer is still the current one.
+    func dismissUndo(_ id: UUID? = nil) {
+        if id == nil || undoOffer?.id == id { undoOffer = nil }
+    }
+
+    // MARK: Import, export
+
+    /// Replace the card rules with an imported cards.json, linking cards to the
+    /// catalog. Cap toggles and Review flags are kept for card ids that still exist.
     func importCards(_ file: CardsFile) {
+        let catalog = self.catalog
         update { d in
             d.cardsFile = file
             let ids = Set(file.cards.map(\.id))
             d.capState = d.capState.filter { ids.contains($0.key) }
+            let review = (d.pendingReview ?? []).filter(ids.contains)
+            d.pendingReview = review.isEmpty ? nil : review
+            d.migrate(catalog: catalog)
         }
     }
 
     func exportCardsData() throws -> Data {
         try JSONCoding.exportCards(data.cardsFile)
-    }
-
-    func resetCardsToDefaults() {
-        update { $0.cardsFile = DefaultData.cardsFile(); $0.capState = [:] }
     }
 
     /// "Clear all data": wipes the Documents file, the snapshot, saved places,
@@ -137,9 +227,41 @@ final class AppModel {
         store.delete()
         snapshots.delete()
         lastAnswer = nil
+        undoOffer = nil
         data = .defaults()
         readOnly = false
         persist()
         Notifications.removeAll()
+    }
+}
+
+/// Launch arguments for UI tests (only read with -uiTesting).
+enum UITestSetup {
+    /// -fixtureCards starts with David's six cards instead of an empty fresh
+    /// install, already linked to the shipped catalog (as on a phone that ran
+    /// an earlier build), so a -catalogBump catalog offers an update;
+    /// -olderRules gives Blue Cash Everyday its pre-catalog gas_ev rule first,
+    /// so linking asks for Review; -offline turns on Offline mode.
+    static func apply(_ arguments: [String], to data: inout AppData) {
+        if arguments.contains("-fixtureCards") { data = .fixture() }
+        if arguments.contains("-olderRules"), let i = data.cardsFile.cards.firstIndex(where: { $0.id == "amex-blue-cash-everyday" }) {
+            for j in data.cardsFile.cards[i].rules.indices where data.cardsFile.cards[i].rules[j].category == "gas" {
+                data.cardsFile.cards[i].rules[j].category = "gas_ev"
+            }
+        }
+        if arguments.contains("-fixtureCards") { data.migrate(catalog: CatalogFile.bundled) }
+        if arguments.contains("-offline") { data.offlineMode = true }
+    }
+
+    /// -catalogBump <catalogId>: a test catalog where that card has a newer
+    /// revision paying 1 more on its first rule, for the Update flow.
+    static func catalog(_ arguments: [String]) -> CatalogFile? {
+        guard let flag = arguments.firstIndex(of: "-catalogBump"), arguments.indices.contains(flag + 1),
+              var catalog = CatalogFile.bundled,
+              let i = catalog.cards.firstIndex(where: { $0.catalogId == arguments[flag + 1] }),
+              !catalog.cards[i].card.rules.isEmpty else { return nil }
+        catalog.cards[i].revision += 1
+        catalog.cards[i].card.rules[0].rate += 1
+        return catalog
     }
 }

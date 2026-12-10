@@ -1,0 +1,309 @@
+import PassKit
+import SwiftUI
+import BestCardEngine
+import CardPickerCore
+
+/// Cards > Add a card (PRD 6.2): search the catalog by name, issuer or
+/// nickname, browse by issuer, filter, open a card's preview and add it.
+/// After Add the same sheet becomes "I just got this card" (PRD 6.5).
+struct CatalogSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var filters: Set<Catalog.Filter> = []
+    @State private var added: AddedCard?
+    @State private var custom: Card?
+
+    var body: some View {
+        if let added {
+            JustGotItView(added: added) { dismiss() }
+        } else {
+            NavigationStack {
+                List {
+                    Section { filterChips }
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                    let results = Catalog.search(model.catalog, query: query, filters: Array(filters))
+                    if results.isEmpty {
+                        Text(query.isEmpty ? "No catalog card has all of these." : "No catalog card matches “\(query)”.")
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("catalogNoMatch")
+                    } else if Catalog.searchWords(query).isEmpty {
+                        ForEach(Self.byIssuer(results), id: \.issuer) { group in
+                            Section(group.issuer) { ForEach(group.entries) { row($0) } }
+                        }
+                    } else {
+                        Section { ForEach(results) { row($0) } }
+                    }
+                    Section {
+                        Button("Can't find your card? Create a custom card") {
+                            custom = Card(id: "card-\(Int(Date().timeIntervalSince1970))", name: "New card", network: "visa",
+                                          currency: "cash", foreignFeePct: 0, baseRate: 1, rules: [])
+                        }
+                        .accessibilityIdentifier("createCustomCard")
+                    } footer: {
+                        Text("Card catalog from \(Catalog.dateText(model.catalog.updated)). Card terms change; your card agreement wins.")
+                    }
+                }
+                .listSectionSpacing(.compact)
+                .contentMargins(.top, 4, for: .scrollContent)   // the chips sit right under the search field
+                .navigationTitle("Add a card")
+                .navigationBarTitleDisplayMode(.inline)
+                .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Card, bank or nickname (CSP, Amex Plat)")
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .navigationDestination(for: CardRoute.self) { CardDetailView(route: $0) { added = $0 } }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                }
+                .sheet(item: $custom) { card in
+                    CardEditor(card: card) { dismiss() }
+                }
+            }
+        }
+    }
+
+    private var filterChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(Catalog.Filter.allCases, id: \.self) { filter in
+                    let on = filters.contains(filter)
+                    Button {
+                        if on { filters.remove(filter) } else { filters.insert(filter) }
+                    } label: {
+                        Text(Self.label(filter))
+                            .font(.subheadline.weight(.medium))
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .foregroundStyle(on ? Color.white : Color.primary)
+                            // A fill, not a background colour: it shows on the grouped list's grey too.
+                            .background(on ? Color.accentColor : Color(.tertiarySystemFill), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .accessibilityIdentifier("filter-\(filter.rawValue)")
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 4)
+        }
+    }
+
+    private func row(_ entry: CatalogEntry) -> some View {
+        NavigationLink(value: CardRoute.catalog(entry.catalogId)) {
+            CatalogRow(entry: entry, aliasMatch: Catalog.aliasMatch(entry, query: query))
+        }
+        .accessibilityIdentifier("catalog-\(entry.catalogId)")
+    }
+
+    static func label(_ filter: Catalog.Filter) -> String {
+        switch filter {
+        case .noAnnualFee: "No annual fee"
+        case .noForeignFee: "No foreign fee"
+        case .cash: "Cash back"
+        case .travel: "Travel"
+        case .airline: "Airline"
+        case .hotel: "Hotel"
+        }
+    }
+
+    /// Issuers in catalog order (most common cards first, PRD 6.2).
+    static func byIssuer(_ entries: [CatalogEntry]) -> [(issuer: String, entries: [CatalogEntry])] {
+        var groups: [(issuer: String, entries: [CatalogEntry])] = []
+        for e in entries {
+            if let i = groups.firstIndex(where: { $0.issuer == e.issuer }) { groups[i].entries.append(e) } else { groups.append((e.issuer, [e])) }
+        }
+        return groups
+    }
+}
+
+/// A catalog search result: face, name, issuer and fee, top earn lines.
+struct CatalogRow: View {
+    @Environment(AppModel.self) private var model
+    let entry: CatalogEntry
+    var aliasMatch: String?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            CardFace(art: .of(entry))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.card.name).font(.subheadline.weight(.semibold))
+                Text("\(entry.issuer) · \(Catalog.feeText(entry))").font(.caption).foregroundStyle(.secondary)
+                Text(Catalog.earnSummary(Catalog.instantiate(entry), date: Today.string())).font(.caption)
+                if let aliasMatch {
+                    Text("Matches “\(aliasMatch)”").font(.caption2).foregroundStyle(.secondary)
+                }
+                if let status = Catalog.statusText(entry, catalog: model.catalog) {
+                    Text(status).font(.caption2.weight(.semibold)).foregroundStyle(.orange)
+                }
+            }
+            Spacer(minLength: 0)
+            if model.data.cardsFile.cards.contains(where: { $0.catalogId == entry.catalogId }) {
+                Label("In My cards", systemImage: "checkmark.circle.fill")
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(.green)
+                    .accessibilityIdentifier("inMyCards")
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Plain-words facts shared by the catalog row and the card screen.
+/// Right after Add (PRD 6.5): optional nickname, last digits, a card it
+/// replaces, the value of a new rewards currency, and Open Wallet. The card is
+/// already saved, so Done always works.
+struct JustGotItView: View {
+    @Environment(AppModel.self) private var model
+    let added: AddedCard
+    let onDone: () -> Void
+
+    @State private var nickname = ""
+    @State private var lastDigits = ""
+    @State private var replaces: String?
+    @State private var removeOld = false
+    @State private var pointValues: [String: Double] = [:]
+    @State private var problem: String?
+    @State private var undoId: UUID?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    CardFace(art: .of(added.card, catalog: model.catalog), size: .full)
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                    if let offer = model.undoOffer, offer.id == undoId {
+                        HStack {
+                            Text("Added to My cards.")
+                            Spacer()
+                            Button("Undo") {
+                                model.undo()
+                                onDone()
+                            }
+                            .accessibilityIdentifier("undoAdd")
+                        }
+                    }
+                }
+                ForEach(promptedCurrencies, id: \.self) { currency in
+                    pointValueSection(currency)
+                }
+                Section {
+                    TextField("Nickname", text: $nickname)
+                        .accessibilityIdentifier("justGotNickname")
+                    TextField("Last 4 or 5 digits (optional)", text: $lastDigits)
+                        .keyboardType(.numberPad)
+                        .accessibilityIdentifier("justGotDigits")
+                } header: { Text("Your card") } footer: {
+                    Text("Only the last digits are stored, never the card number.")
+                }
+                let others = model.data.cardsFile.cards.filter { $0.id != added.card.id }
+                if !others.isEmpty {
+                    Section {
+                        Picker("Replaces", selection: $replaces) {
+                            Text("No").tag(String?.none)
+                            ForEach(others) { Text($0.name).tag(Optional($0.id)) }
+                        }
+                        .accessibilityIdentifier("justGotReplaces")
+                        if replaces != nil {
+                            Picker("Old card", selection: $removeOld) {
+                                Text("Turn it off").tag(false)
+                                Text("Remove it").tag(true)
+                            }
+                            .pickerStyle(.segmented)
+                        }
+                    } header: { Text("Does this replace one of your cards?") } footer: {
+                        Text("For a product change, such as Freedom to Freedom Flex. You can undo it.")
+                    }
+                }
+                if PKPassLibrary.isPassLibraryAvailable() {
+                    Section {
+                        Button { PKPassLibrary().openPaymentSetup() } label: {
+                            Label("Open Wallet to add it to Apple Pay", systemImage: "wallet.pass")
+                        }
+                        .font(.subheadline)
+                        .accessibilityIdentifier("openWallet")
+                    } footer: {
+                        Text("Opens Apple Wallet's own add-card screen. Card Picker sees nothing from it.")
+                    }
+                }
+            }
+            .keyboardDoneButton()
+            .navigationTitle("Just got this card?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { finish() }.accessibilityIdentifier("justGotDone")
+                }
+            }
+            .alert("Can't save the last digits", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
+                Button("OK") {}
+            } message: {
+                Text(problem ?? "")
+            }
+        }
+        .interactiveDismissDisabled(edited)
+        .onAppear {
+            nickname = added.card.name
+            undoId = model.undoOffer?.id
+            for c in promptedCurrencies { pointValues[c] = model.data.cardsFile.pointValuesCents[c] }
+        }
+    }
+
+    /// New currencies worth asking about: everything but plain cash back.
+    private var promptedCurrencies: [String] {
+        added.addedCurrencies.filter { c in c != "cash" || model.catalog.currencies[c]?.tiers != nil }
+    }
+
+    private var edited: Bool {
+        nickname != added.card.name || !lastDigits.isEmpty || replaces != nil
+            || promptedCurrencies.contains { pointValues[$0] != model.data.cardsFile.pointValuesCents[$0] }
+    }
+
+    @ViewBuilder
+    private func pointValueSection(_ currency: String) -> some View {
+        let info = model.catalog.currencies[currency]
+        let label = info?.label ?? Format.currency(currency)
+        let used = Format.cents(info?.defaultCents ?? 1)
+        Section {
+            if let tiers = info?.tiers {
+                Picker("Rewards tier", selection: Binding(get: { pointValues[currency] ?? tiers[0].cents }, set: { pointValues[currency] = $0 })) {
+                    ForEach(tiers, id: \.label) { Text("\($0.label), \(Format.cents($0.cents))¢").tag($0.cents) }
+                }
+                .accessibilityIdentifier("tier-\(currency)")
+            } else {
+                NumberField(title: "Cents each", value: Binding(get: { pointValues[currency] ?? info?.defaultCents ?? 1 }, set: { pointValues[currency] = $0 }), required: true)
+                    .accessibilityIdentifier("pointValue-\(currency)")
+            }
+        } header: {
+            Text("What's \(label) worth to you?")
+        } footer: {
+            Text(([info?.estimate == true ? "We used \(used)¢ each (estimate)." : "We used \(used)¢ each, the issuer's cash value."] + [info?.note].compactMap { $0 })
+                .joined(separator: " ") + " This value drives every pick; change it any time in Settings.")
+        }
+    }
+
+    private func finish() {
+        var digits: String?
+        switch CardsValidator.checkLastDigitsInput(lastDigits) {
+        case .empty: digits = nil
+        case .digits(let d): digits = d
+        case .invalid(let message):
+            lastDigits = ""   // a pasted card number leaves the screen at once
+            problem = message
+            return
+        }
+        let name = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        let id = added.card.id
+        let values = pointValues.filter { v in v.value.isFinite && v.value >= 0 }
+        model.update { d in
+            if let i = d.cardsFile.cards.firstIndex(where: { $0.id == id }) {
+                if !name.isEmpty { d.cardsFile.cards[i].name = name }
+                d.cardsFile.cards[i].last4 = digits
+            }
+            for (c, v) in values { d.cardsFile.pointValuesCents[c] = v }
+        }
+        if let old = replaces.flatMap(model.data.card) {
+            if removeOld { model.remove(old) } else if old.isEnabled { model.setEnabled(old, false) }
+        }
+        onDone()
+    }
+}

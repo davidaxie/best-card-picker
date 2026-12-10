@@ -139,6 +139,14 @@ public struct CatalogFile: Codable, Equatable, Sendable {
     public var issuerAliases: [String: [String]]?
     public var cards: [CatalogEntry]
 
+    public init(version: Int = 1, updated: String = "", currencies: [String: CatalogCurrency] = [:], issuerAliases: [String: [String]]? = nil, cards: [CatalogEntry] = []) {
+        self.version = version
+        self.updated = updated
+        self.currencies = currencies
+        self.issuerAliases = issuerAliases
+        self.cards = cards
+    }
+
     public func entry(_ catalogId: String?) -> CatalogEntry? {
         guard let catalogId else { return nil }
         return cards.first { $0.catalogId == catalogId }
@@ -517,6 +525,87 @@ public enum Catalog {
 
     public static func networkName(_ network: String) -> String {
         ["visa": "Visa", "mastercard": "Mastercard", "amex": "American Express", "discover": "Discover"][network] ?? network
+    }
+
+    // MARK: Card facts
+
+    /// "No annual fee" or "$95 a year".
+    public static func feeText(_ entry: CatalogEntry) -> String {
+        entry.annualFeeUsd == 0 ? "No annual fee" : "\(usdText(entry.annualFeeUsd)) a year"
+    }
+
+    /// "No longer offered to new applicants", "Became <card> on <date>", or nil for an open card.
+    public static func statusText(_ entry: CatalogEntry, catalog: CatalogFile) -> String? {
+        switch entry.status {
+        case .open: return nil
+        case .closedToNew: return "No longer offered to new applicants"
+        case .discontinued:
+            let next = catalog.entry(entry.replacedBy)?.card.name
+            let when = entry.replacedOn.map { " on \(dateText($0))" } ?? ""
+            return next.map { "Became \($0)\(when)" } ?? "Discontinued\(when)"
+        }
+    }
+
+    /// "Chase · Visa · $795 a year · No foreign fee". An announced fee change still ahead is added in brackets.
+    public static func factsLine(card: Card, entry: CatalogEntry?, today: String) -> String {
+        let issuer = entry?.issuer ?? "Custom card"
+        let network = networkName(card.network)
+        var parts = network == issuer ? [issuer] : [issuer, network] // not "American Express · American Express"
+        if let entry {
+            var fee = feeText(entry)
+            if let change = entry.feeChange, change.from > today {
+                fee += " (\(usdText(change.annualFeeUsd)) from \(dateText(change.from)))"
+            }
+            parts.append(fee)
+        }
+        parts.append(card.foreignFeePct == 0 ? "No foreign fee" : "\(Engine.formatNumber(card.foreignFeePct))% foreign fee")
+        return parts.joined(separator: " · ")
+    }
+
+    static let verifyFieldNames = ["foreignFeePct": "foreign fee", "network": "network", "annualFeeUsd": "annual fee",
+                                   "baseRate": "base rate", "rules": "bonus rates", "currency": "rewards currency"]
+
+    /// "Not confirmed with the issuer: foreign fee, network." for an entry's verify list, or nil.
+    public static func unconfirmedText(_ fields: [String]?) -> String? {
+        guard let fields, !fields.isEmpty else { return nil }
+        return "Not confirmed with the issuer: " + fields.map { verifyFieldNames[$0] ?? $0 }.joined(separator: ", ") + "."
+    }
+
+    /// "chase.com" from "https://creditcards.chase.com/...": the last two labels of the host.
+    public static func siteName(_ url: String) -> String {
+        guard let host = URL(string: url)?.host, !host.isEmpty else { return url }
+        return host.split(separator: ".").suffix(2).joined(separator: ".")
+    }
+
+    /// The entry Add adds: a discontinued card's replacement when the catalog
+    /// has it (PRD 6.2: Aviator Red shows "Became ..." with that card's Add), else the entry itself.
+    public static func addTarget(_ entry: CatalogEntry, catalog: CatalogFile) -> CatalogEntry {
+        guard entry.status == .discontinued, let next = catalog.entry(entry.replacedBy) else { return entry }
+        return next
+    }
+
+    /// "Ranks first on United flights: free checked bag": a perk preference in words.
+    public static func perkText(_ perk: PerkPreference) -> String {
+        "Ranks first \(Categories.phrase(perk.category)): \(perk.reason)"
+    }
+
+    /// The alias a search matched when the card's own name and issuer don't,
+    /// so "aviator" explains why Citi / AAdvantage Platinum Select is listed.
+    public static func aliasMatch(_ entry: CatalogEntry, query: String) -> String? {
+        let q = searchWords(query)
+        guard !q.isEmpty else { return nil }
+        func matches(_ text: String) -> Bool {
+            let words = searchWords(text)
+            return q.allSatisfy { w in words.contains { $0.hasPrefix(w) } }
+        }
+        if matches(entry.card.name + " " + entry.issuer) { return nil }
+        return entry.aliases?.first(where: matches)
+    }
+
+    /// Where the rules came from and when they were checked (PRD 6.3).
+    public static func sourceText(_ entry: CatalogEntry) -> String {
+        let others = entry.source.kind == "issuer" ? "" : " and other sources"
+        return "Rules from \(siteName(entry.source.url))\(others), checked \(dateText(entry.source.checkedOn)). Card terms change; your card agreement wins."
     }
 
     /// "first $1,500 each quarter, shared"; nil without a cap.

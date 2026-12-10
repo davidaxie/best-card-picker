@@ -6,10 +6,11 @@ import pslText from '../../data/public_suffix.dat?raw';
 import type { Card, Category, MerchantsFile } from '../engine';
 import { decide, isCategory, type Decision, type PageInfo } from '../shared/decide';
 import { parsePsl } from '../shared/psl';
-import { loadState, saveState, type Settings, type StoredState } from '../shared/state';
+import { setCapSwitch } from '../engine';
+import { loadState, onInstalledState, saveState, todayString, type Settings, type StoredState } from '../shared/state';
 import type { CheckoutScan } from '../content/detect';
 import type { CardTarget, SavedStatus, SavedTargets } from '../content/saved-cards';
-import { capTogglesFor, type PopupData } from '../shared/view';
+import { capTogglesFor, findCapSwitch, hasEnabledCards, type PopupData } from '../shared/view';
 
 const merchants = merchantsData as MerchantsFile;
 const psl = parsePsl(pslText);
@@ -88,8 +89,10 @@ async function popupData(tabId: number): Promise<PopupData> {
     tab = undefined;
   }
   const url = tab?.url ?? '';
-  if (!/^https?:/i.test(url)) {
-    return { supported: false, settings: state.settings, cardsFile: state.cardsFile } as PopupData;
+  const noCards = !hasEnabledCards(state.cardsFile);
+  if (!/^https?:/i.test(url) || noCards) {
+    if (noCards) await setBadge(tabId, state, undefined);
+    return { supported: /^https?:/i.test(url), noCards, settings: state.settings, cardsFile: state.cardsFile } as PopupData;
   }
   const e = entry(tabId);
   const page: PageInfo = e.page && e.page.url === url ? e.page : { url, title: tab?.title ?? null };
@@ -207,7 +210,7 @@ type Msg =
   | { type: 'popup'; tabId: number }
   | { type: 'setCategory'; tabId: number; domain: string; category: Category | null }
   | { type: 'setForeign'; tabId: number; domain: string; value: boolean | null }
-  | { type: 'setCap'; tabId: number; cardId: string; category: Category; reached: boolean }
+  | { type: 'setCap'; tabId: number; cardId: string; key: string; reached: boolean }
   | { type: 'setSettings'; patch: Partial<Settings> };
 
 async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<unknown> {
@@ -245,11 +248,10 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<u
       return popupData(msg.tabId);
     }
     case 'setCap': {
+      // One switch per cap: a shared quarterly cap writes all its categories, stamped with the quarter.
       const state = await loadState();
-      const capState = JSON.parse(JSON.stringify(state.capState)) as StoredState['capState'];
-      const forCard = (capState[msg.cardId] ??= {});
-      forCard[msg.category] = { ...(forCard[msg.category] ?? {}), reached: msg.reached };
-      await saveState({ capState });
+      const sw = findCapSwitch(state.cardsFile, msg.cardId, msg.key);
+      if (sw) await saveState({ capState: setCapSwitch(state.capState, sw, { reached: msg.reached }, todayString()) });
       return popupData(msg.tabId);
     }
     case 'setSettings':
@@ -290,7 +292,11 @@ chrome.tabs.onUpdated.addListener((tabId, info) => {
   }
 });
 
-chrome.runtime.onInstalled.addListener(() => void removeOldAutoMode().catch(() => undefined));
+chrome.runtime.onInstalled.addListener((details) => {
+  void removeOldAutoMode().catch(() => undefined);
+  // Keeps an older install's cards and links them to the catalog (PRD 7.6).
+  void onInstalledState(details.reason).catch(() => undefined);
+});
 chrome.runtime.onStartup.addListener(() => void removeOldAutoMode().catch(() => undefined));
 
 // Test hook (no network, no data): lets the Playwright suite read the outline state through the extension.

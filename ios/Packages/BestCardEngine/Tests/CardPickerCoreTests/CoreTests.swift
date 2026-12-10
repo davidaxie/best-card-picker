@@ -6,9 +6,9 @@ import BestCardEngine
 
 @Suite("iPhone core")
 struct CoreTests {
-    let data = AppData.defaults()
+    let data = AppData.fixture()
 
-    @Test func defaultsLoadBundledCards() {
+    @Test func fixtureLoadsBundledCards() {
         #expect(data.cardsFile.cards.count == 6)
         #expect(!DefaultData.merchants().isEmpty)
     }
@@ -144,11 +144,14 @@ struct CoreTests {
         #expect(Format.usd(250) == "$250")
         #expect(Format.usd(1500.5) == "$1,500.5")
         #expect(Format.usd(999.9999) == "$1,000")
+        // The catalog's label first, then the built-in table, then the key as words.
         #expect(Format.currency("cash") == "Cash back")
-        #expect(Format.currency("chase_ur") == "Chase Ultimate Rewards")
-        #expect(Format.currency("amex_mr") == "Amex Membership Rewards")
-        #expect(Format.currency("united_miles") == "United miles")
-        #expect(Format.currency("aa_miles") == "American AAdvantage miles")
+        #expect(Format.currency("chase_ur") == "Chase Ultimate Rewards points")
+        #expect(Format.currency("delta_skymiles") == "Delta SkyMiles")
+        #expect(Format.currency("chase_ur", catalog: nil) == "Chase Ultimate Rewards")
+        #expect(Format.currency("amex_mr", catalog: nil) == "Amex Membership Rewards")
+        #expect(Format.currency("united_miles", catalog: nil) == "United miles")
+        #expect(Format.currency("aa_miles", catalog: nil) == "American AAdvantage miles")
         #expect(Format.currency("citi_ty") == "Citi ty")
         #expect(Format.usd(50_000_000) == "$50000k")
         // Every currency in the bundled rules has a name.

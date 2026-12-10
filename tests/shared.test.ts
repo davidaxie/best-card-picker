@@ -9,8 +9,8 @@ import { countryFromHost, currencyFromText, isForeignLang } from '../src/shared/
 import { categoryFromHints } from '../src/shared/hints';
 import { exportCardsJson, importCardsJson } from '../src/shared/io';
 import { parsePsl, publicSuffix, registrableDomain } from '../src/shared/psl';
-import { defaultState } from '../src/shared/state';
-import { blankNumberErrors, capTogglesFor, CATEGORY_OPTIONS, categoryInSentence, CURRENCY_NAMES, currencyLabel, fmtUsd, parseNumberInput } from '../src/shared/view';
+import { defaultState, fixtureCardsFile, type StoredState } from '../src/shared/state';
+import { ADD_CARDS_MESSAGE, blankNumberErrors, capTogglesFor, CATEGORY_OPTIONS, categoryInSentence, CURRENCY_NAMES, currencyLabel, fmtUsd, hasEnabledCards, parseNumberInput } from '../src/shared/view';
 
 const psl = parsePsl(readFileSync(resolve(__dirname, '../data/public_suffix.dat'), 'utf8'));
 const merchants = merchantsData as MerchantsFile;
@@ -67,15 +67,20 @@ describe('page hints', () => {
   });
 });
 
+/** David's six cards (data/cards.json): what the decide tests have always used. A fresh install starts empty. */
+function fixtureState(): StoredState {
+  return { ...defaultState('2026-12-10'), cardsFile: fixtureCardsFile() };
+}
+
 describe('decide', () => {
-  const state = defaultState();
+  const state = fixtureState();
   it('merchant map', () => {
     const d = decide(state, merchants, psl, { url: 'https://www.amazon.com/checkout' });
     expect(d).toMatchObject({ domain: 'amazon.com', category: 'amazon', categorySource: 'merchant', needsAsk: false, foreign: false });
     expect(d.recommendation.cardId).toBe('amex-blue-cash-everyday');
   });
   it('saved choice beats the merchant map', () => {
-    const s = { ...defaultState(), siteCategories: { 'amazon.com': 'restaurant' as const } };
+    const s = { ...fixtureState(), siteCategories: { 'amazon.com': 'restaurant' as const } };
     const d = decide(s, merchants, psl, { url: 'https://smile.amazon.com/x' });
     expect(d.categorySource).toBe('saved');
     expect(d.recommendation.cardId).toBe('amex-gold');
@@ -97,28 +102,44 @@ describe('decide', () => {
     expect(d.recommendation.warnings.map((w) => w.code)).toContain('foreign_fees');
   });
   it('per-site foreign override wins', () => {
-    const s = { ...defaultState(), siteForeign: { 'example-shop.co.uk': false } };
+    const s = { ...fixtureState(), siteForeign: { 'example-shop.co.uk': false } };
     expect(decide(s, merchants, psl, { url: 'https://www.example-shop.co.uk/checkout', lang: 'en-GB' }).foreign).toBe(false);
   });
   it('uses cap state and tie setting', () => {
-    const s = { ...defaultState(), capState: { 'amex-blue-cash-everyday': { us_online_retail: { reached: true } } } };
+    const s = { ...fixtureState(), capState: { 'amex-blue-cash-everyday': { us_online_retail: { reached: true } } } };
     expect(decide(s, merchants, psl, { url: 'https://www.amazon.com/' }).recommendation.cardId).toBe('chase-freedom-unlimited');
-    const t = defaultState();
+    const t = fixtureState();
     t.settings.preferCashOnTie = false;
     expect(decide(t, merchants, psl, { url: 'https://www.amazon.com/' }).recommendation.cardId).toBe('chase-freedom-unlimited');
   });
   it('cap toggles for the rules in play', () => {
-    const toggles = capTogglesFor(defaultState(), 'us_online_retail');
+    const toggles = capTogglesFor(fixtureState(), 'us_online_retail');
     expect(toggles).toEqual([
-      { cardId: 'amex-blue-cash-everyday', cardName: 'Amex Blue Cash Everyday', category: 'us_online_retail', capUsd: 6000, reached: false, usedUsd: null },
+      { cardId: 'amex-blue-cash-everyday', key: 'us_online_retail', title: 'BCE US online retail', detail: '$6k a year at 3%', reached: false },
     ]);
-    expect(capTogglesFor(defaultState(), 'airline_united')).toEqual([]);
+    expect(capTogglesFor(fixtureState(), 'airline_united')).toEqual([]);
+    const reached = { ...fixtureState(), capState: { 'amex-blue-cash-everyday': { us_online_retail: { reached: true } } } };
+    expect(capTogglesFor(reached, 'us_online_retail')[0]!.reached).toBe(true);
+    // A turned-off card's caps aren't in play.
+    const off = fixtureState();
+    off.cardsFile.cards.find((c) => c.id === 'amex-blue-cash-everyday')!.enabled = false;
+    expect(capTogglesFor(off, 'us_online_retail')).toEqual([]);
+  });
+  it('a fresh install has no cards, and says so instead of "no accepted card"', () => {
+    const fresh = defaultState('2026-12-10');
+    expect(fresh.cardsFile.cards).toEqual([]);
+    expect(hasEnabledCards(fresh.cardsFile)).toBe(false);
+    expect(ADD_CARDS_MESSAGE).toBe('Add your cards to get answers.');
+    expect(decide(fresh, merchants, psl, { url: 'https://www.amazon.com/' }).recommendation.cardId).toBeNull();
+    const allOff = fixtureState();
+    for (const c of allOff.cardsFile.cards) c.enabled = false;
+    expect(hasEnabledCards(allOff.cardsFile)).toBe(false);
   });
 });
 
 describe('import and export', () => {
   it('export then import changes nothing', () => {
-    const original = defaultState().cardsFile;
+    const original = fixtureState().cardsFile;
     const text = exportCardsJson(original);
     const back = importCardsJson(text);
     expect(back.ok).toBe(true);
@@ -139,7 +160,7 @@ describe('card editor numbers', () => {
     expect(parseNumberInput('2.7')).toBe(2.7);
   });
   it('refuses to save a blank fee or base rate, with the iPhone messages', () => {
-    const cards = structuredClone(defaultState().cardsFile.cards);
+    const cards = structuredClone(fixtureState().cardsFile.cards);
     expect(blankNumberErrors(cards)).toEqual([]);
     cards[2]!.foreignFeePct = parseNumberInput('');
     cards[0]!.baseRate = NaN;
@@ -195,12 +216,14 @@ describe('display text', () => {
   });
 
   it('names reward currencies', () => {
-    // Same table as CoreTests.displayFormats in the iPhone app.
+    // Same table as CoreTests.displayFormats in the iPhone app: the catalog's label first.
     expect(currencyLabel('cash')).toBe('Cash back');
-    expect(currencyLabel('chase_ur')).toBe('Chase Ultimate Rewards');
-    expect(currencyLabel('amex_mr')).toBe('Amex Membership Rewards');
-    expect(currencyLabel('united_miles')).toBe('United miles');
-    expect(currencyLabel('aa_miles')).toBe('American AAdvantage miles');
+    expect(currencyLabel('chase_ur')).toBe('Chase Ultimate Rewards points');
+    expect(currencyLabel('delta_skymiles')).toBe('Delta SkyMiles');
+    expect(currencyLabel('chase_ur', null)).toBe('Chase Ultimate Rewards');
+    expect(currencyLabel('amex_mr', null)).toBe('Amex Membership Rewards');
+    expect(currencyLabel('united_miles', null)).toBe('United miles');
+    expect(currencyLabel('aa_miles', null)).toBe('American AAdvantage miles');
     expect(currencyLabel('citi_ty')).toBe('Citi ty');
   });
 

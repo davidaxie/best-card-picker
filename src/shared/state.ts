@@ -1,6 +1,8 @@
 // Everything the extension stores. chrome.storage.local only (never sync).
-import defaultCards from '../../data/cards.json';
+import fixtureCards from '../../data/cards.json';
+import { linkCatalog, rollCapPeriods, type CatalogFile } from '../engine';
 import type { CapState, CardsFile, Category } from '../engine';
+import { BUNDLED_CATALOG } from './catalog';
 
 export interface Settings {
   /** Pause switch: no badge and no outline. */
@@ -22,26 +24,73 @@ export interface StoredState {
    * in an export (unless the user ticks the box) or in anything that copies the rules file.
    */
   last4: Record<string, string>;
+  /**
+   * Cards whose stored rules differed from the catalog when they were linked:
+   * they show "Your rules differ from the catalog. Review" (PRD 7.6).
+   */
+  pendingReview: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = { paused: false, preferCashOnTie: true };
 
-export function defaultCardsFile(): CardsFile {
-  return JSON.parse(JSON.stringify(defaultCards)) as CardsFile;
+/** Today in the device's time zone, YYYY-MM-DD: the date dated rules and cap periods use. */
+export function todayString(d: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export function defaultState(): StoredState {
+/** A fresh install: no cards yet (PRD Q2), and cash back worth 1 cent. */
+export function emptyCardsFile(today: string = todayString()): CardsFile {
+  return { version: 1, updated: today, pointValuesCents: { cash: 1 }, cards: [] };
+}
+
+/** David's six cards (data/cards.json): the golden-test fixture, and what installs from before the catalog used. */
+export function fixtureCardsFile(): CardsFile {
+  return JSON.parse(JSON.stringify(fixtureCards)) as CardsFile;
+}
+
+export function defaultState(today: string = todayString()): StoredState {
   return {
-    cardsFile: defaultCardsFile(),
+    cardsFile: emptyCardsFile(today),
     siteCategories: {},
     siteForeign: {},
     capState: {},
     settings: { ...DEFAULT_SETTINGS },
     last4: {},
+    pendingReview: [],
   };
 }
 
-export const STATE_KEYS = ['cardsFile', 'siteCategories', 'siteForeign', 'capState', 'settings', 'last4'] as const;
+export const STATE_KEYS = ['cardsFile', 'siteCategories', 'siteForeign', 'capState', 'settings', 'last4', 'pendingReview'] as const;
+
+/** Keys a migration may rewrite. */
+type MigratedKeys = 'cardsFile' | 'siteCategories' | 'capState' | 'pendingReview';
+
+/**
+ * Brings stored data up to date with the catalog, the same steps as
+ * AppData.migrate and the cap roll on the iPhone:
+ * - cards from before the catalog link to their entry; one whose rules differ
+ *   waits for Review;
+ * - per-site choices of the old umbrella "gas_ev" become "gas";
+ * - quarterly and monthly cap switches from an earlier period clear.
+ * Pure. Returns only the keys that changed.
+ */
+export function migrateState(state: StoredState, catalog: CatalogFile, today: string): Partial<Pick<StoredState, MigratedKeys>> {
+  const out: Partial<Pick<StoredState, MigratedKeys>> = {};
+  const link = linkCatalog(state.cardsFile, catalog);
+  if (link.linked.length) {
+    out.cardsFile = link.file;
+    const review = [...state.pendingReview];
+    for (const l of link.linked) if (l.differs && !review.includes(l.cardId)) review.push(l.cardId);
+    if (review.length !== state.pendingReview.length) out.pendingReview = review;
+  }
+  if (Object.values(state.siteCategories).includes('gas_ev')) {
+    out.siteCategories = Object.fromEntries(Object.entries(state.siteCategories).map(([d, c]) => [d, c === 'gas_ev' ? 'gas' : c]));
+  }
+  const capState = rollCapPeriods(state.capState, (out.cardsFile ?? state.cardsFile).cards, today);
+  if (capState !== state.capState) out.capState = capState;
+  return out;
+}
 
 /** 4 digits, or 5 (Amex shows a 5-digit ending on its own site). The key stays named last4. */
 export const LAST4_RE = /^\d{4,5}$/;
@@ -86,9 +135,10 @@ export function splitLast4(file: CardsFile): { cardsFile: CardsFile; last4: Reco
   return { cardsFile: copy, last4 };
 }
 
-export async function loadState(): Promise<StoredState> {
+/** Reads everything, and saves any migration it needed (older last-digits storage, catalog links, cap periods). */
+export async function loadState(catalog: CatalogFile = BUNDLED_CATALOG, today: string = todayString()): Promise<StoredState> {
   const raw = (await chrome.storage.local.get([...STATE_KEYS])) as Partial<StoredState>;
-  const d = defaultState();
+  const d = defaultState(today);
   let cardsFile = raw.cardsFile ?? d.cardsFile;
   let last4 = cleanLast4(raw.last4);
   if (cardsFile.cards.some((c) => c.last4 !== undefined)) {
@@ -98,14 +148,32 @@ export async function loadState(): Promise<StoredState> {
     last4 = { ...split.last4, ...last4 };
     await chrome.storage.local.set({ cardsFile, last4 });
   }
-  return {
+  const state: StoredState = {
     cardsFile,
     siteCategories: raw.siteCategories ?? {},
     siteForeign: raw.siteForeign ?? {},
     capState: raw.capState ?? {},
     settings: { paused: raw.settings?.paused ?? DEFAULT_SETTINGS.paused, preferCashOnTie: raw.settings?.preferCashOnTie ?? DEFAULT_SETTINGS.preferCashOnTie },
     last4,
+    pendingReview: Array.isArray(raw.pendingReview) ? raw.pendingReview.filter((id) => typeof id === 'string') : [],
   };
+  const migrated = migrateState(state, catalog, today);
+  if (Object.keys(migrated).length) await chrome.storage.local.set(migrated);
+  return { ...state, ...migrated };
+}
+
+/**
+ * chrome.runtime.onInstalled. An update from a build before the catalog that
+ * never saved its cards was using the bundled six (data/cards.json): those are
+ * stored now, so the empty fresh-install default doesn't take them away. Then
+ * loadState links them to the catalog. A new install starts empty.
+ */
+export async function onInstalledState(reason: string): Promise<void> {
+  if (reason === 'update') {
+    const { cardsFile } = (await chrome.storage.local.get('cardsFile')) as { cardsFile?: CardsFile };
+    if (!cardsFile) await chrome.storage.local.set({ cardsFile: fixtureCardsFile() });
+  }
+  await loadState();
 }
 
 export async function saveState(patch: Partial<StoredState>): Promise<void> {

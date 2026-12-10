@@ -11,14 +11,17 @@
 		0E32AD419487EA8B9417FB27 /* BestCardWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C23148C4EC06645032AB9058 /* BestCardWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		195041CC83E4F05BB85FA6F7 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6165665FD834314EDA45A227 /* RootView.swift */; };
 		19A5A411A7767819CE33B7BF /* NearbyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4991D14E1C127F26B828801E /* NearbyView.swift */; };
+		2354101ADDBB9FEF3D757630 /* CatalogViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC850F8E9AF6390EC95030E4 /* CatalogViews.swift */; };
 		286C4174061F5CB3807C0BCD /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3F48167AB1A155393006329A /* SwiftUI.framework */; };
 		37921A3D704B0112BC955ED1 /* CardPickerCore in Frameworks */ = {isa = PBXBuildFile; productRef = A80217822E45C6147B1C02AF /* CardPickerCore */; };
 		3C665FBE879077F9D9205A17 /* NearbySearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF608E7F855FB9AA108ECA72 /* NearbySearch.swift */; };
+		3C6807DA7D9049228A553678 /* CardDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DBD8FDF68BF58656B958A56 /* CardDetailView.swift */; };
 		3CBCA0F657A1D653216AFFE0 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52AE9FAAB25E558627F97999 /* LocationService.swift */; };
 		3FC637F8F9246E511D84F6D8 /* BestCardEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 4F0E8F20BAB39F65820E2018 /* BestCardEngine */; };
 		50B77474F281FB4FA21A4B04 /* HereResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7865C9C46BB26B1AA04DF322 /* HereResolver.swift */; };
 		54ABF2E8F6164B82974675D2 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF466A38B137B86BFB164DE4 /* Notifications.swift */; };
 		54EFC607434D3A70388059E7 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 99EB3222139D1B3425C4F739 /* WidgetKit.framework */; };
+		59BE65ECB63B14F4E16AD926 /* CardEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7600C3A2E4FC2ABDE65C542C /* CardEditor.swift */; };
 		5BA59756C00AD98F03E75D70 /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65059BE5CF082F6FF08EC0F6 /* SharedConstants.swift */; };
 		5C838DD73FE8676A3CE494F1 /* KeyboardDone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D25DF0E2DFF566D448053 /* KeyboardDone.swift */; };
 		5F044E221DC46186A7DFA87A /* BestCardPickerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D444DCD929D8646557CFC082 /* BestCardPickerApp.swift */; };
@@ -30,6 +33,7 @@
 		A240ABF69BF2F1EC3245BA35 /* GridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 714AB7D514C20C3DBB566090 /* GridView.swift */; };
 		ABC27BF12AD8B79E1179272B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DECADA78912DAEE90A8D9CC1 /* SettingsView.swift */; };
 		ACC0752302BAE1587F1EA9B1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3916C8471950A140B76A2DB0 /* Assets.xcassets */; };
+		AF092C410A8B51F51E151283 /* CardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9413E84136991F85C2DB7A9 /* CardFace.swift */; };
 		BC37B505F0976F22D5A065BF /* BestCardWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94678ED3EB049C7D2181EBBD /* BestCardWidget.swift */; };
 		C02162B3F44D0192BF58C7E9 /* OpenHereIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7082F6ADD77665FB8B0D81AE /* OpenHereIntent.swift */; };
 		C73872E336838124F0E930BF /* UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7364A851687AC9EFCC7D5817 /* UITests.swift */; };
@@ -96,8 +100,10 @@
 		7082F6ADD77665FB8B0D81AE /* OpenHereIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenHereIntent.swift; sourceTree = "<group>"; };
 		714AB7D514C20C3DBB566090 /* GridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridView.swift; sourceTree = "<group>"; };
 		7364A851687AC9EFCC7D5817 /* UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITests.swift; sourceTree = "<group>"; };
+		7600C3A2E4FC2ABDE65C542C /* CardEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardEditor.swift; sourceTree = "<group>"; };
 		7865C9C46BB26B1AA04DF322 /* HereResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HereResolver.swift; sourceTree = "<group>"; };
 		88A64CEA107756636F59A641 /* BestCardPicker.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BestCardPicker.entitlements; sourceTree = "<group>"; };
+		8DBD8FDF68BF58656B958A56 /* CardDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailView.swift; sourceTree = "<group>"; };
 		94678ED3EB049C7D2181EBBD /* BestCardWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BestCardWidget.swift; sourceTree = "<group>"; };
 		99EB3222139D1B3425C4F739 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		A272C23668629B5271858555 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
@@ -112,8 +118,10 @@
 		E6F0340622F50452053185F9 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		E7B1BAA9CD005009DAF64E0F /* PlaceMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceMonitor.swift; sourceTree = "<group>"; };
 		EB9FC8F1E261ADDA7DFBEB70 /* SavedPlacesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedPlacesView.swift; sourceTree = "<group>"; };
+		F9413E84136991F85C2DB7A9 /* CardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardFace.swift; sourceTree = "<group>"; };
+		FC850F8E9AF6390EC95030E4 /* CatalogViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogViews.swift; sourceTree = "<group>"; };
 		FD55FFE03D574AC93BD49A05 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		"TEMP_707FA26D-DDB4-427C-BDC9-1B3327D580F9" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_72EF1338-6965-4E47-8F2F-0A2D197A49FC" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -160,7 +168,11 @@
 		1259E32CA993B5A769B32339 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				8DBD8FDF68BF58656B958A56 /* CardDetailView.swift */,
+				7600C3A2E4FC2ABDE65C542C /* CardEditor.swift */,
+				F9413E84136991F85C2DB7A9 /* CardFace.swift */,
 				C9A374602F9906713F574BA3 /* CardsView.swift */,
+				FC850F8E9AF6390EC95030E4 /* CatalogViews.swift */,
 				714AB7D514C20C3DBB566090 /* GridView.swift */,
 				544D25DF0E2DFF566D448053 /* KeyboardDone.swift */,
 				4991D14E1C127F26B828801E /* NearbyView.swift */,
@@ -267,10 +279,10 @@
 			path = Packages;
 			sourceTree = "<group>";
 		};
-		"TEMP_55F6CDC4-BEF3-4B14-B3D4-707FA6AD91FD" /* ios */ = {
+		"TEMP_6680205D-ED76-40B1-A27E-9BDEFC599442" /* ios */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_707FA26D-DDB4-427C-BDC9-1B3327D580F9" /* Signing.xcconfig */,
+				"TEMP_72EF1338-6965-4E47-8F2F-0A2D197A49FC" /* Signing.xcconfig */,
 			);
 			path = ios;
 			sourceTree = "<group>";
@@ -474,7 +486,11 @@
 			files = (
 				8D583EDF28BDBC1AFDB70CB2 /* AppModel.swift in Sources */,
 				5F044E221DC46186A7DFA87A /* BestCardPickerApp.swift in Sources */,
+				3C6807DA7D9049228A553678 /* CardDetailView.swift in Sources */,
+				59BE65ECB63B14F4E16AD926 /* CardEditor.swift in Sources */,
+				AF092C410A8B51F51E151283 /* CardFace.swift in Sources */,
 				E9816B39E30F12CF93B9B6C7 /* CardsView.swift in Sources */,
+				2354101ADDBB9FEF3D757630 /* CatalogViews.swift in Sources */,
 				A240ABF69BF2F1EC3245BA35 /* GridView.swift in Sources */,
 				50B77474F281FB4FA21A4B04 /* HereResolver.swift in Sources */,
 				5C838DD73FE8676A3CE494F1 /* KeyboardDone.swift in Sources */,
@@ -540,7 +556,7 @@
 		};
 		4D9D3D145400C7C7FDB0F0AB /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_707FA26D-DDB4-427C-BDC9-1B3327D580F9" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_72EF1338-6965-4E47-8F2F-0A2D197A49FC" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -686,7 +702,7 @@
 		};
 		D70B9DE41292F8B0203B33DA /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_707FA26D-DDB4-427C-BDC9-1B3327D580F9" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_72EF1338-6965-4E47-8F2F-0A2D197A49FC" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

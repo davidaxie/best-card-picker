@@ -1,7 +1,7 @@
 // Toolbar popup: best card, reason, runner-up, category dropdown, warnings and cap toggles.
 import type { Category } from '../engine';
 import { h } from '../shared/dom';
-import { PURCHASE_CATEGORY_OPTIONS, categoryInSentence, fmtUsd, rateText, type PopupData } from '../shared/view';
+import { ADD_CARDS_MESSAGE, PURCHASE_CATEGORY_OPTIONS, categoryInSentence, rateText, type PopupData } from '../shared/view';
 
 const app = document.getElementById('app')!;
 /** True once the user has let the extension look at pages they click it on (optional scripting). */
@@ -31,8 +31,23 @@ function categorySelect(selected: Category, onChange: (c: Category) => void, id:
   return sel;
 }
 
+/** Opens the options page with the catalog search open (PRD 6.10). */
+function openCatalog(): void {
+  void chrome.tabs.create({ url: chrome.runtime.getURL('options/index.html#add') });
+  window.close();
+}
+
 function render(data: PopupData): void {
   app.replaceChildren();
+  if (data.noCards) {
+    app.append(
+      h('h1', {}, 'Best Card Picker'),
+      h('p', { id: 'no-cards' }, ADD_CARDS_MESSAGE),
+      h('button', { class: 'primary', id: 'add-cards', onclick: openCatalog }, 'Add a card'),
+      footer(),
+    );
+    return;
+  }
   if (!data.supported || !data.decision || data.tabId === undefined) {
     app.append(
       h('h1', {}, 'Best Card Picker'),
@@ -124,15 +139,16 @@ function render(data: PopupData): void {
   );
 
   if (data.capToggles?.length) {
-    const caps = h('section', { id: 'caps' }, h('div', { class: 'tag' }, 'Yearly caps in play'));
+    const caps = h('section', { id: 'caps' }, h('div', { class: 'tag' }, 'Caps in play: mark one reached and its bonus stops counting'));
     for (const t of data.capToggles) {
       const box = h('input', {
         type: 'checkbox',
         checked: t.reached,
         'data-card': t.cardId,
-        onchange: () => void send({ type: 'setCap', tabId, cardId: t.cardId, category: t.category, reached: box.checked }).then(render),
+        'data-cap': t.key,
+        onchange: () => void send({ type: 'setCap', tabId, cardId: t.cardId, key: t.key, reached: box.checked }).then(render),
       });
-      caps.append(h('label', {}, box, `${t.cardName} ${categoryInSentence(t.category)}: ${fmtUsd(t.capUsd)} cap reached`));
+      caps.append(h('label', {}, box, h('span', {}, `${t.title} cap reached`, h('span', { class: 'tag' }, ` ${t.detail}`))));
     }
     app.append(caps);
   }
