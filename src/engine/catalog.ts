@@ -585,15 +585,19 @@ export function linkCatalog(file: CardsFile, catalog: CatalogFile): LinkResult {
   return { file: { ...file, cards }, linked };
 }
 
-/** Activate or clear a rotating quarter on a card: its dated rules are added or taken off. */
+/**
+ * Activate or clear a rotating quarter on a card: its dated rules are added or
+ * taken off. Clearing takes off every rule dated exactly to the quarter, so a
+ * rule from an older revision or one the user edited goes too.
+ */
 export function setQuarterActive(card: Card, entry: CatalogEntry, quarterId: string, on: boolean): Card {
   const quarter = entry.quarters?.find((q) => q.id === quarterId);
   if (!quarter) return card;
   const active = new Set(card.catalogChoices?.[QUARTERS_KEY] ?? []);
   if (active.has(quarterId) === on) return card;
   const dated = quarter.rules.map((r) => ({ ...clone(r), from: quarter.from, until: quarter.until }));
-  const keys = new Set(dated.map(ruleKey));
-  const rules = on ? [...clone(card.rules), ...dated] : card.rules.filter((r) => !keys.has(ruleKey(r)));
+  const inQuarter = (r: Rule) => r.from === quarter.from && r.until === quarter.until;
+  const rules = on ? [...clone(card.rules), ...dated] : card.rules.filter((r) => !inQuarter(r));
   if (on) active.add(quarterId);
   else active.delete(quarterId);
   const order = (entry.quarters ?? []).map((q) => q.id).filter((id) => active.has(id));

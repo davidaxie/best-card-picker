@@ -187,15 +187,16 @@ public struct Engine: Sendable {
         return signed == 0 ? 0 : signed
     }
 
-    static func capEntry(_ options: EngineOptions, cardId: String, category: String) -> CapEntry? {
-        options.capState?[cardId]?[category]
+    /// The cap switch a capped rule reads: Caps.key, as capKey in src/engine/caps.ts.
+    static func capEntry(_ options: EngineOptions, cardId: String, rule: Rule) -> CapEntry? {
+        options.capState?[cardId]?[Caps.key(rule)]
     }
 
     /// A capped rule whose cap was marked reached or spent. A rule without a
     /// cap never is.
     static func capReached(_ options: EngineOptions, card: Card, rule: Rule) -> Bool {
         guard let cap = rule.capUsdPerYear,
-              let entry = capEntry(options, cardId: card.id, category: rule.category) else { return false }
+              let entry = capEntry(options, cardId: card.id, rule: rule) else { return false }
         if entry.reached == true { return true }
         if let used = entry.usedUsd, used >= cap { return true }
         return false
@@ -330,7 +331,7 @@ public struct Engine: Sendable {
             warnings.append(EngineWarning(code: .mayNotTakeAmex, message: "This site may not take Amex.\(alt.map { " Backup: \($0)." } ?? "")"))
         }
         if let rule = best.appliedRule, let cap = rule.capUsdPerYear,
-           let used = Self.capEntry(options, cardId: card.id, category: rule.category)?.usedUsd,
+           let used = Self.capEntry(options, cardId: card.id, rule: rule)?.usedUsd,
            used >= 0.9 * cap, used < cap {
             let period = (rule.capPeriod ?? .year).adjective
             warnings.append(EngineWarning(code: .capNearLimit, message: "\(card.name) is near its $\(Self.formatNumber(cap)) \(period) cap \(Categories.phrase(category))."))

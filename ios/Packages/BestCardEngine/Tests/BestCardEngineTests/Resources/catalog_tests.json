@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-10",
-  "description": "Hand-checked earn rates for data/catalog.json, from the issuer terms in the M0 notes. Each case puts one catalog card, with the given answers (else the defaults), in an otherwise empty wallet at the catalog's default point values, and asks for one US purchase. capReached marks those categories' caps reached. Both engines must pick the card at exactly `rate`, and with `basis` when given.",
+  "description": "Hand-checked earn rates for data/catalog.json, from the issuer terms in the M0 notes. Each case puts one catalog card, with the given answers (else the defaults), in an otherwise empty wallet at the catalog's default point values, and asks for one US purchase. capReached names categories: the cap switch of every capped rule in them is marked reached. Both engines must pick the card at exactly `rate`, and with `basis` when given.",
   "cases": [
     {
       "id": "chase-sapphire-preferred/chase_travel",

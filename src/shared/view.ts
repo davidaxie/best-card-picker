@@ -132,18 +132,26 @@ export function capSwitchText(card: Card, sw: CapSwitch, withCard: boolean): { t
   };
 }
 
-/** Cap switches of cards that are on, whose categories could set the rate for this purchase category. */
-export function capTogglesFor(state: Pick<StoredState, 'cardsFile' | 'capState'>, category: Category): CapToggle[] {
+/**
+ * Cap switches of cards that are on, whose categories could set the rate for
+ * this purchase category. With a date, only switches whose rules apply then.
+ */
+export function capTogglesFor(state: Pick<StoredState, 'cardsFile' | 'capState'>, category: Category, date?: string): CapToggle[] {
   const chain = categoryChain(category);
   const out: CapToggle[] = [];
   for (const card of state.cardsFile.cards) {
     if (card.enabled === false) continue;
-    for (const sw of capSwitches(card)) {
+    for (const sw of capSwitches(card, date)) {
       if (!sw.categories.some((c) => chain.includes(c))) continue;
       out.push({ cardId: card.id, key: sw.key, ...capSwitchText(card, sw, true), reached: capSwitchOn(state.capState, sw) });
     }
   }
   return out;
+}
+
+/** A switch's key as it goes into an element id ("group:q2027-1" -> "group-q2027-1"). */
+export function capDomKey(sw: Pick<CapSwitch, 'key'>): string {
+  return sw.key.replace(/[^A-Za-z0-9_-]/g, '-');
 }
 
 /** The switch a popup or options-page toggle names. */

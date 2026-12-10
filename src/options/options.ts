@@ -8,7 +8,7 @@ import { h } from '../shared/dom';
 import { exportCardsJson, importCardsJson } from '../shared/io';
 import { cardsWithUpdates, needsReview, newCustomCard, setEnabled } from '../shared/mycards';
 import { clearAllData, loadState, saveState, splitLast4, todayString, type StoredState } from '../shared/state';
-import { ADD_CARDS_MESSAGE, capSwitchText, categoryInSentence, currencyLabel, parseNumberInput, PURCHASE_CATEGORY_OPTIONS } from '../shared/view';
+import { ADD_CARDS_MESSAGE, capDomKey, capSwitchText, categoryInSentence, currencyLabel, parseNumberInput, PURCHASE_CATEGORY_OPTIONS } from '../shared/view';
 import { catalogDialogOpen, initCatalogDialog, openCatalogDialog, renderCatalog } from './catalog-dialog';
 import { walletOf, type Ctx, type StatusOptions } from './ctx';
 import { cardPanel, removeWithUndo, type PanelState } from './details';
@@ -312,9 +312,9 @@ async function savePoints(): Promise<void> {
 function renderCaps(): void {
   const rows: HTMLElement[] = [];
   for (const card of state.cardsFile.cards) {
-    for (const sw of capSwitches(card)) {
+    for (const sw of capSwitches(card, todayString())) {
       const text = capSwitchText(card, sw, true);
-      const entry = state.capState[card.id]?.[sw.categories[0]!] ?? {};
+      const entry = state.capState[card.id]?.[sw.key] ?? {};
       const update = async (patch: { reached?: boolean; usedUsd?: number | null }, message: string) => {
         const capState = setCapSwitch(state.capState, sw, patch, todayString());
         await saveState({ capState });
@@ -324,7 +324,7 @@ function renderCaps(): void {
       };
       const reached = h('input', {
         type: 'checkbox',
-        id: `capall-${card.id}-${sw.key}`,
+        id: `capall-${card.id}-${capDomKey(sw)}`,
         checked: capSwitchOn(state.capState, sw),
         onchange: () => void update({ reached: reached.checked }, reached.checked ? 'Cap marked reached: its bonus stops counting.' : 'Cap cleared.'),
       });
@@ -332,7 +332,7 @@ function renderCaps(): void {
         type: 'number',
         min: '0',
         step: '100',
-        id: `capused-${card.id}-${sw.key}`,
+        id: `capused-${card.id}-${capDomKey(sw)}`,
         'aria-label': `${text.title}: spent so far ($)`,
         placeholder: 'spent so far',
         value: entry.usedUsd !== undefined ? String(entry.usedUsd) : '',

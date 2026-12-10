@@ -143,6 +143,7 @@ extension AppData {
     /// the catalog default.
     public mutating func save(_ card: Card, catalog: CatalogFile?) {
         if let i = cardsFile.cards.firstIndex(where: { $0.id == card.id }) {
+            capState = Caps.carry(capState, before: cardsFile.cards[i], after: card)
             cardsFile.cards[i] = Catalog.markEdited(before: cardsFile.cards[i], after: card)
         } else {
             cardsFile.cards.append(card)
@@ -157,11 +158,12 @@ extension AppData {
 
     /// Update card, Reset to catalog rules, or Use catalog rules after Review:
     /// the catalog's earn fields with the saved (or given) answers; nickname,
-    /// badge, colour, last digits and on/off stay.
+    /// badge, colour, last digits, on/off and cap switches stay.
     public mutating func applyCatalog(to cardId: String, catalog: CatalogFile, choices: [String: [String]]? = nil) {
         guard let i = cardsFile.cards.firstIndex(where: { $0.id == cardId }),
               let entry = catalog.entry(cardsFile.cards[i].catalogId) else { return }
         let card = Catalog.apply(entry, to: cardsFile.cards[i], saved: choices)
+        capState = Caps.carry(capState, before: cardsFile.cards[i], after: card)
         cardsFile.cards[i] = card
         fillPointValue(card.currency, catalog: catalog)
         clearReview(cardId)
@@ -189,7 +191,8 @@ extension AppData {
 
     // MARK: Cap switches
 
-    public func capSwitches() -> [CapSwitch] { cardsFile.cards.flatMap(Caps.switches) }
+    /// Switches whose rules apply today: an ended quarter's goes away.
+    public func capSwitches(today: String) -> [CapSwitch] { cardsFile.cards.flatMap { Caps.switches($0, date: today) } }
 
     public mutating func setCapSwitch(_ sw: CapSwitch, reached: Bool, today: String) {
         capState = Caps.set(capState, sw, reached: reached, date: today)

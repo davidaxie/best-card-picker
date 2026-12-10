@@ -134,7 +134,9 @@ Golden tests: written against these additions from the start (47 cases).
 - Rule selection walks the category chain (category, parent, grandparent) and drops inactive dated rules before it; the hard-coded `airline_united`/`airline_aa` → `airline_direct` fallback is gone (it is data now). See `docs/ENGINE_SPEC.md`.
 - `cap_near_limit` names the period: "near its $1500 quarterly cap".
 - Cash-back currencies are `cash` and any id ending in `_cash` (`bofa_cash`), for "%" versus "x".
+- Cap state keys: a capped rule in a `capGroup` reads `capState[cardId]["group:<capGroup>"]`, one entry for the whole group; an ungrouped capped rule still reads `capState[cardId][category]`. Before this change no rule had a `capGroup`, so every stored cap switch keeps working. Two rotating quarters that both pay at, say, US supermarkets have their own groups, so marking one quarter's cap reached leaves the other alone.
 - Validator messages mask anything card-shaped (`[card number removed]`), so a pasted number is never shown or logged. The TypeScript validator also checks object keys for card numbers.
+- Card-shaped now means the same in both apps: 12 or more digits with only spaces and dashes between them, however many (the extension used to need 13 digits and allowed one separator between digits; the iPhone already used this rule).
 
 **New files**
 - `data/catalog.json` (56 personal cards; Aviator Red accounts became the Citi AAdvantage Platinum Select in April 2026, so it is a search alias of that entry, not a card) and `data/catalog.schema.json`. `src/engine/catalog.ts` and `src/engine/caps.ts`, with Swift ports `Catalog.swift` and `Caps.swift`.
@@ -157,7 +159,9 @@ No change to `cards.json`, `catalog.json` or the engine. Stored app state gains 
 - A fresh install stores no cards (`cards: []`, `pointValuesCents: { cash: 1 }`) and writes nothing until the user adds one. An existing install keeps its cards. An extension updated from a version that never saved its cards keeps the six it was using, linked to the catalog.
 - On load, both apps link cards to the catalog (`catalogId`, `catalogRevision`, plus `catalogEdited` and a `pendingReview` entry when the rules differ), move per-site and per-place `gas_ev` choices to `gas`, move `card.last4` into the separate last-digits store, and clear cap switches from an earlier quarter or month. Running it twice changes nothing.
 - Last digits may be 4 or 5 digits (Amex prints 5). Anything longer is refused, never cut down.
+- Cap switches stay when a card's rules are replaced (Update card, Reset to catalog rules, Use catalog rules, an editor save): a switch moves to the new rule that covers the same category, its parent or a child (a cap marked reached on `gas_ev` becomes the one on `gas`), and one no rule uses any more is dropped. The cap lists show only switches whose rules apply today, so an ended quarter's switch goes away.
+- Turning a rotating quarter off takes off every rule dated exactly to that quarter, even one a later catalog revision or the user changed.
 
 **New files**
-- `scripts/catalog-report.mjs` and `data/CATALOG_CHANGES.md` (PRD 9.5); see the README's catalog refresh checklist.
+- `scripts/catalog-report.mjs` and `data/CATALOG_CHANGES.md` (PRD 9.5); see the README's catalog refresh checklist. Its revision check compares earn fields only (rule rates, caps, dates, network, currency, fees, perk categories, answers, and the quarters both versions have): notes, verify flags, perk reasons, labels and adding or dropping a quarter need no bump. Its verify and dated-rule lists include rules inside quarters and answers.
 - `ios/scripts/parity/app.test.ts` writes `ts_app.json`: every catalog entry's facts, fee, status, source line, unconfirmed fields, card face and alias matches, plus cap switch, currency, pick and rounding text. `AppParityTests.swift` checks the iPhone shows the same words and colours.

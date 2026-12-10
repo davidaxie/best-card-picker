@@ -82,11 +82,16 @@ struct CatalogParityFile: Decodable, Sendable {
             var quarterId: String
             var on: Bool
         }
+        struct Edited: Decodable, Sendable {
+            var start: Card
+            var after: Card
+        }
         var catalog: String
         var catalogId: String
         var start: Card
         var steps: [Step]
         var after: [Card]
+        var edited: Edited
     }
 
     struct Resolve: Decodable, Sendable {
@@ -151,10 +156,23 @@ struct CatalogParityFile: Decodable, Sendable {
             var date: String
             var state: CapState
         }
+        struct OnDate: Decodable, Sendable {
+            var date: String
+            var keys: [String]
+        }
         var card: Card
         var switches: [SwitchOut]
+        var ruleKeys: [String?]
         var steps: [Step]
         var rolled: [Rolled]
+        var onDate: [OnDate]
+    }
+
+    struct Carry: Decodable, Sendable {
+        var state: CapState
+        var before: Card
+        var after: Card
+        var result: CapState
     }
 
     struct Invalid: Decodable, Sendable, CustomTestStringConvertible {
@@ -179,6 +197,7 @@ struct CatalogParityFile: Decodable, Sendable {
     var hasUpdate: [HasUpdate]
     var text: Text
     var caps: [CapCase]
+    var carry: [Carry]
     var invalid: [Invalid]
 
     static let shared: CatalogParityFile = {
@@ -300,6 +319,8 @@ struct CatalogParityTests {
                 card = Catalog.setQuarter(step.quarterId, active: step.on, card: card, entry: entry)
                 #expect(card == expected, "\(ts.catalogId) \(step.quarterId) \(step.on)")
             }
+            let first = entry.quarters![0].id
+            #expect(Catalog.setQuarter(first, active: false, card: ts.edited.start, entry: entry) == ts.edited.after, "\(ts.catalogId) edited")
         }
     }
 
@@ -360,6 +381,17 @@ struct CatalogParityTests {
             for r in ts.rolled {
                 #expect(Caps.roll(state, cards: [ts.card], date: r.date) == r.state, "\(ts.card.id) \(r.date)")
             }
+            #expect(ts.card.rules.map { $0.capUsdPerYear == nil ? nil : Caps.key($0) } == ts.ruleKeys, "\(ts.card.id)")
+            for d in ts.onDate {
+                #expect(Caps.switches(ts.card, date: d.date).map(\.key) == d.keys, "\(ts.card.id) \(d.date)")
+            }
+        }
+    }
+
+    @Test func capSwitchesKeptWhenRulesChange() {
+        #expect(F.shared.carry.count > 40)
+        for ts in F.shared.carry {
+            #expect(Caps.carry(ts.state, before: ts.before, after: ts.after) == ts.result, "\(ts.before.id) -> \(ts.after.id)")
         }
     }
 

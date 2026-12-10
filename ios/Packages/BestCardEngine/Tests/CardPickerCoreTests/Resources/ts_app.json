@@ -6092,7 +6092,7 @@
      ]
     }
    },
-   "key": "gas-grocery",
+   "key": "group:gas-grocery",
    "withCard": {
     "title": "SWP gas stations and US supermarkets",
     "detail": "$5k a year at 2x, shared"
@@ -6146,7 +6146,7 @@
     "catalogId": "marriott-bonvoy-boundless",
     "catalogRevision": 1
    },
-   "key": "combined",
+   "key": "group:combined",
    "withCard": {
     "title": "MBB US supermarkets, gas stations, and restaurants and food delivery",
     "detail": "$6k a year at 3x, shared"
@@ -6515,7 +6515,7 @@
      ]
     }
    },
-   "key": "top",
+   "key": "group:top",
    "withCard": {
     "title": "CC restaurants and food delivery",
     "detail": "$500 a month at 5x"
@@ -6580,7 +6580,7 @@
     "catalogId": "costco-anywhere-visa",
     "catalogRevision": 1
    },
-   "key": "gas",
+   "key": "group:gas",
    "withCard": {
     "title": "COST Costco gas stations and gas and EV charging",
     "detail": "$7k a year at 5% and 4%, shared"
@@ -6636,7 +6636,7 @@
      ]
     }
    },
-   "key": "q",
+   "key": "group:q",
    "withCard": {
     "title": "BCC US supermarkets, wholesale clubs, and gas and EV charging",
     "detail": "$2,500 a quarter at 3% and 2%, shared"
@@ -6679,7 +6679,7 @@
     "catalogId": "discover-it-chrome",
     "catalogRevision": 1
    },
-   "key": "q",
+   "key": "group:q",
    "withCard": {
     "title": "DCHR gas and EV charging and restaurants and food delivery",
     "detail": "$1k a quarter at 2%, shared"
@@ -6729,7 +6729,7 @@
      ]
     }
    },
-   "key": "five",
+   "key": "group:five",
    "withCard": {
     "title": "USBC streaming",
     "detail": "$2k a quarter at 5%"
@@ -6943,7 +6943,7 @@
      ]
     }
    },
-   "key": "q",
+   "key": "group:q",
    "withCard": {
     "title": "Test Choice Cash US supermarkets, wholesale clubs, and restaurants and food delivery",
     "detail": "$2,500 a quarter at 3% and 2%, shared"

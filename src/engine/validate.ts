@@ -17,7 +17,12 @@ const CATS = new Set<string>(CATEGORIES);
 const NETS = new Set<string>(NETWORKS);
 
 /** Any run of 13 to 19 digits (spaces or dashes allowed between) looks like a card number. */
-export const CARD_NUMBER_RE = /(?:\d[ -]?){12,18}\d/;
+/**
+ * Twelve or more digits with only spaces and dashes between them, however
+ * many: "1234  5678 -- 9012". Same rule as CardsValidator.containsCardNumber
+ * in the Swift package. A date or a phone number has fewer digits.
+ */
+export const CARD_NUMBER_RE = /\d(?:[ -]*\d){11,}/;
 const FORBIDDEN_KEYS = /^(number|cardnumber|card_number|pan|cvv|cvc|csc|cvv2|exp|expiry|expiration|expirationdate|billingaddress|billing_address|address|zip|postalcode)$/i;
 
 const CARD_NUMBER_ALL = new RegExp(CARD_NUMBER_RE.source, 'g');

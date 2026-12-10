@@ -13,7 +13,7 @@ import cardsJson from '../../../data/cards.json';
 import merchantsJson from '../../../data/merchants.json';
 import categoriesJson from '../../../data/categories.json';
 import golden from '../../../data/golden_tests.json';
-import { recommend } from '../../../src/engine';
+import { capKey, recommend } from '../../../src/engine';
 import type { Card, CardsFile, EngineOptions, MerchantsFile, PurchaseContext } from '../../../src/engine';
 
 const SEED = 20261203;
@@ -127,7 +127,7 @@ function options(): EngineOptions | undefined {
           { usedUsd: Math.round(cap * pick([0, 0.5, 0.89, 0.9, 0.95, 0.999, 1, 1.2])) },
           { reached: false, usedUsd: cap },
         ]);
-        (o.capState[card.id] ??= {})[rule.category] = entry;
+        (o.capState[card.id] ??= {})[capKey(rule)] = entry;
       }
     }
   }

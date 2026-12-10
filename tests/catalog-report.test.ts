@@ -18,7 +18,7 @@ interface Report {
   rotating: { catalogId: string; missingNext: boolean }[];
   dated: { catalogId: string; kind: string; date: string; what: string }[];
   statuses: { catalogId: string; status: string }[];
-  revisions: Record<'bumped' | 'added' | 'removed' | 'unbumped' | 'lowered' | 'notesOnly', { catalogId: string }[]>;
+  revisions: Record<'bumped' | 'added' | 'removed' | 'unbumped' | 'lowered' | 'textOnly', { catalogId: string }[]>;
   blockers: string[];
   reminders: string[];
 }
@@ -83,12 +83,49 @@ describe('catalog report', () => {
     const { status, report } = run(['--today', '2026-12-10', '--catalog', write('next.json', next), '--base-file', write('base.json', base), '--json', '--check']);
     expect(status).toBe(1);
     expect(report!.revisions.bumped).toEqual([{ catalogId: 'chase-sapphire-preferred', from: 1, to: 2, changed: ['card'] }]);
-    expect(report!.revisions.notesOnly).toEqual([{ catalogId: 'ihg-premier' }]);
+    expect(report!.revisions.textOnly).toEqual([{ catalogId: 'ihg-premier' }]);
     expect(report!.blockers).toEqual([
       'amex-gold: card changed but revision is still 1',
       'apple-card: revision went down from 3 to 1',
       'citi-custom-cash: removed. Keep it and mark it discontinued instead (PRD 9.4)',
     ]);
+  });
+
+  it('needs no bump for a new or dropped quarter, a verify flag or a perk reason, and does for a changed quarter or choice', () => {
+    const find = (c: typeof catalog, id: string) => c.cards.find((e: { catalogId: string }) => e.catalogId === id);
+    const base = structuredClone(catalog);
+    find(base, 'chase-freedom-flex').quarters.pop(); // the refresh just added a quarter
+    find(base, 'discover-it-cash-back').quarters[0].rules[0].verify = false; // flag only
+    find(base, 'chase-sapphire-preferred').card.preferredFor[0].reason += ' (old wording)';
+    const next = structuredClone(catalog);
+    find(next, 'discover-it-cash-back').quarters.splice(1, 1); // dropped once it ended
+    find(next, 'discover-it-cash-back').quarters[0].label = 'Oct to Dec 2026';
+    const quiet = run(['--today', '2026-12-10', '--catalog', write('quiet.json', next), '--base-file', write('quiet-base.json', base), '--json', '--check']);
+    expect(quiet.report!.blockers).toEqual([]);
+    expect(quiet.status).toBe(0);
+    expect(quiet.report!.revisions.textOnly.map((r) => r.catalogId).sort()).toEqual(['chase-freedom-flex', 'chase-sapphire-preferred', 'discover-it-cash-back']);
+
+    const loud = structuredClone(catalog);
+    find(loud, 'chase-freedom-flex').quarters[0].rules[0].rate = 4;
+    const bofa = find(loud, 'bofa-customized-cash');
+    bofa.options[0].choices[0].addRules[0].rate = 4;
+    const { status, report } = run(['--today', '2026-12-10', '--catalog', write('loud.json', loud), '--base-file', same, '--json', '--check']);
+    expect(status).toBe(1);
+    expect(report!.blockers).toEqual(['chase-freedom-flex: quarters changed but revision is still 1', 'bofa-customized-cash: options changed but revision is still 1']);
+  });
+
+  it('lists verify flags and dated rules inside quarters and answers', () => {
+    const next = structuredClone(catalog);
+    const flex = next.cards.find((e: { catalogId: string }) => e.catalogId === 'chase-freedom-flex');
+    flex.quarters[1].rules[0].verify = true;
+    const bofa = next.cards.find((e: { catalogId: string }) => e.catalogId === 'bofa-customized-cash');
+    bofa.options[0].choices[1].addRules[0].until = '2026-12-31';
+    const { report } = run(['--today', '2026-12-10', '--catalog', write('flags.json', next), '--base-file', write('flags-base.json', next), '--json']);
+    const q1 = flex.quarters[1].rules[0].category;
+    expect(report!.verify).toContainEqual({ catalogId: 'chase-freedom-flex', status: 'open', field: `quarters 2027-q1 rules[0] ${q1}`, scored: true });
+    expect(report!.verify).toContainEqual({ catalogId: 'discover-it-cash-back', status: 'open', field: 'quarters 2026-q4 rules[0] restaurant', scored: true });
+    const choice = bofa.options[0].choices[1];
+    expect(report!.dated).toContainEqual({ catalogId: 'bofa-customized-cash', what: `${choice.addRules[0].category} ${choice.addRules[0].rate}x`, kind: 'ends', date: '2026-12-31' });
   });
 
   it('prints a readable report, and rejects unknown options', () => {

@@ -5,6 +5,7 @@
 import {
   addFromCatalog,
   applyCatalog,
+  carryCapState,
   findEntry,
   hasUpdate,
   keepMine,
@@ -157,23 +158,24 @@ export function saveCard(w: Wallet, card: Card, last4: string | null, catalog: C
   const saved = clone(card);
   delete saved.last4;
   const cards = [...w.cardsFile.cards];
+  const capState = i >= 0 ? carryCapState(w.capState, cards[i]!, saved) : w.capState;
   if (i >= 0) cards[i] = markEdited(cards[i]!, saved);
   else cards.push(saved);
   const last4Map = last4 ? { ...w.last4, [card.id]: last4 } : without(w.last4, [card.id]);
-  return { ...w, cardsFile: fillPointValue({ ...w.cardsFile, cards }, card.currency, catalog), last4: last4Map };
+  return { ...w, cardsFile: fillPointValue({ ...w.cardsFile, cards }, card.currency, catalog), capState, last4: last4Map };
 }
 
 /**
  * Update card, Reset to catalog rules, or Use catalog rules after Review: the
  * catalog's earn fields with the saved (or given) answers. Nickname, badge,
- * colour, last digits and on/off stay.
+ * colour, last digits, on/off and cap switches stay.
  */
 export function applyCatalogTo(w: Wallet, id: string, catalog: CatalogFile, choices?: Record<string, string[]>): Wallet {
   const card = w.cardsFile.cards.find((c) => c.id === id);
   const entry = card ? findEntry(catalog, card.catalogId) : undefined;
   if (!card || !entry) return w;
   const updated = applyCatalog(card, entry, choices ?? card.catalogChoices);
-  const next = withCard(w, id, () => updated);
+  const next = { ...withCard(w, id, () => updated), capState: carryCapState(w.capState, card, updated) };
   return clearReview({ ...next, cardsFile: fillPointValue(next.cardsFile, updated.currency, catalog) }, id);
 }
 

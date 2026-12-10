@@ -31,7 +31,7 @@ import { cardArt, entryArt } from '../shared/art';
 import { h } from '../shared/dom';
 import { addCard, applyCatalogTo, keepMineFor, needsReview, removeCards, restoreCards, setEnabled, setQuarter, type AddedCard } from '../shared/mycards';
 import { saveState } from '../shared/state';
-import { capSwitchText, centsText, currencyLabel, pickText } from '../shared/view';
+import { capDomKey, capSwitchText, centsText, currencyLabel, pickText } from '../shared/view';
 import { engineOptions, walletOf, type Ctx } from './ctx';
 import { cardFace } from './face';
 import { completeAnswers, hasIncomplete, isComplete, questionFields, type Answers } from './questions';
@@ -261,11 +261,11 @@ function aboutSections(entry: CatalogEntry, card: Card, today: string): HTMLElem
 // ---------- Your card ----------
 
 function capRows(ctx: Ctx, card: Card): HTMLElement[] {
-  return capSwitches(card).map((sw) => {
+  return capSwitches(card, ctx.today()).map((sw) => {
     const text = capSwitchText(card, sw, false);
     const box = h('input', {
       type: 'checkbox',
-      id: `cap-${card.id}-${sw.key}`,
+      id: `cap-${card.id}-${capDomKey(sw)}`,
       checked: capSwitchOn(ctx.state.capState, sw),
       onchange: async () => {
         const capState = setCapSwitch(ctx.state.capState, sw, { reached: box.checked }, ctx.today());

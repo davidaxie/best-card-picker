@@ -1,37 +1,46 @@
 import Foundation
 
-/// "Cap reached" switches: a Swift port of src/engine/caps.ts. One switch per
-/// capGroup (and per ungrouped capped category); it writes every category it
-/// covers, and quarterly and monthly switches clear when the period rolls over.
+/// "Cap reached" switches: a Swift port of src/engine/caps.ts. Scoring reads
+/// capState[cardId][capKey(rule)]: rules in a capGroup share one entry, keyed
+/// "group:<name>", and an ungrouped capped rule uses its category. One switch
+/// per key; quarterly and monthly switches clear when the period rolls over,
+/// and switches stay when a card's rules are replaced.
 public struct CapSwitch: Equatable, Sendable, Identifiable {
     public var cardId: String
-    /// The capGroup, else the category of an ungrouped capped rule.
+    /// The capState key: "group:<capGroup>", else the category of an ungrouped capped rule.
     public var key: String
-    /// Every category the switch writes.
+    /// The categories of the rules it covers (for the switch's label).
     public var categories: [String]
     /// The rules it covers, in card order.
     public var rules: [Rule]
     public var capUsd: Double
     public var period: CapPeriod
-    var grouped: Bool
 
-    public var id: String { "\(cardId)|\(grouped ? "g" : "c")|\(key)" }
+    public var id: String { "\(cardId)|\(key)" }
 }
 
 public enum Caps {
-    /// One switch per capGroup and per ungrouped capped category, in card order.
-    public static func switches(_ card: Card) -> [CapSwitch] {
+    /// Where a capped rule's switch is stored. Two rotating quarters that share
+    /// a category have separate groups, so they never share an entry.
+    public static func key(_ rule: Rule) -> String {
+        rule.capGroup.map { "group:\($0)" } ?? rule.category
+    }
+
+    /// One switch per capGroup and per ungrouped capped category, in card
+    /// order. With a date, only rules that apply on it count, so an ended
+    /// quarter's switch goes away and next quarter's waits.
+    public static func switches(_ card: Card, date: String? = nil) -> [CapSwitch] {
         var out: [CapSwitch] = []
         for rule in card.rules {
             guard let cap = rule.capUsdPerYear else { continue }
-            let key = rule.capGroup ?? rule.category
-            let grouped = rule.capGroup != nil
-            if let i = out.firstIndex(where: { $0.key == key && $0.grouped == grouped }) {
+            if let date, !Engine.ruleActive(rule, date: date) { continue }
+            let key = key(rule)
+            if let i = out.firstIndex(where: { $0.key == key }) {
                 out[i].rules.append(rule)
                 if !out[i].categories.contains(rule.category) { out[i].categories.append(rule.category) }
             } else {
                 out.append(CapSwitch(cardId: card.id, key: key, categories: [rule.category], rules: [rule], capUsd: cap,
-                                     period: rule.capPeriod ?? .year, grouped: grouped))
+                                     period: rule.capPeriod ?? .year))
             }
         }
         return out
@@ -51,7 +60,7 @@ public enum Caps {
 
     /// Marked reached, or the amount spent reached the cap (the engine's test).
     public static func isOn(_ capState: CapState, _ sw: CapSwitch) -> Bool {
-        guard let entry = capState[sw.cardId]?[sw.categories[0]] else { return false }
+        guard let entry = capState[sw.cardId]?[sw.key] else { return false }
         return entry.reached == true || (entry.usedUsd.map { $0 >= sw.capUsd } ?? false)
     }
 
@@ -61,12 +70,11 @@ public enum Caps {
         case amount(Double)
     }
 
-    /// Set a switch: the same entry goes to every category it covers, stamped
-    /// with the current quarter or month.
+    /// Set a switch, stamped with the current quarter or month so it clears
+    /// when the period ends.
     public static func set(_ capState: CapState, _ sw: CapSwitch, reached: Bool? = nil, spent: Spent = .unchanged, date: String) -> CapState {
         var next = capState
-        var forCard = next[sw.cardId] ?? [:]
-        var entry = forCard[sw.categories[0]] ?? CapEntry()
+        var entry = next[sw.cardId]?[sw.key] ?? CapEntry()
         if let reached { entry.reached = reached }
         switch spent {
         case .unchanged: break
@@ -74,8 +82,7 @@ public enum Caps {
         case .amount(let used): entry.usedUsd = used
         }
         entry.period = periodKey(sw.period, date: date)
-        for c in sw.categories { forCard[c] = entry }
-        next[sw.cardId] = forCard
+        next[sw.cardId, default: [:]][sw.key] = entry
         return next
     }
 
@@ -85,14 +92,38 @@ public enum Caps {
         var next = capState
         for card in cards {
             for sw in switches(card) {
-                guard let key = periodKey(sw.period, date: date) else { continue }
-                for c in sw.categories {
-                    guard let entry = next[card.id]?[c], entry.period != key else { continue }
-                    next[card.id]?[c] = nil
-                    if next[card.id]?.isEmpty == true { next[card.id] = nil }
-                }
+                guard let key = periodKey(sw.period, date: date),
+                      let entry = next[card.id]?[sw.key], entry.period != key else { continue }
+                next[card.id]?[sw.key] = nil
+                if next[card.id]?.isEmpty == true { next[card.id] = nil }
             }
         }
+        return next
+    }
+
+    private static func related(_ a: CapSwitch, _ b: CapSwitch) -> Bool {
+        a.categories.contains { x in
+            b.categories.contains { y in Categories.chain(x).contains(y) || Categories.chain(y).contains(x) }
+        }
+    }
+
+    /// After a card's rules are replaced (Review, Update, Reset, an editor
+    /// save): keep its cap switches (PRD 6.8). A new switch keeps its own
+    /// entry, else takes the entry of an old switch that covered the same
+    /// category, a parent or a child (the old "gas_ev" cap becomes the "gas"
+    /// one). Entries no rule uses any more are dropped.
+    public static func carry(_ capState: CapState, before: Card, after: Card) -> CapState {
+        guard let old = capState[before.id] else { return capState }
+        let oldSwitches = switches(before).filter { old[$0.key] != nil }
+        var kept: [String: CapEntry] = [:]
+        for sw in switches(after) where kept[sw.key] == nil {
+            let from = old[sw.key] != nil ? sw.key : oldSwitches.first { related($0, sw) }?.key
+            if let from, let entry = old[from] { kept[sw.key] = entry }
+        }
+        if before.id == after.id && kept == old { return capState }
+        var next = capState
+        next[before.id] = nil
+        if !kept.isEmpty { next[after.id] = kept }
         return next
     }
 }

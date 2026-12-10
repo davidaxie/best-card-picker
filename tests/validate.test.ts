@@ -7,6 +7,7 @@ import cardsSchema from '../data/cards.schema.json';
 import merchantsSchema from '../data/merchants.schema.json';
 import { CATEGORIES, validateCardsFile, validateMerchantsFile } from '../src/engine';
 import type { CardsFile } from '../src/engine';
+import { CARD_NUMBER_RE, redactCardNumbers } from '../src/engine/validate';
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
@@ -92,6 +93,18 @@ describe('validator rejects bad input', () => {
     const c = clone(cards) as unknown as { cards: Record<string, unknown>[] };
     c.cards[0]!.note = `my card ${Array(4).fill('0000').join(' ')}`; // built at runtime: card-shaped, not a real number
     expect(validateCardsFile(c).ok).toBe(false);
+  });
+  it('a card number however it is spaced, 12 digits or more, the same as the iPhone', () => {
+    const groups = ['4000', '0000', '0000']; // built at runtime: card-shaped, not a real number
+    const shaped = [groups.join(''), groups.join('  '), groups.join('--'), groups.join(' - '), `${groups.join(' ')} 0002`];
+    for (const text of shaped) {
+      expect(CARD_NUMBER_RE.test(`note ${text}`), text).toBe(true);
+      expect(redactCardNumbers(`a ${text} b`), text).toBe('a [card number removed] b');
+    }
+    for (const text of ['2026-12-10', '1-800-432-1000', 'ends 1234 - 56, 2026-12-10', '$50,000 a year', '12345678901']) {
+      expect(CARD_NUMBER_RE.test(text), text).toBe(false);
+      expect(redactCardNumbers(text)).toBe(text);
+    }
   });
   it('a field name that looks like a card number, without repeating it in the message', () => {
     const key = Array(4).fill('0000').join('-'); // built at runtime: card-shaped, not a real number

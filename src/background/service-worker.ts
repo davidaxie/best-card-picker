@@ -108,7 +108,7 @@ async function popupData(tabId: number): Promise<PopupData> {
     decision: d,
     settings: state.settings,
     cardsFile: state.cardsFile,
-    capToggles: capTogglesFor(state, d.category),
+    capToggles: capTogglesFor(state, d.category, todayString()),
     savedCategory: state.siteCategories[d.domain] ?? null,
     isCheckout: e.checkout?.isCheckout ?? null,
     last4: state.last4,

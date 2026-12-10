@@ -10,8 +10,10 @@ import fixtureJson from '../../../tests/fixtures/catalog-fixture.json';
 import {
   addFromCatalog,
   applyCatalog,
+  capKey,
   capSwitches,
   capSwitchOn,
+  carryCapState,
   changeLines,
   choiceCombinations,
   currentQuarters,
@@ -46,6 +48,7 @@ import {
   type CatalogEntry,
   type CatalogFile,
   type CatalogFilter,
+  type Rule,
 } from '../../../src/engine';
 
 const OUT = 'ios/Packages/BestCardEngine/Tests/BestCardEngineTests/Resources/ts_catalog.json';
@@ -186,7 +189,11 @@ function quarterCases() {
     let card = withId(entry.catalogId, instantiate(entry));
     const start = card;
     const after = steps.map((s) => (card = setQuarterActive(card, entry, s.quarterId, s.on)));
-    return { catalog: name, catalogId: entry.catalogId, start, steps, after };
+    // Turned on, then changed (an older revision or an edit), then turned off: every rule dated to the quarter goes.
+    const on = setQuarterActive(start, entry, ids[0]!, true);
+    const editedOn = { ...on, rules: on.rules.map((r) => (r.from === entry.quarters![0]!.from ? { ...r, rate: r.rate + 1, usOnly: !r.usOnly } : r)) };
+    const edited = { start: editedOn, after: setQuarterActive(editedOn, entry, ids[0]!, false) };
+    return { catalog: name, catalogId: entry.catalogId, start, steps, after, edited };
   });
 }
 
@@ -244,6 +251,10 @@ function editCases() {
       ['ruleOrder', { ...before, rules: [...before.rules].reverse() }],
       ['ruleNote', { ...before, rules: before.rules.map((r) => ({ ...r, note: 'x', verify: true })) }],
       ['ruleCap', { ...before, rules: before.rules.map((r, i) => (i === 0 ? { ...r, capUsdPerYear: 1234 } : r)) }],
+      ['tinyRate', { ...before, rules: before.rules.map((r, i) => (i === 0 ? { ...r, rate: r.rate + 0.00001 } : r)) }],
+      ['tinyFee', { ...before, foreignFeePct: before.foreignFeePct + 0.00001 }],
+      ['capPeriodYear', { ...before, rules: before.rules.map((r) => (r.capUsdPerYear !== undefined && r.capPeriod === undefined ? { ...r, capPeriod: 'year' as const } : r)) }],
+      ['usOnlyFalse', { ...before, rules: before.rules.map((r) => (r.usOnly === undefined ? { ...r, usOnly: false } : r)) }],
       ['dropRule', { ...before, rules: before.rules.slice(1) }],
       ['network', { ...before, network: before.network === 'visa' ? 'mastercard' : 'visa' }],
       ['perkReason', { ...before, preferredFor: (before.preferredFor ?? []).map((p) => ({ ...p, reason: 'other words' })) }],
@@ -283,12 +294,19 @@ function textCases() {
   };
 }
 
+/** Catalog cards with caps, plus every rotating card with all its quarters on. */
+function cappedCards(): Card[] {
+  const all = [...real.cards, ...fixture.cards];
+  const plain = all.map((e) => withId(e.catalogId, instantiate(e)));
+  const rotating = all
+    .filter((e) => e.quarters?.length)
+    .map((e) => e.quarters!.reduce((c, q) => setQuarterActive(c, e, q.id, true), withId(`${e.catalogId}-quarters`, instantiate(e))));
+  return [...plain, ...rotating].filter((c) => capSwitches(c).length);
+}
+
 /** Cap switches on cards with yearly, quarterly, monthly and shared caps, through set and roll. */
 function capCases() {
-  const cards = [
-    ...real.cards.filter((e) => e.card.rules.some((r) => r.capUsdPerYear !== undefined) || e.options?.some((o) => o.choices.some((c) => c.addRules?.some((r) => r.capUsdPerYear !== undefined)))),
-    ...fixture.cards,
-  ].map((e) => withId(e.catalogId, instantiate(e)));
+  const cards = cappedCards();
   const ops = [
     { sw: 0, reached: true, spentKind: 'unchanged', date: '2026-12-10' },
     { sw: 0, spentKind: 'amount', spent: 200, date: '2026-12-11' },
@@ -298,8 +316,8 @@ function capCases() {
     { sw: -1, reached: true, spentKind: 'unchanged', date: '2026-12-31' },
   ] as const;
   const rollDates = ['2026-12-31', '2027-01-01', '2027-04-01', '2028-01-01'];
+  const switchDates = ['2026-09-30', '2026-12-10', '2027-01-01', '2027-04-01', '2028-01-01'];
   return cards
-    .filter((c) => capSwitches(c).length)
     .map((card) => {
       const switches = capSwitches(card);
       let state: CapState = { other: { dining: { reached: true } } };
@@ -313,8 +331,30 @@ function capCases() {
         return { op, state, on: switches.map((s) => capSwitchOn(state, s)) };
       });
       const rolled = rollDates.map((d) => ({ date: d, state: rollCapPeriods(state, [card], d) }));
-      return { card, switches: switchesOut(card), steps, rolled };
+      const onDate = switchDates.map((d) => ({ date: d, keys: capSwitches(card, d).map((s) => s.key) }));
+      return { card, switches: switchesOut(card), ruleKeys: card.rules.map((r) => (r.capUsdPerYear === undefined ? null : capKey(r))), steps, rolled, onDate };
     });
+}
+
+/** Cap switches kept when a card's rules change: renamed, moved to a parent or child, ungrouped, dropped, or a new id. */
+function carryCases() {
+  return cappedCards().flatMap((card) => {
+    const entries: Record<string, { reached?: boolean; usedUsd?: number; period?: string }> = { orphan: { reached: true } };
+    capSwitches(card).forEach((s, i) => (entries[s.key] = i % 2 ? { usedUsd: 100 * (i + 1) } : { reached: true, period: '2026-Q4' }));
+    const state: CapState = { other: { gas: { reached: true } }, [card.id]: entries };
+    const map = (f: (r: Rule) => Rule | null): Card => ({ ...card, rules: card.rules.map(f).filter((r): r is Rule => r !== null) });
+    const variants: Card[] = [
+      card,
+      map((r) => (r.category === 'gas_ev' ? { ...r, category: 'gas' } : r)),
+      map((r) => (r.category === 'gas' ? { ...r, category: 'gas_ev' } : r)),
+      map((r) => (r.category === 'us_supermarket' ? { ...r, category: 'whole_foods' } : r)),
+      map((r) => (r.capGroup !== undefined ? { ...r, capGroup: undefined } : r)),
+      map((r) => (r.capUsdPerYear === undefined ? r : { ...r, capGroup: 'new' })),
+      map((r) => (r.capUsdPerYear === undefined ? r : null)),
+      { ...card, id: `${card.id}-copy` },
+    ];
+    return variants.map((after) => ({ state, before: card, after: JSON.parse(JSON.stringify(after)) as Card, result: carryCapState(state, card, after) }));
+  });
 }
 
 /** Fixture catalogs both validators must refuse. Unknown fields are left out: Swift ignores them by design. */
@@ -384,6 +424,7 @@ test('dump TypeScript catalog output for the Swift parity tests', () => {
     hasUpdate: hasUpdateCases(),
     text: textCases(),
     caps: capCases(),
+    carry: carryCases(),
     invalid: invalidCases(),
   };
   const line = (x: unknown) => JSON.stringify(x);

@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STALE_DAYS = 120; // the apps' "may be out of date" label (Q9)
 const SOON_DAYS = 45;
-/** Entry fields that change what a card earns or how it ranks: a change needs a revision bump (PRD 9.4). */
+/** Entry fields that hold what a card earns (PRD 9.4); earnView says which parts of them count. */
 const SCORED_KEYS = ['card', 'options', 'quarters'];
 /** Card fields the engine scores, for the verify release gate (PRD 9.2). */
 const SCORED_FIELDS = new Set(['network', 'currency', 'foreignFeePct', 'baseRate', 'rules', 'preferredFor', 'quarters', 'options']);
@@ -57,20 +57,58 @@ export function nextQuarterId(today) {
   return q === 4 ? `${year + 1}-q1` : `${year}-q${q + 1}`;
 }
 
-/**
- * Canonical JSON (sorted keys), so key order never counts as a change.
- * `skipNotes` leaves out `note` text, which explains a rule but never changes a pick.
- */
-function canonical(value, skipNotes = false) {
-  if (Array.isArray(value)) return `[${value.map((v) => canonical(v, skipNotes)).join(',')}]`;
+/** Canonical JSON (sorted keys), so key order never counts as a change. */
+function canonical(value) {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (value && typeof value === 'object') {
     return `{${Object.keys(value)
       .sort()
-      .filter((k) => value[k] !== undefined && !(skipNotes && k === 'note'))
-      .map((k) => `${JSON.stringify(k)}:${canonical(value[k], skipNotes)}`)
+      .filter((k) => value[k] !== undefined)
+      .map((k) => `${JSON.stringify(k)}:${canonical(value[k])}`)
       .join(',')}}`;
   }
   return JSON.stringify(value);
+}
+
+/** A rule's earn fields, as ruleKey in src/engine/catalog.ts reads them: no note, no verify flag. */
+function ruleEarn(r) {
+  return JSON.stringify([r.category, r.rate, r.capUsdPerYear ?? null, r.capPeriod ?? 'year', r.capGroup ?? null, r.usOnly === true, r.from ?? null, r.until ?? null]);
+}
+
+const rulesEarn = (rules) => (rules ?? []).map(ruleEarn).sort();
+const perksEarn = (perks) => (perks ?? []).map((p) => p.category).sort();
+
+/**
+ * What a card already added would pick differently, part by part. A change
+ * here needs a revision bump so holders are asked to update. Notes, verify
+ * flags, perk reasons and labels don't count, and neither does adding or
+ * removing a quarter: holders turn quarters on themselves, and rules of a
+ * quarter they turned on end on their own date. `shared` limits the quarters
+ * to the ids both catalogs have.
+ */
+function earnView(e, shared) {
+  const { network, currency, foreignFeePct, baseRate, rules, preferredFor } = e.card;
+  return {
+    card: canonical({ network, currency, foreignFeePct, baseRate, rules: rulesEarn(rules), perks: perksEarn(preferredFor) }),
+    options: canonical(
+      (e.options ?? []).map((o) => ({
+        id: o.id,
+        pick: o.pick ?? 1,
+        default: [...(o.default ?? [])].sort(),
+        choices: o.choices.map((c) => ({ id: c.id, rules: rulesEarn(c.addRules), set: c.set, perks: perksEarn(c.addPreferredFor) })),
+      })),
+    ),
+    quarters: canonical((e.quarters ?? []).filter((q) => shared.has(q.id)).map((q) => ({ id: q.id, from: q.from, until: q.until, rules: rulesEarn(q.rules) }))),
+  };
+}
+
+/** Every rule of an entry with where it sits: the card, an option's choice, or a quarter. */
+function allRules(e) {
+  return [
+    ...e.card.rules.map((r, i) => ({ r, where: `rules[${i}]` })),
+    ...(e.options ?? []).flatMap((o) => o.choices.flatMap((c) => (c.addRules ?? []).map((r, i) => ({ r, where: `options ${o.id}/${c.id} rules[${i}]` })))),
+    ...(e.quarters ?? []).flatMap((q) => q.rules.map((r, i) => ({ r, where: `quarters ${q.id} rules[${i}]` }))),
+  ];
 }
 
 /**
@@ -88,9 +126,9 @@ export function buildReport(catalog, base, today) {
   const verify = [];
   for (const e of cards) {
     for (const field of e.verify ?? []) verify.push({ catalogId: e.catalogId, status: e.status, field, scored: SCORED_FIELDS.has(field) });
-    e.card.rules.forEach((r, i) => {
-      if (r.verify) verify.push({ catalogId: e.catalogId, status: e.status, field: `rules[${i}] ${r.category}`, scored: true });
-    });
+    for (const { r, where } of allRules(e)) {
+      if (r.verify) verify.push({ catalogId: e.catalogId, status: e.status, field: `${where} ${r.category}`, scored: true });
+    }
   }
 
   const next = nextQuarterId(today);
@@ -102,7 +140,7 @@ export function buildReport(catalog, base, today) {
   const soon = (d) => d && daysBetween(today, d) >= 0 && daysBetween(today, d) <= SOON_DAYS;
   const ended = (d) => d && d < today;
   for (const e of cards) {
-    for (const r of e.card.rules) {
+    for (const { r } of allRules(e)) {
       const what = `${r.category} ${r.rate}x`;
       if (soon(r.from)) dated.push({ catalogId: e.catalogId, what, kind: 'starts', date: r.from });
       if (soon(r.until)) dated.push({ catalogId: e.catalogId, what, kind: 'ends', date: r.until });
@@ -121,7 +159,7 @@ export function buildReport(catalog, base, today) {
     .filter((e) => e.status !== 'open')
     .map((e) => ({ catalogId: e.catalogId, name: name(e), status: e.status, replacedBy: e.replacedBy ?? null, replacedOn: e.replacedOn ?? null }));
 
-  const revisions = { bumped: [], added: [], removed: [], unbumped: [], lowered: [], notesOnly: [] };
+  const revisions = { bumped: [], added: [], removed: [], unbumped: [], lowered: [], textOnly: [] };
   if (base) {
     const before = new Map(base.cards.map((e) => [e.catalogId, e]));
     const ids = new Set(cards.map((e) => e.catalogId));
@@ -131,12 +169,15 @@ export function buildReport(catalog, base, today) {
         revisions.added.push({ catalogId: e.catalogId, revision: e.revision });
         continue;
       }
-      const changed = SCORED_KEYS.filter((k) => canonical(e[k], true) !== canonical(old[k], true));
-      const notes = SCORED_KEYS.some((k) => canonical(e[k]) !== canonical(old[k]));
+      const shared = new Set((e.quarters ?? []).map((q) => q.id).filter((id) => old.quarters?.some((q) => q.id === id)));
+      const now = earnView(e, shared);
+      const then = earnView(old, shared);
+      const changed = SCORED_KEYS.filter((k) => now[k] !== then[k]);
+      const text = SCORED_KEYS.some((k) => canonical(e[k]) !== canonical(old[k]));
       if (e.revision > old.revision) revisions.bumped.push({ catalogId: e.catalogId, from: old.revision, to: e.revision, changed });
       else if (e.revision < old.revision) revisions.lowered.push({ catalogId: e.catalogId, from: old.revision, to: e.revision });
       else if (changed.length) revisions.unbumped.push({ catalogId: e.catalogId, revision: e.revision, changed });
-      else if (notes) revisions.notesOnly.push({ catalogId: e.catalogId }); // new holders get it; no Update prompt
+      else if (text) revisions.textOnly.push({ catalogId: e.catalogId }); // new holders get it; no Update prompt
     }
     for (const id of before.keys()) if (!ids.has(id)) revisions.removed.push({ catalogId: id });
   }
@@ -184,14 +225,14 @@ function printReport(r) {
   section('Revisions compared with the base');
   if (!r.hasBase) out.push('  no base catalog (new file?)');
   else {
-    const { bumped, added, removed, unbumped, lowered, notesOnly } = r.revisions;
-    if (![bumped, added, removed, unbumped, lowered, notesOnly].some((x) => x.length)) out.push('  no changes');
+    const { bumped, added, removed, unbumped, lowered, textOnly } = r.revisions;
+    if (![bumped, added, removed, unbumped, lowered, textOnly].some((x) => x.length)) out.push('  no changes');
     for (const b of bumped) out.push(`  bumped   ${b.catalogId}: ${b.from} -> ${b.to}${b.changed.length ? ` (${b.changed.join(', ')})` : ' (no scored change: was a bump needed?)'}`);
     for (const a of added) out.push(`  added    ${a.catalogId} (revision ${a.revision})`);
     for (const u of unbumped) out.push(`  NOT BUMPED ${u.catalogId}: ${u.changed.join(', ')} changed`);
     for (const l of lowered) out.push(`  LOWERED  ${l.catalogId}: ${l.from} -> ${l.to}`);
     for (const x of removed) out.push(`  REMOVED  ${x.catalogId}`);
-    for (const n of notesOnly) out.push(`  notes    ${n.catalogId}: rule notes changed (no bump needed; cards already added keep the old text)`);
+    for (const n of textOnly) out.push(`  text     ${n.catalogId}: notes, flags, labels or quarters changed, not earn rates (no bump needed; cards already added keep the old text)`);
   }
 
   section('To do');

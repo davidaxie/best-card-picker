@@ -400,8 +400,10 @@ public enum Catalog {
         return AddResult(file: next, card: card, addedCurrencies: added)
     }
 
+    /// The fields of a rule that change a pick, numbers at full precision (as
+    /// ruleKey in src/engine/catalog.ts): a rate of 3.00001 is not 3.
     static func ruleKey(_ r: Rule) -> String {
-        [r.category, Engine.formatNumber(r.rate), r.capUsdPerYear.map(Engine.formatNumber) ?? "-", (r.capPeriod ?? .year).rawValue,
+        [r.category, "\(r.rate)", r.capUsdPerYear.map { "\($0)" } ?? "-", (r.capPeriod ?? .year).rawValue,
          r.capGroup ?? "-", r.usOnly == true ? "us" : "-", r.from ?? "-", r.until ?? "-"].joined(separator: "|")
     }
 
@@ -409,7 +411,7 @@ public enum Catalog {
     public static func earnKey(_ card: Card) -> String {
         let rules = card.rules.map(ruleKey).sorted().joined(separator: ";")
         let perks = (card.preferredFor ?? []).map(\.category).sorted().joined(separator: ",")
-        return [card.network, card.currency, Engine.formatNumber(card.foreignFeePct), Engine.formatNumber(card.baseRate), rules, perks].joined(separator: "#")
+        return [card.network, card.currency, "\(card.foreignFeePct)", "\(card.baseRate)", rules, perks].joined(separator: "#")
     }
 
     public static func earnFieldsEqual(_ a: Card, _ b: Card) -> Bool { earnKey(a) == earnKey(b) }
@@ -475,15 +477,16 @@ public enum Catalog {
         return (next, linked)
     }
 
-    /// Activate or clear a rotating quarter: its dated rules are added or removed.
+    /// Activate or clear a rotating quarter: its dated rules are added or
+    /// removed. Clearing takes off every rule dated exactly to the quarter, so a
+    /// rule from an older revision or one the user edited goes too.
     public static func setQuarter(_ quarterId: String, active on: Bool, card: Card, entry: CatalogEntry) -> Card {
         guard let quarter = entry.quarters?.first(where: { $0.id == quarterId }) else { return card }
         var active = Swift.Set(card.catalogChoices?[quartersKey] ?? [])
         if active.contains(quarterId) == on { return card }
         let datedRules = quarter.rules.map { dated($0, quarter) }
-        let keys = Swift.Set(datedRules.map(ruleKey))
         var out = card
-        out.rules = on ? card.rules + datedRules : card.rules.filter { !keys.contains(ruleKey($0)) }
+        out.rules = on ? card.rules + datedRules : card.rules.filter { $0.from != quarter.from || $0.until != quarter.until }
         if on { active.insert(quarterId) } else { active.remove(quarterId) }
         let order = (entry.quarters ?? []).map(\.id).filter(active.contains)
         var choices = card.catalogChoices ?? [:]

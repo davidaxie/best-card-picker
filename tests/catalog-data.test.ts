@@ -5,6 +5,7 @@ import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
 import {
   addFromCatalog,
+  capKey,
   categoryChain,
   choiceCombinations,
   instantiate,
@@ -51,17 +52,6 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Mirrors `CardsValidator.containsCardNumber` in the Swift package. */
-function twelveDigitRun(text: string): boolean {
-  let digits = 0;
-  for (const ch of text) {
-    if (ch >= '0' && ch <= '9') {
-      if (++digits >= 12) return true;
-    } else if (ch !== ' ' && ch !== '-') digits = 0;
-  }
-  return false;
-}
-
 describe('data/catalog.json', () => {
   it('passes the catalog validator, every option combination included', () => {
     const r = validateCatalogFile(raw);
@@ -88,10 +78,8 @@ describe('data/catalog.json', () => {
   it('holds no card number anywhere: every key and string is checked', () => {
     const all = strings(raw);
     expect(all.length).toBeGreaterThan(1000);
-    const hits = all.filter(([, s]) => CARD_NUMBER_RE.test(s));
-    expect(hits).toEqual([]);
-    // The iPhone's stricter rule: 12 digits in a row, spaces and dashes skipped.
-    expect(all.filter(([, s]) => twelveDigitRun(s))).toEqual([]);
+    // The rule both apps use: 12 digits or more, spaces and dashes between them skipped.
+    expect(all.filter(([, s]) => CARD_NUMBER_RE.test(s))).toEqual([]);
   });
 
   it('has 56 personal cards with unique names', () => {
@@ -203,7 +191,9 @@ describe('hand-checked rates (data/catalog_tests.json)', () => {
     const entry = catalog.cards.find((e) => e.catalogId === c.catalogId)!;
     const empty: CardsFile = { version: 1, updated: catalog.updated, pointValuesCents: {}, cards: [] };
     const { file, card } = addFromCatalog(empty, catalog, entry, c.choices);
-    const capState: CapState = c.capReached ? { [card.id]: Object.fromEntries(c.capReached.map((k) => [k, { reached: true }])) } : {};
+    const reached = new Set(c.capReached ?? []);
+    const keys = card.rules.filter((r) => r.capUsdPerYear !== undefined && reached.has(r.category)).map(capKey);
+    const capState: CapState = keys.length ? { [card.id]: Object.fromEntries(keys.map((k) => [k, { reached: true }])) } : {};
     const r = recommend(file, null, c.input, { capState });
     expect(r.cardId, c.why).toBe(card.id);
     expect(r.rate, c.why).toBe(c.rate);

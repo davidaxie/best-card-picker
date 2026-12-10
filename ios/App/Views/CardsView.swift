@@ -59,7 +59,7 @@ struct MyCardsView: View {
                     } footer: {
                         Text("Card order breaks the last tie. Only a nickname and optional last 4 or 5 digits are stored, never a card number.")
                     }
-                    if !model.data.capSwitches().isEmpty {
+                    if !model.data.capSwitches(today: Today.string()).isEmpty {
                         Section {
                             CapToggles()
                         } header: { Text("Caps reached") } footer: {
@@ -137,14 +137,14 @@ struct CardRow: View {
 }
 
 /// Manual "cap reached" switches: one per cap group, and one per capped rule
-/// outside a group (PRD 7.3). A switch writes every category it covers.
+/// outside a group (PRD 7.3), listing only switches whose rules apply today.
 struct CapToggles: View {
     @Environment(AppModel.self) private var model
     /// Only this card's switches (the card screen); all cards when nil.
     var cardId: String?
 
     var body: some View {
-        let switches = model.data.capSwitches().filter { cardId == nil || $0.cardId == cardId }
+        let switches = model.data.capSwitches(today: Today.string()).filter { cardId == nil || $0.cardId == cardId }
         if switches.isEmpty { Text("No capped rules.").foregroundStyle(.secondary) }
         ForEach(switches) { sw in
             Toggle(isOn: Binding(

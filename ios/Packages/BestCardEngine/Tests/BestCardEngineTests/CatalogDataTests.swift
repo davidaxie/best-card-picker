@@ -37,7 +37,9 @@ struct CatalogDataTests {
     func rate(_ c: HandCheckedFile.Case) {
         let empty = CardsFile(version: 1, updated: catalog.updated, pointValuesCents: [:], cards: [])
         let added = Catalog.add(catalog.entry(c.catalogId)!, to: empty, catalog: catalog, saved: c.choices)
-        let reached = Dictionary(uniqueKeysWithValues: (c.capReached ?? []).map { ($0, CapEntry(reached: true)) })
+        let categories = Set(c.capReached ?? [])
+        let keys = added.card.rules.filter { $0.capUsdPerYear != nil && categories.contains($0.category) }.map(Caps.key)
+        let reached = Dictionary(keys.map { ($0, CapEntry(reached: true)) }, uniquingKeysWith: { a, _ in a })
         let options = EngineOptions(capState: reached.isEmpty ? nil : [added.card.id: reached])
         let r = Engine(file: added.file).recommend(c.input, options: options)
         #expect(r.cardId == added.card.id, "\(c.why)")

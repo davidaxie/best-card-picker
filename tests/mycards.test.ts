@@ -332,6 +332,45 @@ describe('dates, quarters and caps', () => {
     expect(card(w, added.card.id)!.catalogChoices).toBeUndefined();
   });
 
+  it('turning a quarter off takes off its rules even after a newer revision changed them', () => {
+    let w = linked();
+    const { wallet, added } = addCard(w, entry('discover-it-cash-back'), undefined, catalog, TODAY);
+    w = setQuarter(wallet, added.card.id, '2027-q1', true, catalog);
+    const bumped: CatalogFile = structuredClone(catalog);
+    const e = bumped.cards.find((x) => x.catalogId === 'discover-it-cash-back')!;
+    e.revision = 2;
+    e.quarters!.find((q) => q.id === '2027-q1')!.rules[0]!.usOnly = false;
+    e.quarters!.find((q) => q.id === '2027-q1')!.rules[0]!.rate = 4;
+    w = setQuarter(w, added.card.id, '2027-q1', false, bumped);
+    expect(card(w, added.card.id)!.rules.filter((r) => r.from === '2027-01-01')).toEqual([]);
+    const alone = { ...w.cardsFile, cards: [card(w, added.card.id)!] };
+    expect(recommend(alone, null, { category: 'us_supermarket', channel: 'in_store', date: '2027-02-01' }, {}).rate).toBe(1);
+  });
+
+  it('Use catalog rules keeps a cap marked reached on the old gas_ev rule (PRD 6.8)', () => {
+    const s = fixtureState();
+    const bce = s.cardsFile.cards.find((c) => c.id === 'amex-blue-cash-everyday')!;
+    bce.rules = bce.rules.map((r) => (r.category === 'gas' ? { ...r, category: 'gas_ev' } : r));
+    const capState = { 'amex-blue-cash-everyday': { gas_ev: { reached: true } } };
+    const m = migrateState({ ...s, capState }, catalog, TODAY);
+    let w: Wallet = { cardsFile: m.cardsFile!, capState: m.capState ?? capState, last4: {}, pendingReview: m.pendingReview! };
+    w = applyCatalogTo(w, 'amex-blue-cash-everyday', catalog);
+    expect(w.capState).toEqual({ 'amex-blue-cash-everyday': { gas: { reached: true } } });
+    const alone = { ...w.cardsFile, cards: [card(w, 'amex-blue-cash-everyday')!] };
+    expect(recommend(alone, null, { category: 'gas', channel: 'in_store', date: TODAY }, { capState: w.capState }).rate).toBe(1);
+  });
+
+  it('an editor save that moves a capped rule to a child category keeps its cap switch', () => {
+    const w0 = linked();
+    const bce = structuredClone(card(w0, 'amex-blue-cash-everyday')!);
+    const w: Wallet = { ...w0, capState: { 'amex-blue-cash-everyday': { gas: { reached: true } } } };
+    const before = { ...bce, rules: bce.rules.map((r) => (r.category === 'gas' ? { ...r, category: 'gas_ev' as const } : r)) };
+    const withOld = saveCard(w, before, null, catalog);
+    expect(withOld.capState).toEqual({ 'amex-blue-cash-everyday': { gas_ev: { reached: true } } });
+    const back = saveCard(withOld, bce, null, catalog);
+    expect(back.capState).toEqual({ 'amex-blue-cash-everyday': { gas: { reached: true } } });
+  });
+
   it("the popup's answers use today's date: a rule from Jan 24 counts from Jan 24", () => {
     const merchants = { version: 1 as const, updated: TODAY, merchants: [] };
     const psl = { rules: new Set<string>(), wildcards: new Set<string>(), exceptions: new Set<string>() };
@@ -343,15 +382,17 @@ describe('dates, quarters and caps', () => {
     expect(on('2027-01-24')).toBe('dated');
   });
 
-  it('one switch per cap group writes every category in it; a quarterly switch clears next quarter', () => {
+  it('one switch per cap group covers every category in it; a quarterly switch clears next quarter', () => {
     const { wallet, added } = addCard(empty(), entry('bofa-customized-cash'), undefined, catalog, TODAY);
     const switches = capSwitches(added.card);
     expect(switches.length).toBe(1);
     const sw = switches[0]!;
     expect(new Set(sw.categories)).toEqual(new Set(['us_supermarket', 'wholesale_club', 'gas_ev']));
     let capState = setCapSwitch(wallet.capState, sw, { reached: true }, TODAY);
-    expect(sw.categories.every((c) => capState[added.card.id]![c]!.reached)).toBe(true);
-    expect(capState[added.card.id]!.gas_ev!.period).toBe('2026-Q4');
+    expect(capState[added.card.id]).toEqual({ [sw.key]: { reached: true, period: '2026-Q4' } });
+    for (const category of ['us_supermarket', 'wholesale_club', 'gas'] as const) {
+      expect(recommend(wallet.cardsFile, null, { category, channel: 'in_store', date: TODAY }, { capState }).rate).toBe(1);
+    }
     capState = rollCapPeriods(capState, wallet.cardsFile.cards, '2026-12-31');
     expect(capSwitchOn(capState, sw)).toBe(true);
     capState = rollCapPeriods(capState, wallet.cardsFile.cards, '2027-01-01');

@@ -262,6 +262,69 @@ struct MyCardsTests {
         #expect(d.card(flex.id)?.catalogChoices == nil)
     }
 
+    /// Two rotating quarters that both pay at US supermarkets keep separate
+    /// switches, and only the current quarter's switch is listed.
+    @Test func quartersSharingACategoryKeepTheirOwnSwitches() throws {
+        var d = AppData.defaults(today: today)
+        let disco = d.add(entry("discover-it-cash-back"), choices: nil, catalog: catalog, today: today).card
+        d.setQuarter("2026-q4", active: true, cardId: disco.id, catalog: catalog)
+        d.setQuarter("2027-q1", active: true, cardId: disco.id, catalog: catalog)
+        var card = try #require(d.card(disco.id))
+        card.rules = card.rules.map { r in
+            var r = r
+            if r.from == "2026-10-01" { r.category = "us_supermarket" }
+            return r
+        }
+        d.save(card, catalog: catalog)
+        let q4 = try #require(d.capSwitches(today: "2026-12-10").first)
+        let q1 = try #require(d.capSwitches(today: "2027-02-01").first)
+        #expect(q4.key == "group:q2026-4" && q1.key == "group:q2027-1")
+        d.setCapSwitch(q1, reached: true, today: "2027-02-01")
+        #expect(!Caps.isOn(d.capState, q4))
+        d.setCapSwitch(q4, reached: false, today: "2027-02-01")
+        #expect(Caps.isOn(d.capState, q1))
+        #expect(rate(d, "us_supermarket", "2027-02-01") == 1)
+        var fresh = d
+        fresh.capState = [:]
+        fresh.setCapSwitch(q4, reached: true, today: "2026-12-10")
+        #expect(rate(fresh, "us_supermarket", "2027-01-02") == 5, "Q4 reached leaves Q1 at 5%")
+    }
+
+    /// Turning a quarter off takes off its rules even after they changed.
+    @Test func quarterOffAfterItsRulesChanged() throws {
+        var d = AppData.defaults(today: today)
+        let disco = d.add(entry("discover-it-cash-back"), choices: nil, catalog: catalog, today: today).card
+        d.setQuarter("2027-q1", active: true, cardId: disco.id, catalog: catalog)
+        var card = try #require(d.card(disco.id))
+        card.rules = card.rules.map { r in
+            var r = r
+            if r.from == "2027-01-01" { r.rate = 4; r.usOnly = false }
+            return r
+        }
+        d.save(card, catalog: catalog)
+        d.setQuarter("2027-q1", active: false, cardId: disco.id, catalog: catalog)
+        #expect(d.card(disco.id)?.rules.contains { $0.from == "2027-01-01" } == false)
+        #expect(rate(d, "us_supermarket", "2027-02-01") == 1)
+    }
+
+    /// Use catalog rules keeps a cap marked reached on the old gas_ev rule (PRD 6.8).
+    @Test func reviewKeepsTheGasCap() throws {
+        var d = AppData.fixture()
+        let bce = try #require(d.cardsFile.cards.firstIndex { $0.id == "amex-blue-cash-everyday" })
+        d.cardsFile.cards[bce].rules = d.cardsFile.cards[bce].rules.map { r in
+            var r = r
+            if r.category == "gas" { r.category = "gas_ev" }
+            return r
+        }
+        d.capState = ["amex-blue-cash-everyday": ["gas_ev": CapEntry(reached: true)]]
+        d.migrate(catalog: catalog)
+        d.applyCatalog(to: "amex-blue-cash-everyday", catalog: catalog)
+        #expect(d.capState == ["amex-blue-cash-everyday": ["gas": CapEntry(reached: true)]])
+        var alone = d
+        alone.cardsFile.cards = [d.cardsFile.cards[bce]]
+        #expect(rate(alone, "gas", today) == 1)
+    }
+
     @Test func answersCarryTodaysDate() throws {
         let answer = try #require(AppData.fixture().answer(for: PurchaseContext(category: "gas"), today: "2027-01-24"))
         #expect(answer.context.date == "2027-01-24")
@@ -273,18 +336,22 @@ struct MyCardsTests {
         #expect(Today.string(Date(timeIntervalSince1970: 86_400 * 365 + 3_600 * 23), calendar: utc) == "1971-01-01")
     }
 
-    /// One switch per cap group writes every category in it; a quarterly
-    /// switch clears in the next quarter.
+    func rate(_ d: AppData, _ category: String, _ date: String) -> Double? {
+        Engine(file: d.cardsFile).recommend(PurchaseContext(category: category, date: date), options: EngineOptions(capState: d.capState)).rate
+    }
+
+    /// One switch per cap group covers every category in it, stored once; a
+    /// quarterly switch clears in the next quarter.
     @Test func sharedQuarterlyCapSwitch() throws {
         var d = AppData.defaults(today: today)
         let card = d.add(entry("bofa-customized-cash"), choices: nil, catalog: catalog, today: today).card
-        let switches = d.capSwitches()
+        let switches = d.capSwitches(today: today)
         #expect(switches.count == 1)
         let sw = try #require(switches.first)
         #expect(Set(sw.categories) == ["us_supermarket", "wholesale_club", "gas_ev"])
         d.setCapSwitch(sw, reached: true, today: today)
-        #expect(sw.categories.allSatisfy { d.capReached(cardId: card.id, category: $0) })
-        #expect(d.capState[card.id]?["gas_ev"]?.period == "2026-Q4")
+        #expect(d.capState[card.id] == [sw.key: CapEntry(reached: true, period: "2026-Q4")])
+        for category in ["us_supermarket", "wholesale_club", "gas"] { #expect(rate(d, category, today) == 1, "\(category)") }
         d.rollCaps(today: "2026-12-31")
         #expect(Caps.isOn(d.capState, sw))
         d.rollCaps(today: "2027-01-01")

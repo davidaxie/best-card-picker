@@ -1,5 +1,6 @@
 import categoriesData from '../../data/categories.json';
 import { resolveMerchant } from './merchant';
+import { capKey } from './caps';
 import type {
   Card,
   CardScore,
@@ -101,7 +102,7 @@ export function isForeign(ctx: PurchaseContext): boolean {
 /** A capped rule whose cap the user marked reached, or whose spending reached it. A rule without a cap never is. */
 function capReached(cardId: string, rule: Rule, opts: EngineOptions): boolean {
   if (rule.capUsdPerYear == null) return false;
-  const entry = opts.capState?.[cardId]?.[rule.category];
+  const entry = opts.capState?.[cardId]?.[capKey(rule)];
   if (!entry) return false;
   if (entry.reached === true) return true;
   return entry.usedUsd != null && entry.usedUsd >= rule.capUsdPerYear;
@@ -109,7 +110,7 @@ function capReached(cardId: string, rule: Rule, opts: EngineOptions): boolean {
 
 function capNear(cardId: string, rule: Rule | null, opts: EngineOptions): boolean {
   if (!rule || rule.capUsdPerYear == null) return false;
-  const used = opts.capState?.[cardId]?.[rule.category]?.usedUsd;
+  const used = opts.capState?.[cardId]?.[capKey(rule)]?.usedUsd;
   return used != null && used >= 0.9 * rule.capUsdPerYear && used < rule.capUsdPerYear;
 }
 

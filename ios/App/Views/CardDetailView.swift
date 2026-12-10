@@ -322,7 +322,7 @@ struct CardDetailView: View {
             Button("Edit rules") { editing = card }.accessibilityIdentifier("editRules")
             Toggle("Use this card", isOn: Binding(get: { card.isEnabled }, set: { model.setEnabled(card, $0) }))
                 .accessibilityIdentifier("useCard")
-            if Caps.switches(card).isEmpty == false {
+            if Caps.switches(card, date: today).isEmpty == false {
                 CapToggles(cardId: card.id)
             }
             Button("Remove from My cards", role: .destructive) {
