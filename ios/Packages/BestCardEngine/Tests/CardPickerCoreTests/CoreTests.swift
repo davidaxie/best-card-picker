@@ -89,6 +89,29 @@ struct CoreTests {
         #expect(snap.load() == s)
     }
 
+    /// The widget never shows a card that was removed or turned off, and shows
+    /// a renamed card by its new name.
+    @Test func widgetAnswerFollowsTheCard() throws {
+        var d = AppData.fixture()
+        let answer = try #require(d.answer(for: .init(category: "restaurant"))?.lastAnswer(placeName: "Cafe", date: Date(timeIntervalSince1970: 0)))
+        let id = try #require(answer.cardId)
+        #expect(SharedSnapshot(appData: d, lastAnswer: answer).liveAnswer == answer)
+        let i = try #require(d.cardsFile.cards.firstIndex { $0.id == id })
+        d.cardsFile.cards[i].name = "Renamed"
+        #expect(SharedSnapshot(appData: d, lastAnswer: answer).liveAnswer?.cardName == "Renamed")
+        d.setEnabled(id, false)
+        #expect(SharedSnapshot(appData: d, lastAnswer: answer).liveAnswer == nil)
+        d.setEnabled(id, true)
+        d.cardsFile.cards.remove(at: i)
+        #expect(SharedSnapshot(appData: d, lastAnswer: answer).liveAnswer == nil)
+        // A snapshot from before the catalog has no card id: not shown.
+        var old = answer
+        old.cardId = nil
+        let decoded = try JSONCoding.decoder.decode(LastAnswer.self, from: JSONCoding.encoder.encode(old))
+        #expect(decoded.cardId == nil)
+        #expect(SharedSnapshot(appData: AppData.fixture(), lastAnswer: decoded).liveAnswer == nil)
+    }
+
     @Test func noCardNumbersInStorage() throws {
         let json = String(data: try JSONCoding.encoder.encode(data), encoding: .utf8)!
         #expect(!CardsValidator.containsCardNumber(json))

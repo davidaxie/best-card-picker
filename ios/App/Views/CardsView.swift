@@ -112,6 +112,7 @@ struct CardRow: View {
     var body: some View {
         HStack(spacing: 12) {
             CardFace(art: .of(card, catalog: model.catalog))
+                .accessibilityHidden(true)   // the row reads the name once, from the text
             VStack(alignment: .leading, spacing: 3) {
                 Text(card.name).font(.headline)
                 Text(Catalog.earnSummary(card, date: Today.string()))

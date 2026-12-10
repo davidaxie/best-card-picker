@@ -42,6 +42,8 @@ public enum CardsValidator {
 
     public static let lastDigitsTooLong = "That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number."
     public static let lastDigitsBad = "Last digits must be 4 or 5 digits (0-9), or empty."
+    /// Same words as NICKNAME_CARD_NUMBER in src/shared/state.ts.
+    public static let nicknameCardNumber = "That looks like a card number. Use a nickname such as \"Gold\"; card numbers are never stored."
 
     /// Same rule as the extension's `checkLastDigitsInput` (src/shared/state.ts),
     /// checked input by input against ts_last_digits.json: spaces, tabs and line
@@ -118,12 +120,31 @@ public enum CardsValidator {
             }
             out += capGroupProblems(card)
             out += catalogFieldProblems(card)
+            if texts(card).contains(where: containsCardNumber) {
+                out.append(Problem(message: "\(card.name): looks like a card number; card numbers are never stored."))
+            }
+        }
+        if (Array(file.pointValuesCents.keys) + (file.merchants ?? []).flatMap { [$0.match, $0.name, $0.note].compactMap { $0 } }).contains(where: containsCardNumber) {
+            out.append(Problem(message: "Point values or merchants: looks like a card number; card numbers are never stored."))
         }
         for m in file.merchants ?? [] where !known.contains(m.category) || Categories.isUmbrella(m.category) {
             let what = known.contains(m.category) ? "\(m.category) groups other categories; use one of them" : "unknown category \(m.category)"
             out.append(Problem(message: "Merchant \(m.match): \(what)."))
         }
         return out.map { Problem(message: redactCardNumbers($0.message)) }
+    }
+
+    /// Every piece of text on a card: nickname, badge, note, perk reasons, rule
+    /// notes and so on. Privacy rule 1 checks each, as privacyScan does in
+    /// src/engine/validate.ts.
+    static func texts(_ card: Card) -> [String] {
+        var out = [card.id, card.name, card.network, card.currency]
+        out += [card.shortCode, card.color, card.note, card.last4, card.catalogId].compactMap { $0 }
+        out += card.verify ?? []
+        out += (card.preferredFor ?? []).flatMap { [$0.category, $0.reason] }
+        out += card.rules.flatMap { r in [r.category, r.capGroup, r.from, r.until, r.note].compactMap { $0 } }
+        for (option, choices) in card.catalogChoices ?? [:] { out += [option] + choices }
+        return out
     }
 
     /// The checks on a rule's newer fields (same rules as checkRule in src/engine/validate.ts).

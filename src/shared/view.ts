@@ -8,6 +8,13 @@ import type { Settings, StoredState } from './state';
 
 /** With no card on, every answer says this instead of "no accepted card" (PRD 6.10). Same text as the iPhone app. */
 export const ADD_CARDS_MESSAGE = 'Add your cards to get answers.';
+/** Same words as AppData.allCardsOffMessage on iPhone. */
+export const ALL_CARDS_OFF_MESSAGE = 'All your cards are turned off. Turn one on to get answers.';
+
+/** What to say with no card on: add one, or turn one on. */
+export function noCardsMessage(file: CardsFile): string {
+  return file.cards.length === 0 ? ADD_CARDS_MESSAGE : ALL_CARDS_OFF_MESSAGE;
+}
 
 export function hasEnabledCards(file: CardsFile): boolean {
   return file.cards.some((c) => c.enabled !== false);
@@ -166,7 +173,7 @@ export function fmtUsd(n: number): string {
 
 export interface PopupData {
   supported: boolean;
-  /** No card is on: the popup says "Add your cards" and links to the catalog. */
+  /** No card is on: the popup says "Add your cards" (or "turn one on") and links to the catalog (or My cards). */
   noCards?: boolean;
   tabId?: number;
   decision?: Decision;

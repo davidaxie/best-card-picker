@@ -124,8 +124,7 @@ final class CardPickerUITests: XCTestCase {
         XCTAssertTrue(digits.waitForExistence(timeout: 2))
         digits.tap()
         digits.typeText("4" + String(repeating: "1", count: 15))   // a well-known test number, built at runtime
-        // The number pad has no return key, and iOS 27 doesn't show UI tests the
-        // keyboard's Done button, so Save is tapped with the keyboard up.
+        // Save works with the number pad still up (testKeyboardDoneBar covers Done).
         app.buttons["saveCard"].tap()
         // The refusal is an alert, so it shows wherever the field is scrolled.
         let alert = app.alerts["Can't save this card"]
@@ -248,6 +247,48 @@ final class CardPickerUITests: XCTestCase {
         XCTAssertFalse(app.buttons["tile-gas"].exists)
         app.buttons["addCardsPrompt"].tap()
         XCTAssertTrue(catalogSearch(app).waitForExistence(timeout: 3), "Add a card opens the catalog")
+    }
+
+    /// The Here sheet (widget tap) with no card offers Add a card: it closes
+    /// the sheet and opens the catalog, the second time too.
+    @MainActor
+    func testHereSheetAddACardOpensTheCatalog() {
+        let app = launchFresh()
+        XCTAssertTrue(catalogSearch(app).waitForExistence(timeout: 3))
+        app.buttons["Cancel"].tap()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for attempt in 1...2 {
+            // As if from outside the app; iOS asks "Open in Card Picker?" first (a widget tap doesn't).
+            XCUIDevice.shared.system.open(URL(string: "bestcard://here")!)
+            let open = springboard.buttons["Open"]
+            if open.waitForExistence(timeout: 3) { open.tap() }
+            let add = app.buttons["addCardsPrompt"].firstMatch
+            XCTAssertTrue(add.waitForExistence(timeout: 3), "attempt \(attempt)")
+            add.tap()
+            XCTAssertTrue(catalogSearch(app).waitForExistence(timeout: 3), "Add a card opens the catalog, attempt \(attempt)")
+            app.buttons["Cancel"].tap()
+            XCTAssertTrue(app.buttons["addCardEmpty"].waitForExistence(timeout: 2))
+        }
+    }
+
+    /// With every card turned off, the Pick tab says so and opens My cards.
+    @MainActor
+    func testAllCardsOffSaysTurnOneOn() {
+        let app = launch()
+        app.tabBars.buttons["Cards"].tap()
+        // Bottom row first: the Undo banner sits over the bottom of the list.
+        for id in ["amex-blue-cash-everyday", "citi-aa-platinum", "united-explorer", "chase-freedom-unlimited", "chase-sapphire-preferred", "amex-gold"] {
+            let row = app.buttons["card-\(id)"]
+            XCTAssertTrue(scrollTo(row, in: app), id)
+            row.swipeLeft()
+            app.buttons["Turn off"].firstMatch.tap()
+        }
+        app.tabBars.buttons["Pick"].tap()
+        XCTAssertTrue(app.staticTexts["All your cards are turned off. Turn one on to get answers."].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.buttons["addCardsPrompt"].exists)
+        app.buttons["openMyCards"].tap()
+        XCTAssertTrue(app.buttons["card-amex-gold"].waitForExistence(timeout: 2))
+        XCTAssertFalse(catalogSearch(app).exists)
     }
 
     /// PRD 12: BofA Customized Cash asks for the 3% category with Gas
@@ -437,6 +478,26 @@ final class CardPickerUITests: XCTestCase {
         XCTAssertEqual(face.label, "Amex Gold, American Express")
     }
 
+    /// A row in My cards or the catalog reads the card's name once: the
+    /// thumbnail face is hidden from VoiceOver there.
+    @MainActor
+    func testRowsReadTheCardNameOnce() {
+        let app = launch()
+        app.tabBars.buttons["Cards"].tap()
+        let row = app.buttons["card-amex-gold"]
+        XCTAssertTrue(row.waitForExistence(timeout: 2))
+        XCTAssertEqual(row.label.components(separatedBy: "Amex Gold").count - 1, 1, row.label)
+        XCTAssertFalse(row.label.contains("American Express"), row.label)
+        app.buttons["addCard"].tap()
+        let search = catalogSearch(app)
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("double cash")
+        let entry = app.buttons["catalog-citi-double-cash"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 2))
+        XCTAssertEqual(entry.label.components(separatedBy: "Double Cash").count - 1, 1, entry.label)
+    }
+
     /// "Just got this card?" refuses a pasted card number and keeps the sheet open.
     @MainActor
     func testJustGotItRefusesACardNumber() {
@@ -447,15 +508,21 @@ final class CardPickerUITests: XCTestCase {
         search.typeText("double cash")
         app.buttons["catalog-citi-double-cash"].tap()
         app.buttons["addToMyCards"].tap()
+        let testNumber = "4" + String(repeating: "1", count: 15)   // a well-known test number, built at runtime
+        let nickname = app.textFields["justGotNickname"]
+        XCTAssertTrue(nickname.waitForExistence(timeout: 3))
+        nickname.tap()
+        nickname.typeText(" \(testNumber)")
         let digits = app.textFields["justGotDigits"]
-        XCTAssertTrue(digits.waitForExistence(timeout: 3))
         digits.tap()
-        digits.typeText("4" + String(repeating: "1", count: 15))   // a well-known test number, built at runtime
-        app.buttons["justGotDone"].tap()   // with the number pad up (see testCardEditorRefusesACardNumber)
-        let alert = app.alerts["Can't save the last digits"]
+        digits.typeText(testNumber)
+        app.buttons["justGotDone"].tap()   // with the number pad still up (testKeyboardDoneBar covers Done)
+        let alert = app.alerts["Can't save the nickname or the last digits"]
         XCTAssertTrue(alert.waitForExistence(timeout: 2))
         alert.buttons["OK"].tap()
-        XCTAssertEqual(digits.value as? String, "Last 4 or 5 digits (optional)", "the number left the screen")
+        // One Done clears the number from both fields.
+        XCTAssertFalse((nickname.value as? String ?? "").contains("1111"), "the number left the nickname")
+        XCTAssertEqual(digits.value as? String, "Last 4 or 5 digits (optional)", "the number left the digits")
         digits.tap()
         digits.typeText("1234")
         app.buttons["justGotDone"].tap()
@@ -465,6 +532,45 @@ final class CardPickerUITests: XCTestCase {
         let ending = element("cardEnding", in: app)
         XCTAssertTrue(scrollTo(ending, in: app))
         XCTAssertTrue("\(ending.label) \(ending.value ?? "")".contains("••1234"), ending.debugDescription)
+    }
+
+    /// The number pad has no return key, and iOS 27 shows nothing for SwiftUI's
+    /// keyboard toolbar, so the app draws its own Done bar. It must put the
+    /// keyboard away in "Just got this card?" and in the card editor.
+    @MainActor
+    func testKeyboardDoneBar() {
+        let app = launchFresh()
+        let search = catalogSearch(app)
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("double cash")
+        app.buttons["catalog-citi-double-cash"].tap()
+        app.buttons["addToMyCards"].tap()
+        let digits = app.textFields["justGotDigits"]
+        XCTAssertTrue(digits.waitForExistence(timeout: 3))
+        digits.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 2))
+        app.buttons["keyboardDone"].tap()
+        XCTAssertTrue(waitUntilGone(app.keyboards.firstMatch), "Done puts the number pad away in Just got")
+        app.buttons["justGotDone"].tap()
+
+        let card = app.buttons["card-citi-double-cash"]
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        card.tap()
+        let edit = app.buttons["editRules"]
+        XCTAssertTrue(scrollTo(edit, in: app))
+        edit.tap()
+        let field = app.textFields["Last 4 or 5 digits (optional)"]
+        XCTAssertTrue(field.waitForExistence(timeout: 2))
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 2))
+        app.buttons["keyboardDone"].tap()
+        XCTAssertTrue(waitUntilGone(app.keyboards.firstMatch), "Done puts the number pad away in the card editor")
+    }
+
+    private func waitUntilGone(_ element: XCUIElement, timeout: TimeInterval = 3) -> Bool {
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
+        return XCTWaiter().wait(for: [gone], timeout: timeout) == .completed
     }
 
     /// PRD 12: the catalog works at the largest accessibility text size.

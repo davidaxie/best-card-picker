@@ -18,11 +18,13 @@ import {
 import { cardArt, entryArt } from '../shared/art';
 import { h } from '../shared/dom';
 import { setEnabled, undoAdd, type AddedCard } from '../shared/mycards';
-import { checkLastDigitsInput } from '../shared/state';
+import { CARD_NUMBER_RE } from '../engine/validate';
+import { checkLastDigitsInput, NICKNAME_CARD_NUMBER } from '../shared/state';
 import { centsText, currencyLabel, parseNumberInput } from '../shared/view';
 import { walletOf, type Ctx } from './ctx';
 import { addEntry, cardPanel, removeWithUndo, type PanelState } from './details';
 import { cardFace } from './face';
+import { addChoice } from './questions';
 
 const FILTER_LABELS: Record<CatalogFilter, string> = {
   noAnnualFee: 'No annual fee',
@@ -68,6 +70,7 @@ export function initCatalogDialog(c: Ctx): void {
   const dialog = $<HTMLDialogElement>('catalog');
   const search = $<HTMLInputElement>('catalogSearch');
   search.oninput = () => {
+    if (justGot) return; // the box is disabled while "Just got this card?" is up
     query = search.value;
     activeId = null;
     renderCatalog();
@@ -117,6 +120,7 @@ export function openCatalogDialog(): void {
   $<HTMLInputElement>('catalogSearch').value = '';
   for (const chip of $('catalogFilters').querySelectorAll('[aria-pressed]')) chip.setAttribute('aria-pressed', 'false');
   $('catalogUpdated').textContent = `Card catalog from ${dateText(ctx.catalog.updated)}. Card terms change; your card agreement wins.`;
+  $('catalogStatus').textContent = '';
   if (!dialog.open) dialog.showModal();
   renderCatalog();
   $('catalogSearch').focus();
@@ -134,6 +138,7 @@ async function close(): Promise<void> {
 // ---------- Search and results ----------
 
 function onSearchKey(e: KeyboardEvent): void {
+  if (justGot) return; // one card at a time: finish "Just got this card?" first
   const list = results();
   if (!list.length) return;
   const i = list.findIndex((x) => x.catalogId === activeId);
@@ -147,7 +152,15 @@ function onSearchKey(e: KeyboardEvent): void {
     e.preventDefault();
     const entry = list[Math.max(i, 0)]!;
     activeId = entry.catalogId;
-    void addEntry(ctx, entry, panelState(entry.catalogId), { onAdded });
+    // The same card the Add button adds: a discontinued card's replacement.
+    const st = panelState(entry.catalogId);
+    const add = addChoice(entry, st.answers, ctx.catalog);
+    if (!add.ready) {
+      renderCatalog();
+      ctx.status(`Finish the question about ${entry.card.name} first, then press Enter again.`, { error: true });
+      return;
+    }
+    void addEntry(ctx, add.target, add.target === entry ? st : { answers: {} }, { onAdded });
   }
 }
 
@@ -210,6 +223,7 @@ export function renderCatalog(focusId?: string): void {
   if (!catalogDialogOpen()) return;
   const keep = focusId ?? document.activeElement?.id;
   const pane = $('catalogPreview');
+  $<HTMLInputElement>('catalogSearch').disabled = justGot !== null;
   if (justGot) {
     pane.replaceChildren(justGotPanel(justGot));
   } else {
@@ -331,11 +345,14 @@ async function undoJustGot(): Promise<void> {
 async function finishJustGot(): Promise<boolean> {
   const jg = justGot;
   if (!jg) return true;
+  // Both fields are checked at once, so a pasted card number leaves every field it is in.
   const check = checkLastDigitsInput(jg.digits);
-  if (check.error) {
-    jg.digits = ''; // a pasted card number leaves the page at once
-    jg.problem = check.error;
-    renderCatalog('justGotDigits');
+  const badName = CARD_NUMBER_RE.test(jg.nickname);
+  if (check.error || badName) {
+    if (badName) jg.nickname = '';
+    if (check.error) jg.digits = '';
+    jg.problem = [badName ? NICKNAME_CARD_NUMBER : '', check.error ?? ''].filter(Boolean).join(' ');
+    renderCatalog(badName ? 'justGotNickname' : 'justGotDigits');
     return false;
   }
   const id = jg.added.card.id;
@@ -354,11 +371,17 @@ async function finishJustGot(): Promise<boolean> {
   if (check.digits) last4[id] = check.digits;
   w = { ...w, cardsFile: { ...w.cardsFile, cards, pointValuesCents }, last4 };
   const old = jg.replaces ? w.cardsFile.cards.find((c) => c.id === jg.replaces) : undefined;
-  if (old && !jg.removeOld) w = setEnabled(w, old.id, false);
+  const turnOff = old && !jg.removeOld && old.enabled !== false;
+  if (turnOff) w = setEnabled(w, old.id, false);
   justGot = null;
   await ctx.saveWallet(w);
   $<HTMLDialogElement>('catalog').close();
   if (old && jg.removeOld) await removeWithUndo(ctx, [old.id], `Removed ${old.name}.`);
-  else if (old) ctx.status(`${old.name} turned off.`);
+  else if (turnOff) {
+    // Same words as the iPhone; Undo turns the old card back on.
+    ctx.status(`Turned off ${old.name}.`, {
+      undo: () => ctx.saveWallet(setEnabled(walletOf(ctx.state), old.id, true)),
+    });
+  }
   return true;
 }

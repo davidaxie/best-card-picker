@@ -1,7 +1,7 @@
 // Toolbar popup: best card, reason, runner-up, category dropdown, warnings and cap toggles.
 import type { Category } from '../engine';
 import { h } from '../shared/dom';
-import { ADD_CARDS_MESSAGE, PURCHASE_CATEGORY_OPTIONS, categoryInSentence, rateText, type PopupData } from '../shared/view';
+import { noCardsMessage, PURCHASE_CATEGORY_OPTIONS, categoryInSentence, rateText, type PopupData } from '../shared/view';
 
 const app = document.getElementById('app')!;
 /** True once the user has let the extension look at pages they click it on (optional scripting). */
@@ -31,9 +31,9 @@ function categorySelect(selected: Category, onChange: (c: Category) => void, id:
   return sel;
 }
 
-/** Opens the options page with the catalog search open (PRD 6.10). */
-function openCatalog(): void {
-  void chrome.tabs.create({ url: chrome.runtime.getURL('options/index.html#add') });
+/** Opens the options page, with the catalog search open for `#add` (PRD 6.10). */
+function openOptions(hash = ''): void {
+  void chrome.tabs.create({ url: chrome.runtime.getURL(`options/index.html${hash}`) });
   window.close();
 }
 
@@ -42,8 +42,10 @@ function render(data: PopupData): void {
   if (data.noCards) {
     app.append(
       h('h1', {}, 'Best Card Picker'),
-      h('p', { id: 'no-cards' }, ADD_CARDS_MESSAGE),
-      h('button', { class: 'primary', id: 'add-cards', onclick: openCatalog }, 'Add a card'),
+      h('p', { id: 'no-cards' }, noCardsMessage(data.cardsFile)),
+      data.cardsFile.cards.length === 0
+        ? h('button', { class: 'primary', id: 'add-cards', onclick: () => openOptions('#add') }, 'Add a card')
+        : h('button', { class: 'primary', id: 'open-cards', onclick: () => openOptions() }, 'Open My cards'),
       footer(),
     );
     return;

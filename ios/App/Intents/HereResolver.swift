@@ -29,7 +29,7 @@ enum HereResolver {
         let data = model.data
         // No card on: say so without looking up where you are.
         guard data.hasEnabledCards else {
-            return Result(message: "\(AppData.addCardsMessage) Open Card Picker and tap Cards.", source: .none)
+            return Result(message: "\(data.noCardsMessage) Open Card Picker and tap Cards.", source: .none)
         }
         let loc: CLLocation
         do {

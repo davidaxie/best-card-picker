@@ -124,6 +124,7 @@ struct CatalogRow: View {
     var body: some View {
         HStack(spacing: 12) {
             CardFace(art: .of(entry))
+                .accessibilityHidden(true)   // the row reads the name once, from the text
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.card.name).font(.subheadline.weight(.semibold))
                 Text("\(entry.issuer) · \(Catalog.feeText(entry))").font(.caption).foregroundStyle(.secondary)
@@ -161,7 +162,13 @@ struct JustGotItView: View {
     @State private var replaces: String?
     @State private var removeOld = false
     @State private var pointValues: [String: Double] = [:]
-    @State private var problem: String?
+    @State private var problem: Problem?
+
+    /// Why Done was refused; every field that failed has been cleared.
+    private struct Problem {
+        let title: String
+        let message: String
+    }
     @State private var undoId: UUID?
 
     var body: some View {
@@ -234,10 +241,10 @@ struct JustGotItView: View {
                     Button("Done") { finish() }.accessibilityIdentifier("justGotDone")
                 }
             }
-            .alert("Can't save the last digits", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
+            .alert(problem?.title ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
                 Button("OK") {}
             } message: {
-                Text(problem ?? "")
+                Text(problem?.message ?? "")
             }
         }
         .interactiveDismissDisabled(edited)
@@ -282,28 +289,27 @@ struct JustGotItView: View {
     }
 
     private func finish() {
+        // Both fields are checked at once, so a pasted card number leaves every field it is in.
         var digits: String?
+        var failed: [(field: String, message: String)] = []
         switch CardsValidator.checkLastDigitsInput(lastDigits) {
         case .empty: digits = nil
         case .digits(let d): digits = d
         case .invalid(let message):
-            lastDigits = ""   // a pasted card number leaves the screen at once
-            problem = message
-            return
+            lastDigits = ""
+            failed.append(("the last digits", message))
         }
         let name = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
-        let id = added.card.id
-        let values = pointValues.filter { v in v.value.isFinite && v.value >= 0 }
-        model.update { d in
-            if let i = d.cardsFile.cards.firstIndex(where: { $0.id == id }) {
-                if !name.isEmpty { d.cardsFile.cards[i].name = name }
-                d.cardsFile.cards[i].last4 = digits
-            }
-            for (c, v) in values { d.cardsFile.pointValuesCents[c] = v }
+        if CardsValidator.containsCardNumber(name) {
+            nickname = ""
+            failed.insert(("the nickname", CardsValidator.nicknameCardNumber), at: 0)
         }
-        if let old = replaces.flatMap(model.data.card) {
-            if removeOld { model.remove(old) } else if old.isEnabled { model.setEnabled(old, false) }
+        guard failed.isEmpty else {
+            problem = Problem(title: "Can't save " + failed.map(\.field).joined(separator: " or "),
+                              message: failed.map(\.message).joined(separator: "\n\n"))
+            return
         }
+        model.finishAdding(added.card.id, nickname: name, lastDigits: digits, pointValues: pointValues, replaces: replaces, removeOld: removeOld)
         onDone()
     }
 }

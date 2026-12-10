@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(ImportController.self) private var importer
     @Environment(\.undoManager) private var undoManager
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     var body: some View {
         @Bindable var model = model
@@ -30,9 +31,8 @@ struct RootView: View {
                     .padding(.horizontal)
                     .padding(.bottom, 56)   // above the tab bar
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .task(id: offer.id) {
-                        try? await Task.sleep(for: .seconds(8))
-                        model.dismissUndo(offer.id)
+                    .task(id: UndoTimer(offer: offer.id, voiceOver: voiceOver)) {
+                        await UndoBanner.expire(after: UndoBanner.lifetime(voiceOver: voiceOver)) { model.dismissUndo(offer.id) }
                     }
             }
         }
@@ -66,46 +66,81 @@ struct RootView: View {
     }
 }
 
+/// Restarts the banner's timer when the offer changes or VoiceOver turns on or off.
+private struct UndoTimer: Hashable {
+    let offer: UUID
+    let voiceOver: Bool
+}
+
 /// "Removed Amex Gold. Undo" for about 8 seconds (PRD 6.6).
 struct UndoBanner: View {
     @Environment(AppModel.self) private var model
     let offer: AppModel.UndoOffer
 
+    /// How long the banner stays. With VoiceOver on it stays until the next
+    /// change replaces it or the user dismisses it (two-finger scrub): finding
+    /// Undo by swiping takes longer than 8 seconds.
+    static func lifetime(voiceOver: Bool) -> Duration? {
+        voiceOver ? nil : .seconds(8)
+    }
+
+    /// Waits `lifetime`, then dismisses. A cancelled wait (VoiceOver turned
+    /// on, a new offer) leaves the banner alone.
+    static func expire(after lifetime: Duration?, dismiss: () -> Void) async {
+        guard let lifetime else { return }
+        do { try await Task.sleep(for: lifetime) } catch { return }
+        dismiss()
+    }
+
     var body: some View {
         HStack(spacing: 12) {
-            Text(offer.message).font(.subheadline).lineLimit(2)
+            // No line limit: a long card name at a large text size wraps instead of being cut off.
+            Text(offer.message).font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("undoMessage")
             Spacer(minLength: 8)
             Button("Undo") { model.undo() }
                 .font(.subheadline.weight(.semibold))
+                .fixedSize()
                 .accessibilityIdentifier("undoButton")
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
         .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
         .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape) { model.dismissUndo(offer.id) }
         .accessibilityIdentifier("undoBanner")
     }
 }
 
-/// What the Pick tab and the Here sheet show with no card on (PRD 6.10).
+/// What the Pick tab and the Here sheet show with no card on (PRD 6.10):
+/// add a card, or, when every card is turned off, go turn one on.
 struct AddCardsPrompt: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        let empty = model.data.cardsFile.cards.isEmpty
         ContentUnavailableView {
-            Label("No cards yet", systemImage: "creditcard")
+            Label(empty ? "No cards yet" : "All cards off", systemImage: "creditcard")
         } description: {
-            Text(AppData.addCardsMessage)
+            Text(model.data.noCardsMessage)
         } actions: {
-            Button("Add a card") {
-                model.showHere = false
-                model.selectedTab = .cards
-                model.showCatalog = true
+            if empty {
+                Button("Add a card") { open(catalog: true) }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("addCardsPrompt")
+            } else {
+                Button("Open My cards") { open(catalog: false) }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("openMyCards")
             }
-            .buttonStyle(.borderedProminent)
-            .accessibilityIdentifier("addCardsPrompt")
         }
+    }
+
+    private func open(catalog: Bool) {
+        model.showHere = false
+        model.selectedTab = .cards
+        model.showCatalog = catalog
     }
 }
 

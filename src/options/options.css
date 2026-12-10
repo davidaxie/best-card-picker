@@ -35,6 +35,7 @@ a { color: var(--accent); }
 #status:not(:empty) { margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: var(--ok-bg); }
 #status.error { background: var(--err-bg); }
 #status button.link { margin-left: 6px; font-weight: 600; }
+#catalogStatus { margin: 8px 0 0; }
 .file { border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
 .file input { width: 180px; }
 table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 13px; }

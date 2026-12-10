@@ -56,6 +56,8 @@ function status(message: string, opts: StatusOptions = {}): void {
   clearTimeout(statusTimer);
   el.className = opts.error ? 'error' : '';
   el.replaceChildren(message);
+  // A modal dialog makes the page behind it inert, so its status line isn't read out: repeat it inside.
+  if (catalogDialogOpen()) $('catalogStatus').textContent = message;
   if (!opts.undo) return;
   const undo = opts.undo;
   const button = h('button', {
@@ -65,6 +67,8 @@ function status(message: string, opts: StatusOptions = {}): void {
     onclick: async () => {
       clearTimeout(statusTimer);
       el.replaceChildren('Undone.');
+      // The button is gone: keep keyboard focus on the line that says what happened.
+      el.focus();
       await undo();
     },
   }, 'Undo');
@@ -85,10 +89,14 @@ function redrawEditor(): void {
     editorEl = null;
     return render();
   }
+  const id = editor.isNew ? null : editor.original.id;
   editorEl = editorForm(ctx, editor, redrawEditor, () => {
+    const savedId = editor?.draft.id ?? id;
     editor = null;
     editorEl = null;
     render();
+    // The form is gone: focus goes back to the card's Edit button, else Add a card.
+    (document.getElementById(`edit-${savedId}`) ?? $('addCard')).focus();
   });
   render();
 }
@@ -242,7 +250,9 @@ function cardRow(card: Card, index: number, count: number): HTMLLIElement {
 
 function renderCards(): void {
   const cards = state.cardsFile.cards;
-  if (editor && !editor.isNew && !cards.some((c) => c.id === editor!.original.id) && !editorDirty(editor)) {
+  if (editor && !editor.isNew && !cards.some((c) => c.id === editor!.original.id)) {
+    // Removed meanwhile (another tab, the popup, or Undo of its Add): its row is gone, so the editor can't stay.
+    if (editorDirty(editor)) status(`${editor.original.name} was removed, so your unsaved edits to it were dropped.`, { error: true });
     editor = null;
     editorEl = null;
   }
@@ -274,8 +284,16 @@ function renderGeneral(): void {
 
 // ---------- Point values (their own Save) ----------
 
+/**
+ * The saved point values with unsaved edits on top. The draft holds only the
+ * values typed, so a currency added meanwhile (a new card) is shown and kept.
+ */
+function pointValuesShown(): Record<string, number> {
+  return Object.fromEntries(Object.entries(state.cardsFile.pointValuesCents).map(([c, v]) => [c, pointDraft && c in pointDraft ? pointDraft[c]! : v]));
+}
+
 function renderPoints(): void {
-  const values = pointDraft ?? state.cardsFile.pointValuesCents;
+  const values = pointValuesShown();
   $('pointValues').replaceChildren(
     ...Object.entries(values).map(([currency, value]) => {
       const input = h('input', {
@@ -286,7 +304,7 @@ function renderPoints(): void {
         value: Number.isFinite(value) ? String(value) : '',
         'data-testid': `pv-${currency}`,
         oninput: () => {
-          pointDraft = { ...(pointDraft ?? state.cardsFile.pointValuesCents), [currency]: parseNumberInput(input.value) };
+          pointDraft = { ...pointDraft, [currency]: parseNumberInput(input.value) };
           $('pointButtons').hidden = false;
         },
       });
@@ -298,10 +316,11 @@ function renderPoints(): void {
 
 async function savePoints(): Promise<void> {
   if (!pointDraft) return;
-  const bad = Object.entries(pointDraft).filter(([, v]) => !Number.isFinite(v) || v < 0);
+  const values = pointValuesShown();
+  const bad = Object.entries(values).filter(([, v]) => !Number.isFinite(v) || v < 0);
   $('pointErrors').replaceChildren(...bad.map(([c]) => h('li', {}, `${currencyLabel(c, catalog)}: enter a value of 0 or more.`)));
   if (bad.length) return status('Point values not saved: fix the errors listed.', { error: true });
-  const cardsFile: CardsFile = { ...state.cardsFile, pointValuesCents: pointDraft, updated: todayString() };
+  const cardsFile: CardsFile = { ...state.cardsFile, pointValuesCents: values, updated: todayString() };
   pointDraft = null;
   await ctx.saveWallet({ ...walletOf(state), cardsFile });
   status('Point values saved. Every pick uses them.');

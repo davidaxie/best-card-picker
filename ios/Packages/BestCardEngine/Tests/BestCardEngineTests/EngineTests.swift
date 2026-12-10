@@ -77,6 +77,30 @@ struct EngineTests {
         #expect(throws: Never.self) { _ = try CardsValidator.decode(bundled) }
     }
 
+    /// The card editor saves through validate: no text on a card may hold a
+    /// card number, however it is spaced (privacyScan in src/engine/validate.ts).
+    @Test func validatorRefusesACardNumberInAnyText() {
+        let number = Array(repeating: "0000", count: 4).joined(separator: "  ")   // built at runtime, not a real number
+        #expect(CardsValidator.validate(Fixtures.cards).isEmpty)
+        let edits: [(String, (inout Card) -> Void)] = [
+            ("nickname", { $0.name = "Gold \(number)" }),
+            ("badge", { $0.shortCode = number }),
+            ("note", { $0.note = "mine: \(number)" }),
+            ("perk reason", { $0.preferredFor = [PerkPreference(category: "restaurant", reason: number)] }),
+            ("rule note", { $0.rules[0].note = number }),
+        ]
+        for (what, change) in edits {
+            var file = Fixtures.cards
+            change(&file.cards[0])
+            let messages = CardsValidator.validate(file).map(\.message)
+            #expect(messages.contains { $0.hasSuffix("looks like a card number; card numbers are never stored.") }, "\(what)")
+            #expect(!messages.joined().contains("0000  0000"), "\(what)")
+        }
+        var file = Fixtures.cards
+        file.pointValuesCents[number] = 1
+        #expect(CardsValidator.validate(file).map(\.message) == ["Point values or merchants: looks like a card number; card numbers are never stored."])
+    }
+
     @Test func validatorMessagesNeverRepeatACardNumber() {
         let number = Array(repeating: "0000", count: 4).joined(separator: "-")
         #expect(CardsValidator.redactCardNumbers("a \(number) b") == "a [card number removed] b")
@@ -87,7 +111,8 @@ struct EngineTests {
         file.cards[0].name = "Card \(number)"
         file.cards[0].currency = number
         let messages = CardsValidator.validate(file).map(\.message)
-        #expect(messages == ["Card [card number removed]: no point value for [card number removed]."])
+        #expect(messages == ["Card [card number removed]: no point value for [card number removed].",
+                             "Card [card number removed]: looks like a card number; card numbers are never stored."])
         #expect(!messages.joined().contains(number))
         #expect(messages.contains { $0.contains("[card number removed]") })
     }

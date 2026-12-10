@@ -1,7 +1,7 @@
 // A catalog entry's questions ("Which 3% category did you choose?", PRD 6.4)
 // as radio buttons (pick one) or checkboxes (pick two or more). Same rules as
 // optionSections in CardDetailView.swift.
-import { QUARTERS_KEY, resolveChoices, type CatalogEntry, type CatalogOption } from '../engine';
+import { addTarget, QUARTERS_KEY, resolveChoices, type CatalogEntry, type CatalogFile, type CatalogOption } from '../engine';
 import { h } from '../shared/dom';
 
 export type Answers = Record<string, string[]>;
@@ -19,6 +19,16 @@ export function completeAnswers(raw: Answers, entry: CatalogEntry): Answers | un
 
 export function hasIncomplete(raw: Answers, entry: CatalogEntry): boolean {
   return Object.entries(raw).some(([k, v]) => k !== QUARTERS_KEY && !isComplete(v, entry, k));
+}
+
+/**
+ * What Add adds for a result, from the button or Enter: a discontinued card's
+ * replacement (with no answers picked yet), else the entry with the answers
+ * picked in its preview. Not ready while a pick-two question is half answered.
+ */
+export function addChoice(entry: CatalogEntry, answers: Answers, catalog: CatalogFile): { target: CatalogEntry; ready: boolean } {
+  const target = addTarget(entry, catalog);
+  return { target, ready: !hasIncomplete(target === entry ? answers : {}, target) };
 }
 
 export interface QuestionChange {

@@ -45,10 +45,23 @@ public struct SharedSnapshot: Codable, Equatable, Sendable {
         self.appData = appData
         self.lastAnswer = lastAnswer
     }
+
+    /// The last answer while its card is still in My cards and turned on, with
+    /// the card's current nickname and badge. The widget shows only this, so a
+    /// removed or turned-off card never stays on the lock screen.
+    public var liveAnswer: LastAnswer? {
+        guard var answer = lastAnswer, let id = answer.cardId, let card = appData.card(id), card.isEnabled else { return nil }
+        answer.cardName = card.name
+        answer.shortCode = card.shortCode
+        return answer
+    }
 }
 
 public struct LastAnswer: Codable, Equatable, Sendable {
     public var placeName: String
+    /// The card picked. Absent in snapshots written before the card catalog;
+    /// those answers are not shown.
+    public var cardId: String?
     public var cardName: String
     public var shortCode: String?
     public var rateText: String
@@ -56,8 +69,9 @@ public struct LastAnswer: Codable, Equatable, Sendable {
     public var reason: String
     public var date: Date
 
-    public init(placeName: String, cardName: String, shortCode: String?, rateText: String, centsText: String, reason: String, date: Date) {
+    public init(placeName: String, cardId: String?, cardName: String, shortCode: String?, rateText: String, centsText: String, reason: String, date: Date) {
         self.placeName = placeName
+        self.cardId = cardId
         self.cardName = cardName
         self.shortCode = shortCode
         self.rateText = rateText

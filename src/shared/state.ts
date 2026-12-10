@@ -97,6 +97,8 @@ export const LAST4_RE = /^\d{4,5}$/;
 
 export const LAST_DIGITS_TOO_LONG = "That's more than 5 digits. Enter only the last 4 or 5 digits, never the full card number.";
 export const LAST_DIGITS_BAD = 'Last digits must be 4 or 5 digits (0-9), or empty.';
+/** Same words as CardsValidator.nicknameCardNumber on iPhone. */
+export const NICKNAME_CARD_NUMBER = 'That looks like a card number. Use a nickname such as "Gold"; card numbers are never stored.';
 
 /**
  * The card editor's check on the last-digits field at Save. Blank means none.
@@ -163,25 +165,29 @@ export async function loadState(catalog: CatalogFile = BUNDLED_CATALOG, today: s
 }
 
 /**
- * chrome.runtime.onInstalled. An update from a build before the catalog that
- * never saved its cards was using the bundled six (data/cards.json): those are
- * stored now, so the empty fresh-install default doesn't take them away. Then
- * loadState links them to the catalog. A new install starts empty.
+ * chrome.runtime.onInstalled. A new install stores an empty card file at once,
+ * so a later update can tell it from a build before the catalog. Such a build
+ * never saved its cards when they were the bundled six (data/cards.json), so an
+ * update that finds no card file stores those six; loadState then links them
+ * to the catalog.
  */
-export async function onInstalledState(reason: string): Promise<void> {
-  if (reason === 'update') {
-    const { cardsFile } = (await chrome.storage.local.get('cardsFile')) as { cardsFile?: CardsFile };
-    if (!cardsFile) await chrome.storage.local.set({ cardsFile: fixtureCardsFile() });
-  }
-  await loadState();
+export async function onInstalledState(reason: string, today: string = todayString()): Promise<void> {
+  const { cardsFile } = (await chrome.storage.local.get('cardsFile')) as { cardsFile?: CardsFile };
+  if (!cardsFile) await chrome.storage.local.set({ cardsFile: reason === 'update' ? fixtureCardsFile() : emptyCardsFile(today) });
+  await loadState(BUNDLED_CATALOG, today);
 }
 
 export async function saveState(patch: Partial<StoredState>): Promise<void> {
   await chrome.storage.local.set(patch);
 }
 
-/** "Clear all data": per-site choices, cap toggles, settings and last digits. Card rules are kept unless asked. */
-export async function clearAllData(includeCards: boolean): Promise<void> {
-  if (includeCards) await chrome.storage.local.clear();
-  else await chrome.storage.local.remove(['siteCategories', 'siteForeign', 'capState', 'settings', 'neverSites', 'last4']);
+/**
+ * "Clear all data": per-site choices, cap toggles, settings and last digits.
+ * Card rules are kept unless asked; clearing them leaves an empty card file,
+ * so a later update doesn't bring back the bundled six.
+ */
+export async function clearAllData(includeCards: boolean, today: string = todayString()): Promise<void> {
+  if (!includeCards) return chrome.storage.local.remove(['siteCategories', 'siteForeign', 'capState', 'settings', 'neverSites', 'last4']);
+  await chrome.storage.local.clear();
+  await chrome.storage.local.set({ cardsFile: emptyCardsFile(today) });
 }

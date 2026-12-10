@@ -4,8 +4,13 @@ import BestCardEngine
 /// The device's local date as YYYY-MM-DD: the engine's `date` input and the
 /// catalog's "today" (PRD 11, step B).
 public enum Today {
+    /// YYYY-MM-DD in the Gregorian calendar, whatever calendar the phone is
+    /// set to (Japanese, Buddhist): rule dates are Gregorian. Only the time
+    /// zone of `calendar` is used.
     public static func string(_ date: Date = Date(), calendar: Calendar = .current) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let c = gregorian.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 1970, c.month ?? 1, c.day ?? 1)
     }
 }
@@ -38,6 +43,13 @@ extension AppData {
     public var hasEnabledCards: Bool { cardsFile.cards.contains(where: \.isEnabled) }
 
     public static let addCardsMessage = "Add your cards to get answers."
+    /// Same words as ALL_CARDS_OFF_MESSAGE in src/shared/view.ts.
+    public static let allCardsOffMessage = "All your cards are turned off. Turn one on to get answers."
+
+    /// What to say with no card on: add one, or turn one on.
+    public var noCardsMessage: String { cardsFile.cards.isEmpty ? Self.addCardsMessage : Self.allCardsOffMessage }
+    /// The same, short enough for the inline lock screen widget.
+    public var noCardsShortText: String { cardsFile.cards.isEmpty ? "Add your cards" : "Turn a card on" }
 
     // MARK: Migration
 

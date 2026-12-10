@@ -43,6 +43,8 @@ import {
 } from '../src/engine';
 import fixtureCards from '../data/cards.json';
 import raw from './fixtures/catalog-fixture.json';
+import { addChoice } from '../src/options/questions';
+import { BUNDLED_CATALOG } from '../src/shared/catalog';
 
 const catalog = raw as unknown as CatalogFile;
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -330,6 +332,21 @@ describe('adding, editing and updating', () => {
     expect(currentQuarters(rotating, '2026-12-31').map((q) => q.id)).toEqual(['2026-q4', '2027-q1']);
     expect(currentQuarters(rotating, '2027-01-01').map((q) => q.id)).toEqual(['2027-q1']);
     expect(currentQuarters(rotating, '2027-04-01')).toEqual([]);
+  });
+});
+
+describe('what Add adds (the button and Enter alike)', () => {
+  it("a discontinued card adds its replacement, without the old card's answers", () => {
+    const old = entry('test-old');
+    expect(addChoice(old, { choice: ['gas'] }, catalog)).toEqual({ target: travel, ready: true });
+  });
+
+  it('an open card adds itself with the answers picked; a half-answered pick-two question waits', () => {
+    expect(addChoice(choice, { choice: ['gas'] }, catalog)).toEqual({ target: choice, ready: true });
+    const plus = findEntry(BUNDLED_CATALOG, 'usbank-cash-plus')!;
+    expect(addChoice(plus, {}, BUNDLED_CATALOG).ready).toBe(true);
+    expect(addChoice(plus, { five: ['gyms'] }, BUNDLED_CATALOG).ready).toBe(false);
+    expect(addChoice(plus, { five: ['gyms', 'clothing'] }, BUNDLED_CATALOG).ready).toBe(true);
   });
 });
 

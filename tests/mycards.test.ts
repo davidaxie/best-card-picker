@@ -33,7 +33,7 @@ import {
   undoAdd,
   type Wallet,
 } from '../src/shared/mycards';
-import { defaultState, fixtureCardsFile, loadState, migrateState, onInstalledState, type StoredState } from '../src/shared/state';
+import { clearAllData, defaultState, emptyCardsFile, fixtureCardsFile, loadState, migrateState, onInstalledState, type StoredState } from '../src/shared/state';
 import { hasEnabledCards } from '../src/shared/view';
 
 const catalog = BUNDLED_CATALOG;
@@ -136,12 +136,31 @@ function fakeStorage(initial: Record<string, unknown>) {
 describe('stored state', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('a new install stays empty and writes nothing', async () => {
-    const { data, local } = fakeStorage({});
-    await onInstalledState('install');
-    expect(data).toEqual({});
-    expect(local.set).not.toHaveBeenCalled();
+  it('a new install stores an empty card file, so the next update keeps it empty', async () => {
+    const { data } = fakeStorage({});
+    await onInstalledState('install', TODAY);
+    expect(data).toEqual({ cardsFile: emptyCardsFile(TODAY) });
     expect((await loadState(catalog, TODAY)).cardsFile.cards).toEqual([]);
+    await chrome.storage.local.set({ settings: { paused: false, preferCashOnTie: false } });
+    await onInstalledState('update', '2027-01-05');
+    expect((data.cardsFile as CardsFile).cards).toEqual([]);
+    await onInstalledState('chrome_update', '2027-01-06');
+    expect((data.cardsFile as CardsFile).cards).toEqual([]);
+  });
+
+  it('clearing everything, cards too, leaves an empty card file that an update keeps empty', async () => {
+    const { data } = fakeStorage({ cardsFile: linked().cardsFile, settings: { paused: true, preferCashOnTie: true }, last4: { 'amex-gold': '0001' } });
+    await clearAllData(true, TODAY);
+    expect(data).toEqual({ cardsFile: emptyCardsFile(TODAY) });
+    await onInstalledState('update', TODAY);
+    expect((data.cardsFile as CardsFile).cards).toEqual([]);
+  });
+
+  it('clearing data keeps the cards and their file', async () => {
+    const file = linked().cardsFile;
+    const { data } = fakeStorage({ cardsFile: file, settings: { paused: true, preferCashOnTie: true }, last4: { 'amex-gold': '0001' }, capState: { 'amex-gold': { restaurant: { reached: true } } } });
+    await clearAllData(false);
+    expect(data).toEqual({ cardsFile: file });
   });
 
   it('an update that never saved its cards keeps the six it was using, linked to the catalog', async () => {

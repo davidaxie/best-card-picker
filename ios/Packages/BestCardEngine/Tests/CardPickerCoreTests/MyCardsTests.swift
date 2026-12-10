@@ -31,11 +31,13 @@ struct MyCardsTests {
         #expect(d.noAnswerText(at: "Shell") == "Add your cards to get answers.")
     }
 
-    @Test func allCardsOffSaysAddYourCards() {
+    @Test func allCardsOffSaysTurnOneOn() {
         var d = AppData.fixture()
         for card in d.cardsFile.cards { d.setEnabled(card.id, false) }
         #expect(!d.hasEnabledCards)
-        #expect(d.noAnswerText(at: "Shell") == AppData.addCardsMessage)
+        #expect(d.noAnswerText(at: "Shell") == "All your cards are turned off. Turn one on to get answers.")
+        #expect(d.noCardsShortText == "Turn a card on")
+        #expect(AppData.defaults().noCardsShortText == "Add your cards")
         d.setEnabled("amex-gold", true)
         #expect(d.cardsFile.cards.first { $0.id == "amex-gold" }?.enabled == nil)
         #expect(d.noAnswerText(at: "Costco") == "None of your cards is accepted at Costco.")
@@ -334,6 +336,12 @@ struct MyCardsTests {
         utc.timeZone = TimeZone(identifier: "UTC")!
         #expect(Today.string(Date(timeIntervalSince1970: 0), calendar: utc) == "1970-01-01")
         #expect(Today.string(Date(timeIntervalSince1970: 86_400 * 365 + 3_600 * 23), calendar: utc) == "1971-01-01")
+        // A phone set to the Japanese or Buddhist calendar still gets Gregorian dates: rules are dated that way.
+        for id in [Calendar.Identifier.japanese, .buddhist] {
+            var other = Calendar(identifier: id)
+            other.timeZone = TimeZone(identifier: "UTC")!
+            #expect(Today.string(Date(timeIntervalSince1970: 1_796_860_800), calendar: other) == "2026-12-10", "\(id)")
+        }
     }
 
     func rate(_ d: AppData, _ category: String, _ date: String) -> Double? {

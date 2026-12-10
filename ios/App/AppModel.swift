@@ -158,6 +158,26 @@ final class AppModel {
         return added
     }
 
+    /// "Just got this card?" Done: saves the nickname, last digits and point
+    /// values, then turns off or removes the card it replaces. Changes nothing
+    /// and returns false when the added card is gone (undone meanwhile).
+    @discardableResult
+    func finishAdding(_ id: String, nickname: String, lastDigits: String?, pointValues: [String: Double], replaces: String?, removeOld: Bool) -> Bool {
+        guard data.card(id) != nil else { return false }
+        let values = pointValues.filter { $0.value.isFinite && $0.value >= 0 }
+        update { d in
+            if let i = d.cardsFile.cards.firstIndex(where: { $0.id == id }) {
+                if !nickname.isEmpty { d.cardsFile.cards[i].name = nickname }
+                d.cardsFile.cards[i].last4 = lastDigits
+            }
+            for (c, v) in values { d.cardsFile.pointValuesCents[c] = v }
+        }
+        if let old = replaces.flatMap(data.card) {
+            if removeOld { remove(old) } else if old.isEnabled { setEnabled(old, false) }
+        }
+        return true
+    }
+
     func remove(_ ids: [String], message: String) {
         var removed = RemovedCards()
         update { removed = $0.removeCards(ids) }
@@ -205,8 +225,10 @@ final class AppModel {
 
     /// Replace the card rules with an imported cards.json, linking cards to the
     /// catalog. Cap toggles and Review flags are kept for card ids that still exist.
+    /// A pending Undo ends: it belongs to the cards the import replaced.
     func importCards(_ file: CardsFile) {
         let catalog = self.catalog
+        dismissUndo()
         update { d in
             d.cardsFile = file
             let ids = Set(file.cards.map(\.id))

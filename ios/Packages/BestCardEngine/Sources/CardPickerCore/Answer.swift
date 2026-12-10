@@ -33,7 +33,7 @@ public struct Answer: Equatable, Sendable {
     }
 
     public func lastAnswer(placeName: String, date: Date = Date()) -> LastAnswer {
-        LastAnswer(placeName: placeName, cardName: card.name, shortCode: card.shortCode, rateText: rateText, centsText: centsText, reason: reasonLine, date: date)
+        LastAnswer(placeName: placeName, cardId: card.id, cardName: card.name, shortCode: card.shortCode, rateText: rateText, centsText: centsText, reason: reasonLine, date: date)
     }
 }
 
@@ -55,9 +55,9 @@ extension AppData {
     }
 
     /// What an answer surface says when there is no answer: "Add your cards"
-    /// with no card on, else that no card is accepted.
+    /// (or "turn one on") with no card on, else that no card is accepted.
     public func noAnswerText(at place: String? = nil) -> String {
-        guard hasEnabledCards else { return Self.addCardsMessage }
+        guard hasEnabledCards else { return noCardsMessage }
         return place.map { "None of your cards is accepted at \($0)." } ?? "None of your cards is accepted there."
     }
 

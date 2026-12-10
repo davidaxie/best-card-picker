@@ -34,7 +34,7 @@ import { saveState } from '../shared/state';
 import { capDomKey, capSwitchText, centsText, currencyLabel, pickText } from '../shared/view';
 import { engineOptions, walletOf, type Ctx } from './ctx';
 import { cardFace } from './face';
-import { completeAnswers, hasIncomplete, isComplete, questionFields, type Answers } from './questions';
+import { addChoice, completeAnswers, hasIncomplete, isComplete, questionFields, type Answers } from './questions';
 
 export type Route = { kind: 'catalog'; entry: CatalogEntry } | { kind: 'mine'; cardId: string };
 
@@ -355,14 +355,14 @@ function sourceSection(entry: CatalogEntry, today: string): HTMLElement {
 // ---------- Add ----------
 
 function addBar(ctx: Ctx, entry: CatalogEntry, st: PanelState, hooks: PanelHooks): HTMLElement {
-  const target = addTarget(entry, ctx.catalog);
+  const add = addChoice(entry, st.answers, ctx.catalog);
   return h('div', { class: 'add-bar' }, h('button', {
     type: 'button',
     class: 'primary',
     id: 'addToMyCards',
-    disabled: target === entry && hasIncomplete(st.answers, entry),
-    onclick: () => void addEntry(ctx, target, target === entry ? st : { answers: {} }, hooks),
-  }, target === entry ? 'Add to My cards' : `Add ${target.card.name} instead`));
+    disabled: !add.ready,
+    onclick: () => void addEntry(ctx, add.target, add.target === entry ? st : { answers: {} }, hooks),
+  }, add.target === entry ? 'Add to My cards' : `Add ${add.target.card.name} instead`));
 }
 
 /** Add with the answers picked so far (PRD 6.4): saved at once, with Undo. */

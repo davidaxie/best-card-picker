@@ -22,6 +22,24 @@ final class AppTests: XCTestCase {
         return AppModel(store: DocumentStore(directory: dir), snapshots: SnapshotStore(directory: dir), catalog: catalog)
     }
 
+    /// The Undo banner leaves after 8 seconds, but not while VoiceOver is on.
+    func testUndoBannerWaitsForVoiceOver() async {
+        XCTAssertEqual(UndoBanner.lifetime(voiceOver: false), .seconds(8))
+        XCTAssertNil(UndoBanner.lifetime(voiceOver: true))
+        // Turning VoiceOver on cancels the running timer: that must not dismiss the banner.
+        let dismissed = Flag()
+        let timer = Task { await UndoBanner.expire(after: .seconds(30)) { dismissed.on = true } }
+        timer.cancel()
+        await timer.value
+        XCTAssertFalse(dismissed.on)
+        await UndoBanner.expire(after: nil) { dismissed.on = true }
+        XCTAssertFalse(dismissed.on)
+        await UndoBanner.expire(after: .milliseconds(10)) { dismissed.on = true }
+        XCTAssertTrue(dismissed.on)
+    }
+
+    private final class Flag { var on = false }
+
     /// PRD Q2: a fresh install starts empty with the catalog search open.
     func testFirstLaunchStartsEmptyWithTheCatalogOpen() {
         let m = tempModel()
@@ -145,6 +163,20 @@ final class AppTests: XCTestCase {
         XCTAssertNil(m.undoOffer, "nothing to undo after Clear all data")
     }
 
+    /// Undo after an import would put a card from the replaced list into the
+    /// imported one, so the import ends the offer.
+    func testImportEndsAPendingUndo() {
+        let m = fixtureModel()
+        m.remove(m.data.cardsFile.cards[0])
+        XCTAssertNotNil(m.undoOffer)
+        var file = AppData.fixture().cardsFile
+        file.cards = Array(file.cards.suffix(2))
+        m.importCards(file)
+        XCTAssertNil(m.undoOffer)
+        m.undo()
+        XCTAssertEqual(m.data.cardsFile.cards.map(\.id), file.cards.map(\.id))
+    }
+
     // MARK: Cards tab
 
     /// PRD 6.10: with no card on, Siri and the Here sheet say "Add your cards"
@@ -167,6 +199,30 @@ final class AppTests: XCTestCase {
         for c in PurchaseCategory.allCases {
             XCTAssertNotNil(m.answer(for: c.context), c.rawValue)
         }
+    }
+
+    /// Done in "Just got this card?" saves the details and turns off the card
+    /// it replaces; after the add was undone it changes nothing.
+    func testJustGotDone() throws {
+        let m = fixtureModel()
+        let entry = try XCTUnwrap(m.catalog.entry("chase-freedom-flex"))
+        let added = m.addFromCatalog(entry, choices: nil)
+        XCTAssertTrue(m.finishAdding(added.card.id, nickname: "Flex", lastDigits: "1234", pointValues: ["chase_ur": 1.6, "bad": .nan],
+                                     replaces: "chase-freedom-unlimited", removeOld: false))
+        XCTAssertEqual(m.data.card(added.card.id)?.name, "Flex")
+        XCTAssertEqual(m.data.card(added.card.id)?.last4, "1234")
+        XCTAssertEqual(m.data.cardsFile.pointValuesCents["chase_ur"], 1.6)
+        XCTAssertNil(m.data.cardsFile.pointValuesCents["bad"])
+        XCTAssertEqual(m.data.card("chase-freedom-unlimited")?.isEnabled, false)
+        XCTAssertEqual(m.undoOffer?.message, "Turned off Chase Freedom Unlimited.")
+
+        let again = fixtureModel()
+        let second = again.addFromCatalog(entry, choices: nil)
+        again.undo()   // the add is undone while the sheet is still open
+        let before = again.data
+        XCTAssertFalse(again.finishAdding(second.card.id, nickname: "Flex", lastDigits: nil, pointValues: ["chase_ur": 1.6],
+                                          replaces: "chase-freedom-unlimited", removeOld: false))
+        XCTAssertEqual(again.data, before, "the card it would have replaced stays on")
     }
 
     func testAddFromCatalogSavesAndOffersUndo() throws {

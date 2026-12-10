@@ -10,7 +10,7 @@ import { categoryFromHints } from '../src/shared/hints';
 import { exportCardsJson, importCardsJson } from '../src/shared/io';
 import { parsePsl, publicSuffix, registrableDomain } from '../src/shared/psl';
 import { defaultState, fixtureCardsFile, type StoredState } from '../src/shared/state';
-import { ADD_CARDS_MESSAGE, blankNumberErrors, capTogglesFor, CATEGORY_OPTIONS, categoryInSentence, CURRENCY_NAMES, currencyLabel, fmtUsd, hasEnabledCards, parseNumberInput } from '../src/shared/view';
+import { ADD_CARDS_MESSAGE, ALL_CARDS_OFF_MESSAGE, blankNumberErrors, capTogglesFor, CATEGORY_OPTIONS, categoryInSentence, CURRENCY_NAMES, currencyLabel, fmtUsd, hasEnabledCards, noCardsMessage, parseNumberInput } from '../src/shared/view';
 
 const psl = parsePsl(readFileSync(resolve(__dirname, '../data/public_suffix.dat'), 'utf8'));
 const merchants = merchantsData as MerchantsFile;
@@ -130,10 +130,13 @@ describe('decide', () => {
     expect(fresh.cardsFile.cards).toEqual([]);
     expect(hasEnabledCards(fresh.cardsFile)).toBe(false);
     expect(ADD_CARDS_MESSAGE).toBe('Add your cards to get answers.');
+    expect(noCardsMessage(fresh.cardsFile)).toBe(ADD_CARDS_MESSAGE);
     expect(decide(fresh, merchants, psl, { url: 'https://www.amazon.com/' }).recommendation.cardId).toBeNull();
     const allOff = fixtureState();
     for (const c of allOff.cardsFile.cards) c.enabled = false;
     expect(hasEnabledCards(allOff.cardsFile)).toBe(false);
+    expect(noCardsMessage(allOff.cardsFile)).toBe(ALL_CARDS_OFF_MESSAGE);
+    expect(ALL_CARDS_OFF_MESSAGE).toBe('All your cards are turned off. Turn one on to get answers.');
   });
 });
 

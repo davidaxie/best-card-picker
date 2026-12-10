@@ -156,11 +156,15 @@ No change to `cards.json`, `catalog.json` or the engine. Stored app state gains 
 
 **Stored state (`chrome.storage.local` and the iPhone's `AppData`)**
 - `pendingReview` (array of card ids, optional): cards linked to the catalog whose stored rules differ from it. The card shows Review until the user picks Use catalog rules or Keep mine. Absent in older data, which loads as empty.
-- A fresh install stores no cards (`cards: []`, `pointValuesCents: { cash: 1 }`) and writes nothing until the user adds one. An existing install keeps its cards. An extension updated from a version that never saved its cards keeps the six it was using, linked to the catalog.
+- A fresh install stores an empty card file (`cards: []`, `pointValuesCents: { cash: 1 }`) at once, and so does clearing everything; an update can then tell it from a build that never saved its cards. An existing install keeps its cards. An extension updated from a version that never saved its cards keeps the six it was using, linked to the catalog.
 - On load, both apps link cards to the catalog (`catalogId`, `catalogRevision`, plus `catalogEdited` and a `pendingReview` entry when the rules differ), move per-site and per-place `gas_ev` choices to `gas`, move `card.last4` into the separate last-digits store, and clear cap switches from an earlier quarter or month. Running it twice changes nothing.
 - Last digits may be 4 or 5 digits (Amex prints 5). Anything longer is refused, never cut down.
 - Cap switches stay when a card's rules are replaced (Update card, Reset to catalog rules, Use catalog rules, an editor save): a switch moves to the new rule that covers the same category, its parent or a child (a cap marked reached on `gas_ev` becomes the one on `gas`), and one no rule uses any more is dropped. The cap lists show only switches whose rules apply today, so an ended quarter's switch goes away.
 - Turning a rotating quarter off takes off every rule dated exactly to that quarter, even one a later catalog revision or the user changed.
+- iPhone shared snapshot (App Group, read by the widget): `lastAnswer.cardId` (string, optional). The widget shows the last answer only while that card is still in My cards and turned on, under its current nickname. A snapshot written before this has no `cardId`, so its answer is not shown until the next one.
+- iPhone dates (`Today.string`) are Gregorian whatever calendar the phone uses, like the extension's.
+- With cards saved but all turned off, both apps say "All your cards are turned off. Turn one on to get answers." and offer My cards instead of the catalog. With no cards they still say "Add your cards to get answers."
+- Both apps refuse a card-shaped run (12 or more digits) in the nickname typed in "Just got this card?". The iPhone card editor also refuses one in any text on the card (nickname, badge, note, perk reason, rule note), as the extension already did.
 
 **New files**
 - `scripts/catalog-report.mjs` and `data/CATALOG_CHANGES.md` (PRD 9.5); see the README's catalog refresh checklist. Its revision check compares earn fields only (rule rates, caps, dates, network, currency, fees, perk categories, answers, and the quarters both versions have): notes, verify flags, perk reasons, labels and adding or dropping a quarter need no bump. Its verify and dated-rule lists include rules inside quarters and answers.
