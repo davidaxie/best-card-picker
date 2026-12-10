@@ -24,8 +24,11 @@ struct EngineTests {
     @Test func reasonText() {
         let gold = engine.recommend(PurchaseContext(category: "restaurant"))
         #expect(gold.reason == "4x at restaurants, about 8 cents per dollar")
-        let bce = engine.recommend(PurchaseContext(merchant: "amazon.com", channel: .online))
+        let bce = engine.recommend(PurchaseContext(merchant: "walmart.com", channel: .online))
         #expect(bce.reason == "3% cash back on US online retail, about 3 cents per dollar")
+        // amazon.com is the Amazon brand category; the US online retail rule reaches it through the parent.
+        let amazon = engine.recommend(PurchaseContext(merchant: "amazon.com", channel: .online))
+        #expect(amazon.reason == "3% cash back at Amazon, about 3 cents per dollar")
         let base = engine.recommend(PurchaseContext(category: "general"))
         #expect(base.reason == "1.5x on everything else, about 3 cents per dollar")
         let ua = engine.recommend(PurchaseContext(merchant: "united.com", channel: .online))
@@ -39,7 +42,7 @@ struct EngineTests {
         #expect(engine.merchant(for: "Shellfish Shack")?.match != "shell")
         #expect(engine.merchant(for: "Costco Wholesale")?.match == "costco")
         #expect(engine.merchant(for: "Costco Gasoline")?.match == "costco gasoline")
-        #expect(engine.merchant(for: "Whole Foods Market")?.category == "us_supermarket")
+        #expect(engine.merchant(for: "Whole Foods Market")?.category == "whole_foods")
     }
 
     @Test func roundingMatchesJavaScript() {
@@ -74,6 +77,21 @@ struct EngineTests {
         #expect(throws: Never.self) { _ = try CardsValidator.decode(bundled) }
     }
 
+    @Test func validatorMessagesNeverRepeatACardNumber() {
+        let number = Array(repeating: "0000", count: 4).joined(separator: "-")
+        #expect(CardsValidator.redactCardNumbers("a \(number) b") == "a [card number removed] b")
+        #expect(CardsValidator.redactCardNumbers("ends 1234 - 56, 2026-12-10") == "ends 1234 - 56, 2026-12-10")
+        #expect(CardsValidator.redactCardNumbers("id \(number)-") == "id [card number removed]-")
+        // An in-memory file skips the raw-text check, so the messages must mask it.
+        var file = Fixtures.cards
+        file.cards[0].name = "Card \(number)"
+        file.cards[0].currency = number
+        let messages = CardsValidator.validate(file).map(\.message)
+        #expect(messages == ["Card [card number removed]: no point value for [card number removed]."])
+        #expect(!messages.joined().contains(number))
+        #expect(messages.contains { $0.contains("[card number removed]") })
+    }
+
     /// SCHEMA_CHANGES.md 2026-11-19: last4 takes 4 or 5 digits (Amex shows 5).
     /// Digits here are made up.
     @Test func last4AcceptsFourOrFiveDigits() throws {
@@ -96,11 +114,15 @@ struct EngineTests {
         #expect(again.cards[0].last4 == "98765")
     }
 
-    /// The bundled data has no rule or card marked verify (issuer pages checked
-    /// 2026-12-03), so these add the flags to a copy. tests/engine.test.ts checks
-    /// the same messages on the TypeScript side.
+    /// The bundled data marks verify only the AA card's partial-coverage rules
+    /// from 2027-01-24 (select streaming; Rides and Rails, where parking may not
+    /// count), so these add the flags under test to a copy. tests/engine.test.ts
+    /// checks the same messages on the TypeScript side.
     @Test func verifyWarningsOnFlaggedCopy() throws {
-        #expect(!engine.file.cards.contains { ($0.verify?.isEmpty == false) || $0.rules.contains { $0.verify == true } })
+        let bundledFlags = engine.file.cards.flatMap { card in
+            (card.verify ?? []).map { "\(card.id).\($0)" } + card.rules.filter { $0.verify == true }.map { "\(card.id):\($0.category)" }
+        }
+        #expect(bundledFlags == ["citi-aa-platinum:streaming", "citi-aa-platinum:rideshare_transit"])
         var file = engine.file
         let gold = try #require(file.cards.firstIndex { $0.id == "amex-gold" })
         let rule = try #require(file.cards[gold].rules.firstIndex { $0.category == "airline_direct" })

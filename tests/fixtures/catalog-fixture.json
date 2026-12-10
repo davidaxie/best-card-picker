@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "updated": "2026-12-10",
+  "currencies": {
+    "cash": { "label": "Cash back", "defaultCents": 1 },
+    "pts": { "label": "Test points", "defaultCents": 1, "note": "1 cent as cash." },
+    "air": { "label": "Test miles", "defaultCents": 1.2, "estimate": true },
+    "bank_cash": {
+      "label": "Test Bank cash back",
+      "defaultCents": 1,
+      "tiers": [
+        { "label": "No tier", "cents": 1 },
+        { "label": "Gold (25%)", "cents": 1.25 },
+        { "label": "Platinum (50%)", "cents": 1.5 }
+      ]
+    }
+  },
+  "issuerAliases": { "Test Bank": ["TB"] },
+  "cards": [
+    {
+      "catalogId": "test-travel",
+      "revision": 2,
+      "status": "open",
+      "issuer": "Test Bank",
+      "kind": "travel",
+      "aliases": ["TT", "Travel Plus"],
+      "annualFeeUsd": 95,
+      "feeChange": { "from": "2027-01-24", "annualFeeUsd": 150 },
+      "perks": ["$100 hotel credit each year", "No foreign transaction fee"],
+      "unscored": [
+        { "text": "5x on Lyft rides", "until": "2027-09-30" },
+        { "text": "10x on an old promo", "until": "2026-01-31" },
+        { "text": "3x on cruises", "from": "2027-02-01" }
+      ],
+      "source": { "url": "https://example.com/travel", "checkedOn": "2026-12-10", "kind": "issuer" },
+      "art": { "color": "#1A4C8B", "color2": "#0E2A4F", "text": "#FFFFFF" },
+      "replaces": ["test-travel-old"],
+      "card": {
+        "name": "Test Travel Card",
+        "shortCode": "TT",
+        "color": "#1A4C8B",
+        "network": "visa",
+        "currency": "pts",
+        "foreignFeePct": 0,
+        "baseRate": 1,
+        "note": "Test card.",
+        "rules": [
+          { "category": "restaurant", "rate": 3, "note": "Includes delivery." },
+          { "category": "chase_travel", "rate": 5 },
+          { "category": "us_supermarket", "rate": 4, "capUsdPerYear": 25000, "usOnly": true },
+          { "category": "gas", "rate": 2, "from": "2027-01-24" },
+          { "category": "streaming", "rate": 2, "until": "2026-12-31", "verify": true }
+        ]
+      }
+    },
+    {
+      "catalogId": "test-choice",
+      "revision": 1,
+      "status": "open",
+      "issuer": "Test Bank",
+      "kind": "cash",
+      "annualFeeUsd": 0,
+      "verify": ["network"],
+      "source": { "url": "https://example.com/choice", "checkedOn": "2026-08-01", "kind": "mixed" },
+      "art": { "color": "#C41230", "color2": "#7A0B1E", "text": "#FFFFFF" },
+      "card": {
+        "name": "Test Choice Cash",
+        "network": "visa",
+        "currency": "bank_cash",
+        "foreignFeePct": 3,
+        "baseRate": 1,
+        "rules": [
+          { "category": "us_supermarket", "rate": 2, "capUsdPerYear": 2500, "capPeriod": "quarter", "capGroup": "q" },
+          { "category": "wholesale_club", "rate": 2, "capUsdPerYear": 2500, "capPeriod": "quarter", "capGroup": "q" }
+        ]
+      },
+      "options": [
+        {
+          "id": "choice",
+          "question": "Which 3% category did you choose?",
+          "pick": 1,
+          "default": ["dining"],
+          "choices": [
+            { "id": "dining", "label": "Dining", "addRules": [{ "category": "restaurant", "rate": 3, "capUsdPerYear": 2500, "capPeriod": "quarter", "capGroup": "q" }] },
+            { "id": "gas", "label": "Gas and EV charging", "addRules": [{ "category": "gas_ev", "rate": 3, "capUsdPerYear": 2500, "capPeriod": "quarter", "capGroup": "q" }] },
+            { "id": "home", "label": "Home improvement", "unscored": "3% on home improvement" }
+          ]
+        }
+      ]
+    },
+    {
+      "catalogId": "test-network",
+      "revision": 1,
+      "status": "closed_to_new",
+      "issuer": "Other Bank",
+      "kind": "cash",
+      "annualFeeUsd": 0,
+      "source": { "url": "https://example.com/network", "checkedOn": "2026-12-10", "kind": "issuer" },
+      "art": { "color": "#222222", "color2": "#555555", "text": "#FFFFFF" },
+      "card": {
+        "name": "Test Network Cash",
+        "network": "mastercard",
+        "currency": "cash",
+        "foreignFeePct": 0,
+        "baseRate": 1,
+        "rules": [{ "category": "drugstore", "rate": 3 }]
+      },
+      "options": [
+        {
+          "id": "network",
+          "question": "Which network logo is on your card?",
+          "pick": 1,
+          "default": ["mastercard"],
+          "choices": [
+            { "id": "mastercard", "label": "Mastercard", "set": { "network": "mastercard" } },
+            { "id": "discover", "label": "Discover", "set": { "network": "discover" } }
+          ]
+        },
+        {
+          "id": "pay",
+          "question": "How do you usually pay with it?",
+          "pick": 1,
+          "default": ["phone"],
+          "choices": [
+            { "id": "phone", "label": "Phone wallet", "set": { "baseRate": 2 } },
+            { "id": "card", "label": "Plastic card", "set": { "baseRate": 1 } }
+          ]
+        }
+      ]
+    },
+    {
+      "catalogId": "test-rotating",
+      "revision": 1,
+      "status": "open",
+      "issuer": "Other Bank",
+      "kind": "cash",
+      "annualFeeUsd": 0,
+      "source": { "url": "https://example.com/rotating", "checkedOn": "2026-12-10", "kind": "issuer" },
+      "art": { "color": "#FF6000", "color2": "#B34300", "text": "#000000" },
+      "card": {
+        "name": "Test Rotating Cash",
+        "network": "discover",
+        "currency": "cash",
+        "foreignFeePct": 0,
+        "baseRate": 1,
+        "rules": []
+      },
+      "quarters": [
+        {
+          "id": "2026-q4",
+          "label": "Oct–Dec 2026",
+          "from": "2026-10-01",
+          "until": "2026-12-31",
+          "text": "Grocery stores and restaurants",
+          "activateBy": "2026-12-14",
+          "rules": [
+            { "category": "us_supermarket", "rate": 5, "capUsdPerYear": 1500, "capPeriod": "quarter", "capGroup": "q2026-4" },
+            { "category": "restaurant", "rate": 5, "capUsdPerYear": 1500, "capPeriod": "quarter", "capGroup": "q2026-4" }
+          ]
+        },
+        {
+          "id": "2027-q1",
+          "label": "Jan–Mar 2027",
+          "from": "2027-01-01",
+          "until": "2027-03-31",
+          "text": "Streaming and department stores",
+          "rules": [{ "category": "streaming", "rate": 5, "capUsdPerYear": 1500, "capPeriod": "quarter", "capGroup": "q2027-1", "verify": true }]
+        }
+      ]
+    },
+    {
+      "catalogId": "test-airline",
+      "revision": 1,
+      "status": "open",
+      "issuer": "Test Bank",
+      "kind": "airline",
+      "annualFeeUsd": 0,
+      "source": { "url": "https://example.com/airline", "checkedOn": "2026-12-10", "kind": "issuer" },
+      "art": { "color": "#003366", "color2": "#C8102E", "text": "#FFFFFF" },
+      "card": {
+        "name": "Test Delta Card",
+        "network": "amex",
+        "currency": "air",
+        "foreignFeePct": 0,
+        "baseRate": 1,
+        "rules": [
+          { "category": "airline_delta", "rate": 2 },
+          { "category": "restaurant", "rate": 2 }
+        ]
+      },
+      "options": [
+        {
+          "id": "bag",
+          "question": "Rank this card first on Delta for the free checked bag?",
+          "pick": 1,
+          "default": ["yes"],
+          "choices": [
+            { "id": "yes", "label": "Yes", "addPreferredFor": [{ "category": "airline_delta", "reason": "free first checked bag on Delta" }] },
+            { "id": "no", "label": "No" }
+          ]
+        }
+      ]
+    },
+    {
+      "catalogId": "test-old",
+      "revision": 1,
+      "status": "discontinued",
+      "issuer": "Test Bank",
+      "kind": "travel",
+      "annualFeeUsd": 0,
+      "replacedBy": "test-travel",
+      "replacedOn": "2026-06-01",
+      "source": { "url": "https://example.com/old", "checkedOn": "2026-06-01", "kind": "secondary" },
+      "art": { "color": "#777777", "color2": "#444444", "text": "#FFFFFF" },
+      "card": {
+        "name": "Test Legacy Card",
+        "network": "visa",
+        "currency": "pts",
+        "foreignFeePct": 3,
+        "baseRate": 1,
+        "rules": []
+      }
+    },
+    {
+      "catalogId": "test-hotel",
+      "revision": 1,
+      "status": "open",
+      "issuer": "Other Bank",
+      "kind": "hotel",
+      "annualFeeUsd": 0,
+      "source": { "url": "https://example.com/hotel", "checkedOn": "2026-12-10", "kind": "issuer" },
+      "art": { "color": "#5B2C6F", "color2": "#2E1638", "text": "#FFFFFF" },
+      "card": {
+        "name": "Hôtel Café Card",
+        "network": "visa",
+        "currency": "pts",
+        "foreignFeePct": 0,
+        "baseRate": 2,
+        "rules": [{ "category": "hotel_marriott", "rate": 6 }]
+      }
+    }
+  ]
+}

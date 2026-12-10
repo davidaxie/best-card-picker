@@ -62,6 +62,7 @@ describe('page hints', () => {
   it('schema types win, then title words', () => {
     expect(categoryFromHints({ schemaTypes: ['Restaurant'], siteName: null, title: null })).toBe('restaurant');
     expect(categoryFromHints({ schemaTypes: ['WebPage'], siteName: null, title: 'Grand Hotel Downtown' })).toBe('hotel_direct');
+    expect(categoryFromHints({ schemaTypes: ['GasStation'], siteName: null, title: null })).toBe('gas');
     expect(categoryFromHints({ schemaTypes: [], siteName: null, title: 'Lavender Candle' })).toBeNull();
   });
 });
@@ -70,7 +71,7 @@ describe('decide', () => {
   const state = defaultState();
   it('merchant map', () => {
     const d = decide(state, merchants, psl, { url: 'https://www.amazon.com/checkout' });
-    expect(d).toMatchObject({ domain: 'amazon.com', category: 'us_online_retail', categorySource: 'merchant', needsAsk: false, foreign: false });
+    expect(d).toMatchObject({ domain: 'amazon.com', category: 'amazon', categorySource: 'merchant', needsAsk: false, foreign: false });
     expect(d.recommendation.cardId).toBe('amex-blue-cash-everyday');
   });
   it('saved choice beats the merchant map', () => {
@@ -154,20 +155,36 @@ const IN_SENTENCE: Record<string, string> = {
   restaurant: 'restaurants and food delivery',
   us_supermarket: 'US supermarkets',
   online_grocery: 'online grocery',
+  whole_foods: 'Whole Foods Market',
   gas_ev: 'gas and EV charging',
+  gas: 'gas stations',
+  costco_gas: 'Costco gas stations',
+  ev_charging: 'EV charging',
   streaming: 'streaming',
   drugstore: 'drugstores',
   us_online_retail: 'US online retail',
+  amazon: 'Amazon',
   airline_united: 'United Airlines',
   airline_aa: 'American Airlines',
+  airline_delta: 'Delta Air Lines',
+  airline_southwest: 'Southwest Airlines',
+  airline_alaska: 'Alaska and Hawaiian Airlines',
+  airline_jetblue: 'JetBlue',
   airline_direct: 'airlines (direct)',
+  hotel_marriott: 'Marriott hotels',
+  hotel_hilton: 'Hilton hotels',
+  hotel_hyatt: 'Hyatt hotels',
+  hotel_ihg: 'IHG hotels',
   hotel_direct: 'hotels (direct)',
   chase_travel: 'Chase Travel portal',
   amex_travel_prepaid_hotel: 'Amex Travel prepaid hotels',
+  aa_hotels_cars: 'AAdvantage Hotels and Cars',
   vacation_rental: 'vacation rentals',
   rideshare_transit: 'rideshare, transit and parking',
   rental_car: 'rental cars',
   wholesale_club: 'wholesale clubs',
+  costco: 'Costco',
+  apple: 'Apple',
   general: 'everything else',
 };
 

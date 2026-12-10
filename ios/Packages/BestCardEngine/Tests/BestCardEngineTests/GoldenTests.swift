@@ -12,6 +12,8 @@ struct GoldenFile: Decodable, Sendable {
         var description: String?
         var input: PurchaseContext
         var options: EngineOptions?
+        /// Cards appended after the bundled ones (catalog cards with brand, dated or quarter rules).
+        var extraCards: [Card]?
         var expected: Expected
     }
 
@@ -39,11 +41,17 @@ enum Fixtures {
         return try! JSONDecoder().decode(GoldenFile.self, from: data)
     }()
 
-    static let engine: Engine = {
-        let cards = try! JSONDecoder().decode(CardsFile.self, from: Data(contentsOf: BundledData.cardsURL!))
-        let merchants = try! JSONDecoder().decode(MerchantsFile.self, from: Data(contentsOf: BundledData.merchantsURL!))
-        return Engine(file: cards, extraMerchants: merchants.merchants)
-    }()
+    static let cards: CardsFile = try! JSONDecoder().decode(CardsFile.self, from: Data(contentsOf: BundledData.cardsURL!))
+    static let merchants: MerchantsFile = try! JSONDecoder().decode(MerchantsFile.self, from: Data(contentsOf: BundledData.merchantsURL!))
+    static let engine = Engine(file: cards, extraMerchants: merchants.merchants)
+
+    /// The bundled cards plus the case's extraCards, appended in order.
+    static func engine(for c: GoldenFile.Case) -> Engine {
+        guard let extra = c.extraCards, !extra.isEmpty else { return engine }
+        var file = cards
+        file.cards += extra
+        return Engine(file: file, extraMerchants: merchants.merchants)
+    }
 }
 
 extension GoldenFile.Case: CustomTestStringConvertible {
@@ -59,7 +67,7 @@ struct GoldenTests {
 
     @Test("golden case", arguments: Fixtures.golden.cases)
     func goldenCase(_ c: GoldenFile.Case) {
-        let rec = Fixtures.engine.recommend(c.input, options: c.options ?? EngineOptions())
+        let rec = Fixtures.engine(for: c).recommend(c.input, options: c.options ?? EngineOptions())
         let e = c.expected
         #expect(rec.cardId == e.cardId, "\(c.id): cardId")
         #expect(rec.rate == e.rate, "\(c.id): rate")

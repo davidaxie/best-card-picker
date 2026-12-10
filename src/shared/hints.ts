@@ -10,7 +10,7 @@ export interface PageHints {
 const SCHEMA_MAP: [RegExp, Category][] = [
   [/^(Restaurant|FoodEstablishment|CafeOrCoffeeShop|FastFoodRestaurant|Bakery|BarOrPub|Brewery|Winery|IceCreamShop)$/i, 'restaurant'],
   [/^(GroceryStore)$/i, 'us_supermarket'],
-  [/^(GasStation)$/i, 'gas_ev'],
+  [/^(GasStation)$/i, 'gas'],
   [/^(Pharmacy|Drugstore)$/i, 'drugstore'],
   [/^(Hotel|LodgingBusiness|Motel|Resort|Hostel|BedAndBreakfast)$/i, 'hotel_direct'],
   [/^(VacationRental)$/i, 'vacation_rental'],

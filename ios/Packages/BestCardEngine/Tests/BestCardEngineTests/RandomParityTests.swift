@@ -25,7 +25,18 @@ struct RandomParityFile: Decodable, Sendable {
         var testDescription: String { id }
     }
     var seed: Int
+    /// Catalog cards appended after the bundled ones for every case.
+    var extraCards: [Card]
+    var extraPointValues: [String: Double]
     var cases: [Case]
+
+    /// The bundled cards plus the corpus's extra cards and point values.
+    static let engine: Engine = {
+        var file = Fixtures.cards
+        file.cards += shared.extraCards
+        file.pointValuesCents.merge(shared.extraPointValues) { _, new in new }
+        return Engine(file: file, extraMerchants: Fixtures.merchants.merchants)
+    }()
 
     static let shared: RandomParityFile = {
         let url = Bundle.module.url(forResource: "ts_random_parity", withExtension: "json")!
@@ -42,7 +53,7 @@ struct RandomParityTests {
 
     @Test("same output as TypeScript", arguments: RandomParityFile.shared.cases)
     func sameOutput(_ ts: RandomParityFile.Case) {
-        let r = Fixtures.engine.recommend(ts.input, options: ts.options ?? EngineOptions())
+        let r = RandomParityFile.engine.recommend(ts.input, options: ts.options ?? EngineOptions())
         #expect(r.cardId == ts.cardId)
         #expect(r.rate == ts.rate)
         #expect(r.centsPerDollar == ts.centsPerDollar)

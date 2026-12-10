@@ -48,19 +48,19 @@ describe('bundled data', () => {
     expect(bce.rules.map((r) => [r.category, r.rate, r.capUsdPerYear, r.usOnly])).toEqual([
       ['us_supermarket', 3, 6000, true],
       ['us_online_retail', 3, 6000, true],
-      ['gas_ev', 3, 6000, true],
+      ['gas', 3, 6000, true],
     ]);
-    // The agreement's gas category is gasoline only; the note says so until David decides on splitting gas_ev.
-    expect(bce.rules.find((r) => r.category === 'gas_ev')?.note).toContain('EV charging');
+    // The agreement's gas category is gasoline at U.S. gas stations; the note names what earns 1%.
+    expect(bce.rules.find((r) => r.category === 'gas')?.note).toContain('EV charging');
   });
   it('merchant map is about 200 sites and covers the PRD starter map', () => {
     const domains = merchants.merchants.filter((m) => m.match.includes('.'));
     expect(domains.length).toBeGreaterThanOrEqual(200);
     const want: Record<string, string> = {
-      'amazon.com': 'us_online_retail', 'walmart.com': 'us_online_retail', 'target.com': 'us_online_retail',
+      'amazon.com': 'amazon', 'walmart.com': 'us_online_retail', 'target.com': 'us_online_retail',
       'doordash.com': 'restaurant', 'ubereats.com': 'restaurant', 'grubhub.com': 'restaurant', 'instacart.com': 'online_grocery',
-      'safeway.com': 'us_supermarket', 'aa.com': 'airline_aa', 'delta.com': 'airline_direct', 'alaskaair.com': 'airline_direct',
-      'jetblue.com': 'airline_direct', 'marriott.com': 'hotel_direct', 'hilton.com': 'hotel_direct', 'hyatt.com': 'hotel_direct',
+      'safeway.com': 'us_supermarket', 'aa.com': 'airline_aa', 'delta.com': 'airline_delta', 'alaskaair.com': 'airline_alaska',
+      'jetblue.com': 'airline_jetblue', 'marriott.com': 'hotel_marriott', 'hilton.com': 'hotel_hilton', 'hyatt.com': 'hotel_hyatt',
       'airbnb.com': 'vacation_rental', 'vrbo.com': 'vacation_rental', 'amextravel.com': 'amex_travel_prepaid_hotel',
       'netflix.com': 'streaming', 'spotify.com': 'streaming', 'hulu.com': 'streaming', 'cvs.com': 'drugstore',
       'walgreens.com': 'drugstore', 'uber.com': 'rideshare_transit', 'lyft.com': 'rideshare_transit', 'hertz.com': 'rental_car',
@@ -92,6 +92,15 @@ describe('validator rejects bad input', () => {
     const c = clone(cards) as unknown as { cards: Record<string, unknown>[] };
     c.cards[0]!.note = `my card ${Array(4).fill('0000').join(' ')}`; // built at runtime: card-shaped, not a real number
     expect(validateCardsFile(c).ok).toBe(false);
+  });
+  it('a field name that looks like a card number, without repeating it in the message', () => {
+    const key = Array(4).fill('0000').join('-'); // built at runtime: card-shaped, not a real number
+    const c = clone(cards) as unknown as { pointValuesCents: Record<string, number> };
+    c.pointValuesCents[key] = 1;
+    const r = validateCardsFile(c);
+    expect(r.ok).toBe(false);
+    expect(r.errors.some((e) => e.includes('field name looks like a card number'))).toBe(true);
+    expect(r.errors.join('\n')).not.toContain(key);
   });
   it('card number, CVV or expiry fields', () => {
     for (const key of ['number', 'cvv', 'expiry', 'billingAddress']) {

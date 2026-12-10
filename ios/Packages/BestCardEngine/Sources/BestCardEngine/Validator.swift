@@ -68,13 +68,27 @@ public enum CardsValidator {
         return v
     }
 
+    /// Card and catalog ids: same pattern as ID_RE in src/engine/validate.ts.
+    public static func isValidId(_ s: String) -> Bool { matches(s, first: lowerDigit, rest: lowerDigit.union(["-"]), max: 41) }
+    /// Cap groups, catalog option and choice ids: KEY_RE in src/engine/validate.ts.
+    public static func isValidKey(_ s: String) -> Bool { matches(s, first: lowerDigit, rest: lowerDigit.union(["-", "_"]), max: 41) }
+
+    private static let lowerDigit = Set("abcdefghijklmnopqrstuvwxyz0123456789".unicodeScalars)
+    private static func matches(_ s: String, first: Set<Unicode.Scalar>, rest: Set<Unicode.Scalar>, max: Int) -> Bool {
+        let scalars = Array(s.unicodeScalars)
+        guard let head = scalars.first, scalars.count <= max, first.contains(head) else { return false }
+        return scalars.dropFirst().allSatisfy { rest.contains($0) }
+    }
+
+    /// An empty card list is fine: a fresh install starts with no cards, and the
+    /// last card can be removed.
     public static func validate(_ file: CardsFile) -> [Problem] {
         var out: [Problem] = []
-        if file.cards.isEmpty { out.append(Problem(message: "The file has no cards.")) }
         var seen = Set<String>()
         let known = Set(Categories.all)
         for card in file.cards {
             if card.id.isEmpty { out.append(Problem(message: "A card has no id.")) }
+            else if !isValidId(card.id) { out.append(Problem(message: "\(card.name): the id \(card.id) must use lowercase letters, digits and dashes.")) }
             if !seen.insert(card.id).inserted { out.append(Problem(message: "Duplicate card id \(card.id).")) }
             if !networks.contains(card.network.lowercased()) {
                 out.append(Problem(message: "\(card.name): unknown network \(card.network)."))
@@ -100,10 +114,64 @@ public enum CardsValidator {
                     out.append(Problem(message: "\(card.name): unknown category \(rule.category)."))
                 }
                 if rule.rate < 0 { out.append(Problem(message: "\(card.name): negative rate.")) }
+                out += ruleProblems(rule, card: card.name)
+            }
+            out += capGroupProblems(card)
+            out += catalogFieldProblems(card)
+        }
+        for m in file.merchants ?? [] where !known.contains(m.category) || Categories.isUmbrella(m.category) {
+            let what = known.contains(m.category) ? "\(m.category) groups other categories; use one of them" : "unknown category \(m.category)"
+            out.append(Problem(message: "Merchant \(m.match): \(what)."))
+        }
+        return out.map { Problem(message: redactCardNumbers($0.message)) }
+    }
+
+    /// The checks on a rule's newer fields (same rules as checkRule in src/engine/validate.ts).
+    static func ruleProblems(_ rule: Rule, card name: String) -> [Problem] {
+        var out: [Problem] = []
+        let label = Categories.label(rule.category)
+        if let cap = rule.capUsdPerYear, !(cap > 0) { out.append(Problem(message: "\(name) \(label): the cap must be more than 0.")) }
+        if (rule.capPeriod != nil || rule.capGroup != nil), rule.capUsdPerYear == nil {
+            out.append(Problem(message: "\(name) \(label): a cap period or group needs a cap amount."))
+        }
+        if let group = rule.capGroup, !isValidKey(group) {
+            out.append(Problem(message: "\(name) \(label): cap group \(group) must use lowercase letters, digits, - and _."))
+        }
+        for (key, value) in [("from", rule.from), ("until", rule.until)] {
+            if let value, !Engine.isValidDate(value) { out.append(Problem(message: "\(name) \(label): \(key) must be a real YYYY-MM-DD date.")) }
+        }
+        if let from = rule.from, let until = rule.until, Engine.isValidDate(from), Engine.isValidDate(until), until < from {
+            out.append(Problem(message: "\(name) \(label): until is before from."))
+        }
+        return out
+    }
+
+    /// Rules in one cap group share one cap, so they must agree on it.
+    static func capGroupProblems(_ card: Card) -> [Problem] {
+        var seen: [String: Rule] = [:]
+        var out: [Problem] = []
+        for rule in card.rules {
+            guard let group = rule.capGroup else { continue }
+            if let first = seen[group] {
+                if first.capUsdPerYear != rule.capUsdPerYear || (first.capPeriod ?? .year) != (rule.capPeriod ?? .year) {
+                    out.append(Problem(message: "\(card.name): cap group \(group) has different caps."))
+                }
+            } else {
+                seen[group] = rule
             }
         }
-        for m in file.merchants ?? [] where !known.contains(m.category) {
-            out.append(Problem(message: "Merchant \(m.match): unknown category \(m.category)."))
+        return out
+    }
+
+    static func catalogFieldProblems(_ card: Card) -> [Problem] {
+        var out: [Problem] = []
+        if let id = card.catalogId, !isValidId(id) { out.append(Problem(message: "\(card.name): catalog id \(id) is not valid.")) }
+        if let revision = card.catalogRevision, revision < 1 { out.append(Problem(message: "\(card.name): catalog revision must be 1 or more.")) }
+        for (option, choices) in card.catalogChoices ?? [:] where !isValidKey(option) || !choices.allSatisfy(isValidKey) {
+            out.append(Problem(message: "\(card.name): catalog choice \(option) is not valid."))
+        }
+        if card.catalogId == nil, card.catalogRevision != nil || card.catalogEdited != nil || card.catalogChoices != nil {
+            out.append(Problem(message: "\(card.name): catalog fields need a catalog id."))
         }
         return out
     }
@@ -115,6 +183,29 @@ public enum CardsValidator {
         if containsCardNumber(text) {
             throw Problem(message: "The file contains something that looks like a card number. Card numbers are never stored.")
         }
+    }
+
+    /// Masks every run `containsCardNumber` flags. Messages quote the input,
+    /// so a pasted number never reaches the screen or a log (same idea as
+    /// redactCardNumbers in src/engine/validate.ts).
+    public static func redactCardNumbers(_ text: String) -> String {
+        var out = "", run = "", gap = "", digits = 0
+        func flush() {
+            out += digits >= 12 ? "[card number removed]" : run
+            out += gap
+            run = ""; gap = ""; digits = 0
+        }
+        for ch in text {
+            if ch.isASCII && ch.isNumber {
+                run += gap; gap = ""; run.append(ch); digits += 1
+            } else if (ch == " " || ch == "-") && !run.isEmpty {
+                gap.append(ch)
+            } else {
+                flush(); out.append(ch)
+            }
+        }
+        flush()
+        return out
     }
 
     public static func containsCardNumber(_ text: String) -> Bool {

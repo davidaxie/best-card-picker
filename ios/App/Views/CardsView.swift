@@ -111,7 +111,7 @@ struct CardEditor: View {
                     Picker("Currency", selection: $card.currency) {
                         ForEach(currencies, id: \.self) { Text(Format.currency($0)).tag($0) }
                     }
-                    NumberField(title: card.currency == "cash" ? "Base rate (%)" : "Base rate (x)", value: $card.baseRate, required: true)
+                    NumberField(title: Engine.isCashCurrency(card.currency) ? "Base rate (%)" : "Base rate (x)", value: $card.baseRate, required: true)
                         .accessibilityIdentifier("baseRate")
                     NumberField(title: "Foreign fee (%)", value: $card.foreignFeePct, required: true)
                 }
@@ -192,7 +192,7 @@ struct RuleEditor: View {
             Picker("Category", selection: $rule.category) {
                 ForEach(Categories.all, id: \.self) { Text(Categories.label($0)).tag($0) }
             }
-            NumberField(title: currency == "cash" ? "Rate (%)" : "Rate (x)", value: $rule.rate)
+            NumberField(title: Engine.isCashCurrency(currency) ? "Rate (%)" : "Rate (x)", value: $rule.rate)
             NumberField(title: "Yearly cap ($, blank for none)", value: Binding(
                 get: { rule.capUsdPerYear ?? 0 },
                 set: { rule.capUsdPerYear = $0 > 0 ? $0 : nil }))

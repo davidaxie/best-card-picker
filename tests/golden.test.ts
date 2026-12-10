@@ -2,17 +2,33 @@ import { describe, expect, it } from 'vitest';
 import cards from '../data/cards.json';
 import merchants from '../data/merchants.json';
 import golden from '../data/golden_tests.json';
-import { recommend } from '../src/engine';
-import type { CardsFile, EngineOptions, MerchantsFile, PurchaseContext } from '../src/engine';
+import { recommend, validateCardsFile } from '../src/engine';
+import type { Card, CardsFile, EngineOptions, MerchantsFile, PurchaseContext } from '../src/engine';
+
+type GoldenCase = { input: unknown; options?: EngineOptions; extraCards?: Card[] };
+
+/** The bundled cards plus the case's extraCards, appended in order. */
+function fileFor(c: GoldenCase): CardsFile {
+  const base = cards as CardsFile;
+  return c.extraCards ? { ...base, cards: [...base.cards, ...c.extraCards] } : base;
+}
 
 describe('golden tests (data/golden_tests.json)', () => {
   it('has about 30 or more cases', () => {
     expect(golden.cases.length).toBeGreaterThanOrEqual(30);
   });
+  it('every case with extra cards is a valid cards file', () => {
+    for (const c of golden.cases as GoldenCase[]) {
+      if (!c.extraCards) continue;
+      const file = fileFor(c);
+      const r = validateCardsFile({ ...file, pointValuesCents: { ...file.pointValuesCents, ...(c.options?.pointValuesCents ?? {}) } });
+      expect(r.errors).toEqual([]);
+    }
+  });
   for (const c of golden.cases) {
     it(c.id, () => {
       const r = recommend(
-        cards as CardsFile,
+        fileFor(c as GoldenCase),
         merchants as MerchantsFile,
         c.input as PurchaseContext,
         ((c as { options?: EngineOptions }).options ?? {}) as EngineOptions,

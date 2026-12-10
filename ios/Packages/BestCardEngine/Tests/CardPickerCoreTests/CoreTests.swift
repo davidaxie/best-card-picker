@@ -17,8 +17,8 @@ struct CoreTests {
         #expect(PlaceCategoryMapper.engineCategory(for: .restaurant) == "restaurant")
         #expect(PlaceCategoryMapper.engineCategory(for: .cafe) == "restaurant")
         #expect(PlaceCategoryMapper.engineCategory(for: .foodMarket) == "us_supermarket")
-        #expect(PlaceCategoryMapper.engineCategory(for: .gasStation) == "gas_ev")
-        #expect(PlaceCategoryMapper.engineCategory(for: .evCharger) == "gas_ev")
+        #expect(PlaceCategoryMapper.engineCategory(for: .gasStation) == "gas")
+        #expect(PlaceCategoryMapper.engineCategory(for: .evCharger) == "ev_charging")
         #expect(PlaceCategoryMapper.engineCategory(for: .pharmacy) == "drugstore")
         #expect(PlaceCategoryMapper.engineCategory(for: .hotel) == "hotel_direct")
         #expect(PlaceCategoryMapper.engineCategory(for: .publicTransport) == "rideshare_transit")
@@ -46,7 +46,7 @@ struct CoreTests {
     }
 
     @Test func gasGridAnswerText() {
-        let answer = data.answer(for: PurchaseContext(category: "gas_ev", channel: .inStore))!
+        let answer = data.answer(for: PurchaseContext(category: "gas", channel: .inStore))!
         #expect(answer.headline == "Chase Sapphire Preferred · 3x · 6.0 cents per dollar")
         #expect(answer.notificationText(placeName: "Shell") == "Shell: use Chase Sapphire Preferred (3x)")
     }
@@ -84,7 +84,7 @@ struct CoreTests {
         try store.save(d)
         #expect(store.load() == d)
         let snap = SnapshotStore(directory: dir)
-        let s = SharedSnapshot(appData: d, lastAnswer: d.answer(for: .init(category: "gas_ev"))?.lastAnswer(placeName: "Shell", date: Date(timeIntervalSince1970: 0)))
+        let s = SharedSnapshot(appData: d, lastAnswer: d.answer(for: .init(category: "gas"))?.lastAnswer(placeName: "Shell", date: Date(timeIntervalSince1970: 0)))
         try snap.save(s)
         #expect(snap.load() == s)
     }
@@ -100,20 +100,36 @@ struct CoreTests {
             "restaurant": "restaurants and food delivery",
             "us_supermarket": "US supermarkets",
             "online_grocery": "online grocery",
+            "whole_foods": "Whole Foods Market",
             "gas_ev": "gas and EV charging",
+            "gas": "gas stations",
+            "costco_gas": "Costco gas stations",
+            "ev_charging": "EV charging",
             "streaming": "streaming",
             "drugstore": "drugstores",
             "us_online_retail": "US online retail",
+            "amazon": "Amazon",
             "airline_united": "United Airlines",
             "airline_aa": "American Airlines",
+            "airline_delta": "Delta Air Lines",
+            "airline_southwest": "Southwest Airlines",
+            "airline_alaska": "Alaska and Hawaiian Airlines",
+            "airline_jetblue": "JetBlue",
             "airline_direct": "airlines (direct)",
+            "hotel_marriott": "Marriott hotels",
+            "hotel_hilton": "Hilton hotels",
+            "hotel_hyatt": "Hyatt hotels",
+            "hotel_ihg": "IHG hotels",
             "hotel_direct": "hotels (direct)",
             "chase_travel": "Chase Travel portal",
             "amex_travel_prepaid_hotel": "Amex Travel prepaid hotels",
+            "aa_hotels_cars": "AAdvantage Hotels and Cars",
             "vacation_rental": "vacation rentals",
             "rideshare_transit": "rideshare, transit and parking",
             "rental_car": "rental cars",
             "wholesale_club": "wholesale clubs",
+            "costco": "Costco",
+            "apple": "Apple",
             "general": "everything else",
         ]
         #expect(Set(expected.keys) == Set(Categories.all))

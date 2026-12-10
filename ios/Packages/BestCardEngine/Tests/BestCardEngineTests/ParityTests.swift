@@ -49,7 +49,7 @@ struct ParityTests {
     @Test("same output as TypeScript", arguments: ParityFile.shared.cases)
     func sameOutput(_ ts: ParityFile.Case) throws {
         let golden = try #require(Fixtures.golden.cases.first { $0.id == ts.id })
-        let r = Fixtures.engine.recommend(golden.input, options: golden.options ?? EngineOptions())
+        let r = Fixtures.engine(for: golden).recommend(golden.input, options: golden.options ?? EngineOptions())
         #expect(r.cardId == ts.cardId)
         #expect(r.rate == ts.rate)
         #expect(r.centsPerDollar == ts.centsPerDollar)

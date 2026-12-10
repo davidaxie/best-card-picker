@@ -1,7 +1,7 @@
 // Toolbar popup: best card, reason, runner-up, category dropdown, warnings and cap toggles.
 import type { Category } from '../engine';
 import { h } from '../shared/dom';
-import { CATEGORY_OPTIONS, categoryInSentence, fmtUsd, rateText, type PopupData } from '../shared/view';
+import { PURCHASE_CATEGORY_OPTIONS, categoryInSentence, fmtUsd, rateText, type PopupData } from '../shared/view';
 
 const app = document.getElementById('app')!;
 /** True once the user has let the extension look at pages they click it on (optional scripting). */
@@ -27,7 +27,7 @@ const SOURCE_TAG: Record<string, string> = {
 
 function categorySelect(selected: Category, onChange: (c: Category) => void, id: string): HTMLSelectElement {
   const sel = h('select', { id, onchange: () => onChange(sel.value as Category) });
-  for (const c of CATEGORY_OPTIONS) sel.append(h('option', { value: c.id, selected: c.id === selected }, c.label));
+  for (const c of PURCHASE_CATEGORY_OPTIONS) sel.append(h('option', { value: c.id, selected: c.id === selected }, c.label));
   return sel;
 }
 

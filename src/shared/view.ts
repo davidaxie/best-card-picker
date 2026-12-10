@@ -1,23 +1,24 @@
 // Small helpers shared by the service worker, popup and options page.
-import categoriesData from '../../data/categories.json';
+import { CATEGORY_INFO, categoryLabel, type CategoryInfo, isCashCurrency } from '../engine';
 import type { Card, CardsFile, Category } from '../engine';
 import type { Decision } from './decide';
 import type { Settings, StoredState } from './state';
 
-export const CATEGORY_OPTIONS = categoriesData.categories as { id: Category; label: string; phrase: string }[];
-
-function categoryLabel(c: Category): string {
-  return CATEGORY_OPTIONS.find((x) => x.id === c)?.label ?? c;
-}
+/** Every category, for the rule editor (brand categories included). */
+export const CATEGORY_OPTIONS: readonly CategoryInfo[] = CATEGORY_INFO;
+/** Categories a purchase can be picked as (popup, per-site choice): hidden ones left out. */
+export const PURCHASE_CATEGORY_OPTIONS: readonly CategoryInfo[] = CATEGORY_INFO.filter((c) => !c.hidden);
 
 /**
  * The label for use mid-sentence: "It looks like restaurants and food delivery."
- * Names stay as written: an acronym ("US supermarkets") or a two-word proper
- * name ("American Airlines", "Chase Travel portal"). Same rule as
+ * Names stay as written: a proper name marked in categories.json ("Delta Air
+ * Lines", "Costco"), an acronym ("US supermarkets") or a two-word proper name
+ * ("American Airlines", "Chase Travel portal"). Same rule as
  * Categories.inSentence in the iPhone app.
  */
 export function categoryInSentence(c: Category): string {
   const label = categoryLabel(c);
+  if (CATEGORY_INFO.find((x) => x.id === c)?.proper) return label;
   const [first = '', second = ''] = label.split(' ');
   const isAcronym = /^[A-Z]{2,}$/.test(first);
   const isProperName = /^[A-Z]/.test(second);
@@ -63,7 +64,7 @@ export function blankNumberErrors(cards: Card[]): string[] {
 }
 
 export function rateText(card: Card, rate: number): string {
-  return card.currency === 'cash' ? `${rate}%` : `${rate}x`;
+  return isCashCurrency(card.currency) ? `${rate}%` : `${rate}x`;
 }
 
 export interface CapToggle {
