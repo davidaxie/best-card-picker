@@ -55,6 +55,10 @@ struct SettingsView: View {
                 } footer: {
                     Text("Deletes your cards, saved places, per-place categories and cap toggles from this phone. Nothing is stored anywhere else: no account, no iCloud sync, no analytics.")
                 }
+                Section {
+                    NavigationLink("About Card Picker") { AboutView() }
+                        .accessibilityIdentifier("aboutLink")
+                }
                 if let error = model.saveError {
                     Section { Text(error).foregroundStyle(.red) }
                 }

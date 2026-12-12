@@ -71,6 +71,19 @@ struct BrandIndexTests {
         #expect(brands.search("cafe rio").contains { $0.category == "restaurant" })
     }
 
+    /// BSD-3-Clause asks for the copyright notice, the conditions and the
+    /// disclaimer in what ships with the app; Settings > About shows this text.
+    @Test func bundlesTheStoreListLicense() throws {
+        let source = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/CardPickerCore/Resources/brands-LICENSE.md")
+        let file = try String(contentsOf: source, encoding: .utf8)
+        #expect(BrandIndex.licenseText == file)   // the whole file, not a summary
+        #expect(BrandIndex.licenseText.contains("name-suggestion-index contributors"))
+        #expect(BrandIndex.licenseText.contains("Redistributions in binary form must reproduce the above copyright notice"))
+        #expect(BrandIndex.licenseText.contains("PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""))
+    }
+
     @Test func searchAnswerUsesTheHitCategory() throws {
         let data = AppData.fixture()
         let hit = try #require(brands.search("safeway").first)

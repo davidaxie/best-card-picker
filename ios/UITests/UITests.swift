@@ -166,6 +166,28 @@ final class CardPickerUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["offlineNotice"].waitForExistence(timeout: 2))
     }
 
+    /// App Store review: Settings > About shows the version, the disclaimer, the
+    /// privacy policy and support links, and the store list's license in full.
+    @MainActor
+    func testAboutFromSettings() {
+        let app = launch()
+        app.tabBars.buttons["Settings"].tap()
+        let about = app.buttons["aboutLink"]
+        XCTAssertTrue(scrollTo(about, in: app))
+        about.tap()
+        let version = element("appVersion", in: app)
+        XCTAssertTrue(version.waitForExistence(timeout: 2))
+        XCTAssertTrue(version.label.hasPrefix("Card Picker, Version "), version.label)
+        XCTAssertTrue(text(containing: "not affiliated with or endorsed by any card issuer", in: app).exists)
+        XCTAssertTrue(text(containing: "Check with your issuer before relying on them", in: app).exists)
+        XCTAssertEqual(element("privacyPolicyLink", in: app).label, "Privacy policy")
+        XCTAssertEqual(element("supportLink", in: app).label, "Support")
+        let license = text(containing: "Redistributions in binary form must reproduce the above copyright notice", in: app)
+        XCTAssertTrue(scrollTo(license, in: app))
+        XCTAssertTrue(text(containing: "name-suggestion-index contributors", in: app).exists)
+        XCTAssertTrue(text(containing: "PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS", in: app).exists)
+    }
+
     // MARK: Cards tab and catalog (PRD 6, 12, 13)
 
     /// Swipes up until the element is hittable (Lists load rows lazily).
@@ -181,6 +203,10 @@ final class CardPickerUITests: XCTestCase {
     /// An element by identifier, whatever its type (LabeledContent rows aren't plain static texts).
     private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func text(containing words: String, in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
     }
 
     private func catalogSearch(_ app: XCUIApplication) -> XCUIElement {

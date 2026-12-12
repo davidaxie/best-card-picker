@@ -131,4 +131,13 @@ public struct BrandIndex: Sendable {
               let file = try? JSONDecoder().decode(MerchantsFile.self, from: data) else { return [] }
         return file.merchants
     }
+
+    /// The name-suggestion-index license (BSD-3-Clause) bundled next to
+    /// brands.json, as Markdown. It asks for its notice and full text in the
+    /// materials shipped with the app, so Settings > About shows it.
+    public static let licenseText: String = {
+        guard let url = Bundle.module.url(forResource: "brands-LICENSE", withExtension: "md"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+        return text
+    }()
 }

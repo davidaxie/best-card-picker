@@ -305,4 +305,23 @@ final class AppTests: XCTestCase {
         // Linking straight to the newer catalog is up to date.
         XCTAssertTrue(fixtureModel(catalog: bumped).data.cardsWithUpdates(bumped).isEmpty)
     }
+
+    /// Settings > About: the name, version and build from Info.plist.
+    func testAboutVersion() {
+        let info = AppInfo(["CFBundleDisplayName": "Card Picker", "CFBundleName": "BestCardPicker",
+                            "CFBundleShortVersionString": "1.0", "CFBundleVersion": "2"])
+        XCTAssertEqual(info.name, "Card Picker")
+        XCTAssertEqual(info.version, "Version 1.0 (2)")
+        XCTAssertEqual(AppInfo(["CFBundleName": "BestCardPicker"]).name, "BestCardPicker")
+        // The app's own Info.plist has its build settings filled in (the tests run inside it).
+        let app = AppInfo()
+        XCTAssertEqual(app.name, "Card Picker")
+        XCTAssertNotNil(app.version.range(of: #"^Version \d+(\.\d+)* \(\d+\)$"#, options: .regularExpression), app.version)
+    }
+
+    /// The About links, checked as strings only: the pages may not be live yet.
+    func testAboutLinks() {
+        XCTAssertEqual(AppLinks.privacyPolicy.absoluteString, "https://davidaxie.github.io/apps/best-card-picker/privacy/")
+        XCTAssertEqual(AppLinks.support.absoluteString, "https://davidaxie.github.io/apps/best-card-picker/support/")
+    }
 }
