@@ -51,9 +51,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Shows where you are on the map right away, and tells you which card to use when you arrive at a saved store, even with the app closed. MapKit lookups send your location to Apple; turn on Offline mode to stop them.</string>
+	<string>Used only for arrival alerts at stores you saved: when you get there, it tells you which card to use, even with the app closed. Apple Maps lookups send your location to Apple; turn on Offline mode to stop them.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Finds the store you're in so it can name the best card. MapKit lookups send your location to Apple; turn on Offline mode to stop them.</string>
+	<string>Finds the store you're in and the places near you, and shows where you are on the map, so it can name the best card. Apple Maps lookups send your location to Apple; turn on Offline mode to stop them.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

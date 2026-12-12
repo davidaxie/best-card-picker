@@ -17,12 +17,12 @@ struct SettingsView: View {
                     Toggle("Offline mode", isOn: Binding(get: { model.data.offlineMode }, set: { v in model.update { $0.offlineMode = v } }))
                         .accessibilityIdentifier("offlineToggle")
                 } footer: {
-                    Text("MapKit lookups send your location to Apple. Offline mode turns them off; the category grid and saved places still work.")
+                    Text("Apple Maps lookups send your location to Apple. Offline mode turns them off; the category grid, store search and saved places still work.")
                 }
                 Section {
                     Toggle("Cash back wins ties", isOn: Binding(get: { model.data.preferCashOnTie }, set: { v in model.update { $0.preferCashOnTie = v } }))
                 } footer: {
-                    Text("Blue Cash Everyday 3% and Freedom Unlimited 1.5x UR both come to 3 cents. On: cash. Off: points.")
+                    Text("Used when a cash back card and a points card are worth the same cents per dollar. On: cash back wins. Off: points win.")
                 }
                 Section("Point values (cents)") {
                     ForEach(model.data.cardsFile.pointValuesCents.keys.sorted(), id: \.self) { key in
@@ -45,7 +45,7 @@ struct SettingsView: View {
                         } message: { Text("You can undo this for a few seconds.") }
                         .accessibilityIdentifier("removeAllCards")
                 } header: { Text("Card rules") } footer: {
-                    Text("Move rules between devices with a file: export from the extension, AirDrop it here, open it in Card Picker. Rules updated \(model.data.cardsFile.updated). Card catalog from \(Catalog.dateText(model.catalog.updated)).")
+                    Text("Export cards.json to keep a copy or to move your cards to another iPhone, then open the file there with Import cards.json. Card catalog from \(Catalog.dateText(model.catalog.updated)).")
                 }
                 Section {
                     Button("Clear all data", role: .destructive) { confirmClear = true }
@@ -53,7 +53,11 @@ struct SettingsView: View {
                             Button("Clear all data", role: .destructive) { model.clearAllData() }
                         } message: { Text("This can't be undone.") }
                 } footer: {
-                    Text("Deletes your cards, saved places, per-place categories and cap toggles from this phone. Nothing is stored anywhere else: no account, no iCloud, no analytics.")
+                    Text("Deletes your cards, saved places, per-place categories and cap toggles from this phone. Nothing is stored anywhere else: no account, no iCloud sync, no analytics.")
+                }
+                Section {
+                    NavigationLink("About Card Picker") { AboutView() }
+                        .accessibilityIdentifier("aboutLink")
                 }
                 if let error = model.saveError {
                     Section { Text(error).foregroundStyle(.red) }

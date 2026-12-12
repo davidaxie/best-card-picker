@@ -43,12 +43,17 @@ public struct BrandIndex: Sendable {
         // "Circle K") is left out of search when that name has its own row,
         // so search never lists the same store twice; lookup still uses it.
         let ownKeys = Set((curated + bundled).map { Self.fold($0.match) })
+        // A curated name is listed only with its reviewed category: a bundled
+        // row of the same name ("Costco gas" as gas, next to the curated
+        // "Costco Gas" as costco_gas) is left out of search too.
+        let curatedNames = Set(curated.map { Self.fold($0.name ?? $0.match.capitalized) })
         var seen = Set<String>()
         var list: [Entry] = []
         for (m, isCurated) in curated.map({ ($0, true) }) + bundled.map({ ($0, false) }) {
             let name = m.name ?? m.match.capitalized
             let hit = Hit(name: name, category: m.category, curated: isCurated, verify: m.verify ?? false)
             let key = Self.fold(name)
+            if !isCurated, curatedNames.contains(key) { continue }
             if !isCurated, key != Self.fold(m.match), ownKeys.contains(key) { continue }
             // One row per store name and category, curated first.
             guard seen.insert("\(key)|\(m.category)").inserted else { continue }
@@ -131,4 +136,13 @@ public struct BrandIndex: Sendable {
               let file = try? JSONDecoder().decode(MerchantsFile.self, from: data) else { return [] }
         return file.merchants
     }
+
+    /// The name-suggestion-index license (BSD-3-Clause) bundled next to
+    /// brands.json, as Markdown. It asks for its notice and full text in the
+    /// materials shipped with the app, so Settings > About shows it.
+    public static let licenseText: String = {
+        guard let url = Bundle.module.url(forResource: "brands-LICENSE", withExtension: "md"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+        return text
+    }()
 }

@@ -55,7 +55,7 @@ struct RootView: View {
             Button("Cancel", role: .cancel) { importer.pending = nil }
         } message: {
             if let f = importer.pending {
-                Text("\(f.cards.count) cards, updated \(f.updated). This replaces your current card rules.")
+                Text("\(f.cards.count == 1 ? "1 card" : "\(f.cards.count) cards"). This replaces your current card rules.")
             }
         }
         .alert("Couldn't import", isPresented: Binding(get: { importer.error != nil }, set: { if !$0 { importer.error = nil } })) {

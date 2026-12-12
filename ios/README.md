@@ -42,28 +42,43 @@ This runs the package tests plus the app unit tests and UI tests. It needs the
 iOS platform installed (Xcode > Settings > Components, or
 `xcodebuild -downloadPlatform iOS`).
 
+```bash
+ios/scripts/screenshots.sh
+```
+
+This makes the six App Store screenshots (1320 x 2868) in
+`ios/build/screenshots/` on an iPhone 17 Pro Max simulator: see
+[APPSTORE.md](APPSTORE.md) section 3. `ScreenshotTests` runs only from this
+script; a normal `xcodebuild test` skips it.
+
 After the extension side changes `data/` or `src/engine`, run
 `ios/scripts/ts-parity.sh`.
 
-## Install on your iPhone (free Apple ID)
+## Install on your iPhone
+
+Signing needs a paid Apple Developer Program team: arrival alerts are Time
+Sensitive notifications, and a free Personal Team can't sign that
+entitlement. (To try the app with a free Apple ID, remove the
+`com.apple.developer.usernotifications.time-sensitive` entitlement from
+`project.yml` in your copy and run `xcodegen generate`; alerts then stay
+silent during a Focus. Don't commit that change.)
 
 1. Open `ios/BestCardPicker.xcodeproj` in Xcode.
 2. Run `cp ios/Local.xcconfig.example ios/Local.xcconfig` and put your
-   Personal Team ID in it. `Local.xcconfig` is gitignored, so the ID never
+   team ID in it. `Local.xcconfig` is gitignored, so the ID never
    reaches the public repo. Don't pick the team in Xcode's Signing tab: that
    writes it into the committed project. Keep the App Group
    `group.com.davidxie.bestcardpicker`. If Xcode says the bundle ID is taken,
    change `com.davidxie.bestcardpicker` (app), `.widget` (widget) and the App
    Group in `project.yml` and both `.entitlements` files to something unique,
    then run `xcodegen generate`.
-3. Pick your iPhone and Run. With a free Apple ID the app stops launching after
-   7 days; Run again to reinstall it.
-4. On the phone, go to Settings > General > VPN & Device Management and trust
-   your developer certificate. Also turn on Background App Refresh for Card
-   Picker, which region alerts need.
+3. Pick your iPhone and Run. The first time, iOS asks you to turn on
+   Developer Mode in Settings > Privacy & Security.
+4. On the phone, turn on Background App Refresh for Card Picker, which
+   region alerts need.
 
-To install for longer than 7 days, or on someone else's iPhone, you need the
-paid Apple Developer Program and TestFlight: see [TESTFLIGHT.md](TESTFLIGHT.md).
+To install on someone else's iPhone, use TestFlight: see
+[TESTFLIGHT.md](TESTFLIGHT.md).
 
 ## How it works
 
@@ -96,18 +111,28 @@ paid Apple Developer Program and TestFlight: see [TESTFLIGHT.md](TESTFLIGHT.md).
   only, so "Kings BBQ" is not the Kings supermarket), the MapKit category
   (PRD table), then general (the app asks once and remembers). The reason line
   says "Likely" because the category is a guess.
-- **Location**: the Map tab asks for While Using, then once for Always (David
-  chose this on 2026-11-19; PRD privacy rule 6 says the same). Until it
-  is Always, the tab shows a button to the app's Location settings.
+- **Location**: the Map tab, nearby lookups, "Which card here?" and Siri ask
+  only for While Using. Always is asked only when you turn on Saved place
+  alerts, the one feature that needs location with the app closed (App
+  Review guidelines 5.1.1 and 5.1.5). The Map tab shows a button to the app's
+  Settings page only when location is off; While Using is enough for it.
+  `LocationAccess` in `LocationService.swift` decides which note shows, and
+  `AppTests` covers every case.
 - **Saved places** (max 20, iOS's limit, listed under the map): each place is
   a 100 m `CLMonitor.CircularGeographicCondition`. On entry the app posts a
-  notification such as "Trader Joe's: use Amex Gold (4x)". Alerts need
-  Always location; the Saved place alerts switch asks for it if needed. The
-  alert shows as a banner even while the app is open. With Saved place alerts
-  on, swipe a saved place left and tap Test alert to see the same notification
-  without walking there. The
-  iOS 27.2 simulator can't trigger real arrivals (its `CLMonitor` fails to
-  load stored conditions), so check arrivals on an iPhone.
+  notification such as "Trader Joe's: use Amex Gold (4x)". Turning on Saved
+  place alerts asks for notifications, then for Always location. If alerts are
+  on without Always, the section says alerts need Always, with an **Open
+  Settings** button: iOS shows the Always prompt only once, but the app's
+  Location setting in Settings offers Always. (If location was never asked
+  for, for example after Reset Location & Privacy, the button asks instead.)
+  Alerts are Time Sensitive, so they can show during a Focus, and they show as
+  a banner even while the app is open. The app declares no background location
+  mode: `CLMonitor` relaunches it for an arrival without one. With Saved place
+  alerts on, swipe a saved place left and tap Test alert to see the same
+  notification without walking there. The iOS 27.2 simulator can't trigger
+  real arrivals (its `CLMonitor` fails to load stored conditions), so check
+  arrivals on an iPhone.
 - **"Which card here?"**: checks for a saved place within 100 m, then the
   nearest MapKit place within 100 m (skipped in Offline mode). Siri, Shortcuts
   and the Action button all use the same answer. In Siri, say "Which card here

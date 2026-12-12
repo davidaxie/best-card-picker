@@ -6,6 +6,10 @@ scoring engine, written in TypeScript and Swift, picks the best one. It is used 
 (this folder) and a SwiftUI iPhone app (`ios/`, see `ios/README.md`). No accounts, no servers, no
 analytics, no network requests from the extension.
 
+The iPhone app is headed to the App Store as Best Card Picker (free, US only; decided 2026-12-11).
+The Chrome extension stays unpublished. Help: [SUPPORT.md](SUPPORT.md). Privacy policy:
+[PRIVACY.md](PRIVACY.md). Release checklist and store listing: [ios/APPSTORE.md](ios/APPSTORE.md).
+
 See `PRD.md` for the product spec, `docs/ENGINE_SPEC.md` for the exact scoring rules both engines
 follow, `SCHEMA_CHANGES.md` for fields added beyond the PRD, and `data/CATALOG_CHANGES.md` for what
 changed in each catalog release.

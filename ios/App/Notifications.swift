@@ -8,6 +8,10 @@ enum Notifications {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
+    static func authorizationStatus() async -> UNAuthorizationStatus {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
     /// "Trader Joe's: use Amex Gold (4x)"
     static func postArrival(placeName: String, answer: Answer, placeId: String) async {
         let content = UNMutableNotificationContent()
@@ -15,7 +19,9 @@ enum Notifications {
         content.body = [answer.reasonLine, answer.runnerUpLine].compactMap { $0 }.joined(separator: "\n")
         content.sound = .default
         content.threadIdentifier = "arrival"
-        content.interruptionLevel = .active
+        // Time Sensitive: shows through Focus modes while you're at the
+        // register (entitlement in BestCardPicker.entitlements).
+        content.interruptionLevel = .timeSensitive
         let request = UNNotificationRequest(identifier: "arrival-\(placeId)", content: content, trigger: nil)
         try? await UNUserNotificationCenter.current().add(request)
     }

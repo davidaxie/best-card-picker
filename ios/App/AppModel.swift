@@ -36,6 +36,10 @@ final class AppModel {
     let store: DocumentStore
     let snapshots: SnapshotStore
     private var protectedDataObserver: NSObjectProtocol?
+    /// Arms or clears the saved places in CLMonitor. Tests swap it out.
+    @ObservationIgnored var syncPlaceMonitor: @MainActor (_ places: [SavedPlace], _ enabled: Bool) -> Void = { places, enabled in
+        Task { await PlaceMonitor.shared.sync(places: places, enabled: enabled) }
+    }
 
     init(store: DocumentStore? = nil, snapshots: SnapshotStore? = nil, catalog: CatalogFile? = nil) {
         let arguments = ProcessInfo.processInfo.arguments
@@ -87,7 +91,14 @@ final class AppModel {
         let changed = Self.rollCapPeriods(in: &d) || migrated
         data = d
         readOnly = false
-        if changed { persist() } else { writeSnapshot() }
+        if changed {
+            persist()
+        } else {
+            writeSnapshot()
+            // A background relaunch before the first unlock read alerts as off;
+            // now that the real data is here, start listening if they are on.
+            syncPlaceMonitor(data.savedPlaces, data.savedPlaceAlerts)
+        }
     }
 
     /// Quarterly and monthly cap switches clear in a new period. Run at launch
@@ -125,9 +136,7 @@ final class AppModel {
         }
         writeSnapshot()
         WidgetCenter.shared.reloadAllTimelines()
-        let places = data.savedPlaces
-        let enabled = data.savedPlaceAlerts
-        Task { await PlaceMonitor.shared.sync(places: places, enabled: enabled) }
+        syncPlaceMonitor(data.savedPlaces, data.savedPlaceAlerts)
     }
 
     private func writeSnapshot() {
@@ -263,7 +272,11 @@ enum UITestSetup {
     /// install, already linked to the shipped catalog (as on a phone that ran
     /// an earlier build), so a -catalogBump catalog offers an update;
     /// -olderRules gives Blue Cash Everyday its pre-catalog gas_ev rule first,
-    /// so linking asks for Review; -offline turns on Offline mode.
+    /// so linking asks for Review; -catalogPointValues values each currency at
+    /// the catalog's default, as adding the cards on a fresh install does,
+    /// instead of the fixture's own values; -offline turns on Offline mode;
+    /// -savedPlaces saves three stores in Portland's Hollywood District, a
+    /// public shopping area where ios/scripts/screenshots.sh puts the simulator.
     static func apply(_ arguments: [String], to data: inout AppData) {
         if arguments.contains("-fixtureCards") { data = .fixture() }
         if arguments.contains("-olderRules"), let i = data.cardsFile.cards.firstIndex(where: { $0.id == "amex-blue-cash-everyday" }) {
@@ -272,8 +285,20 @@ enum UITestSetup {
             }
         }
         if arguments.contains("-fixtureCards") { data.migrate(catalog: CatalogFile.bundled) }
+        if arguments.contains("-catalogPointValues") {
+            for currency in Array(data.cardsFile.pointValuesCents.keys) {
+                data.cardsFile.pointValuesCents[currency] = CatalogFile.bundled?.currencies[currency]?.defaultCents ?? 1
+            }
+        }
         if arguments.contains("-offline") { data.offlineMode = true }
+        if arguments.contains("-savedPlaces") { data.savedPlaces = savedPlaces }
     }
+
+    private static let savedPlaces = [
+        SavedPlace(name: "Trader Joe's", latitude: 45.53451, longitude: -122.62081, category: "us_supermarket"),
+        SavedPlace(name: "76", latitude: 45.53404, longitude: -122.62013, category: "gas"),
+        SavedPlace(name: "Lecare Pharmacy", latitude: 45.53481, longitude: -122.62058, category: "drugstore"),
+    ]
 
     /// -catalogBump <catalogId>: a test catalog where that card has a newer
     /// revision paying 1 more on its first rule, for the Update flow.

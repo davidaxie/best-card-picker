@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 @MainActor
@@ -50,7 +51,7 @@ final class CardPickerUITests: XCTestCase {
     /// and wait overhead is over a second, so it can't measure this).
     @MainActor
     func testGridAnswerUnder200ms() {
-        let app = launch()
+        let app = launch(["-measureLatency"])
         for tile in ["restaurant", "gas", "costco", "drugstore", "us_supermarket"] {
             app.buttons["tile-\(tile)"].tap()
             let latency = app.staticTexts["answerLatencyMs"]
@@ -166,6 +167,71 @@ final class CardPickerUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["offlineNotice"].waitForExistence(timeout: 2))
     }
 
+    /// A saved place row is one element tests can find, and its swipe actions
+    /// offer Test alert only while Saved place alerts are on: with them off,
+    /// an arrival posts nothing, so Test alert would do nothing either.
+    @MainActor
+    func testTestAlertOnlyWithAlertsOn() {
+        XCUIApplication().resetAuthorizationStatus(for: .location)   // a "Don't Allow" from an earlier run would block +
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 37.3349, longitude: -122.0090))
+        let app = launch(["-offline"])   // no Apple Maps lookups; + still finds the spot
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func answer(_ prompt: String) {   // iOS asks only the first time
+            let button = springboard.buttons[prompt]
+            if button.waitForExistence(timeout: 3) { button.tap() }
+        }
+        app.tabBars.buttons["Map"].tap()
+        app.buttons["addPlaceHere"].tap()
+        answer("Allow While Using App")
+        let name = app.textFields["placeName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        name.tap()
+        name.typeText("Trader Joe's")
+        let save = app.buttons["savePlaceHere"]
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: save)
+        waitForExpectations(timeout: 15)
+        save.tap()
+
+        let row = app.otherElements["saved-Trader Joe's"]
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        row.swipeLeft()
+        XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.buttons["Test alert"].exists)
+        row.swipeRight()
+
+        let toggle = app.switches["alertsToggle"]
+        let knob = toggle.switches.firstMatch
+        (knob.exists ? knob : toggle).tap()
+        answer("Allow")
+        answer("Keep Only While Using")
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: toggle)
+        waitForExpectations(timeout: 5)
+        row.swipeLeft()
+        XCTAssertTrue(app.buttons["Test alert"].waitForExistence(timeout: 2))
+    }
+
+    /// App Store review: Settings > About shows the version, the disclaimer, the
+    /// privacy policy and support links, and the store list's license in full.
+    @MainActor
+    func testAboutFromSettings() {
+        let app = launch()
+        app.tabBars.buttons["Settings"].tap()
+        let about = app.buttons["aboutLink"]
+        XCTAssertTrue(scrollTo(about, in: app))
+        about.tap()
+        let version = element("appVersion", in: app)
+        XCTAssertTrue(version.waitForExistence(timeout: 2))
+        XCTAssertTrue(version.label.hasPrefix("Card Picker, Version "), version.label)
+        XCTAssertTrue(text(containing: "not affiliated with or endorsed by any card issuer", in: app).exists)
+        XCTAssertTrue(text(containing: "Check with your issuer before relying on them", in: app).exists)
+        XCTAssertEqual(element("privacyPolicyLink", in: app).label, "Privacy policy")
+        XCTAssertEqual(element("supportLink", in: app).label, "Support")
+        let license = text(containing: "Redistributions in binary form must reproduce the above copyright notice", in: app)
+        XCTAssertTrue(scrollTo(license, in: app))
+        XCTAssertTrue(text(containing: "name-suggestion-index contributors", in: app).exists)
+        XCTAssertTrue(text(containing: "PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS", in: app).exists)
+    }
+
     // MARK: Cards tab and catalog (PRD 6, 12, 13)
 
     /// Swipes up until the element is hittable (Lists load rows lazily).
@@ -181,6 +247,10 @@ final class CardPickerUITests: XCTestCase {
     /// An element by identifier, whatever its type (LabeledContent rows aren't plain static texts).
     private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func text(containing words: String, in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
     }
 
     private func catalogSearch(_ app: XCUIApplication) -> XCUIElement {
@@ -453,6 +523,11 @@ final class CardPickerUITests: XCTestCase {
         let app = launchFresh()
         let search = catalogSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 3))
+        // The catalog date and "terms change" note shows before any scrolling.
+        let note = app.staticTexts["catalogNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 2))
+        XCTAssertTrue(note.isHittable)
+        XCTAssertTrue(note.label.hasSuffix("Card terms change; your card agreement wins."), note.label)
         search.tap()
         for (query, id) in [("CSP", "chase-sapphire-preferred"), ("amex plat", "amex-platinum"), ("res", "chase-sapphire-reserve"),
                             ("aviator", "citi-aa-platinum")] {
@@ -465,6 +540,7 @@ final class CardPickerUITests: XCTestCase {
         }
         search.typeText("qzxv")
         XCTAssertTrue(app.staticTexts["catalogNoMatch"].waitForExistence(timeout: 2))
+        XCTAssertTrue(note.isHittable, "while searching, the note follows the results")
     }
 
     /// PRD 12: VoiceOver reads a card face as "<card name>, <network>".

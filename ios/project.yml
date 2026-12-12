@@ -17,11 +17,12 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     TARGETED_DEVICE_FAMILY: "1"
-    # Free Apple ID signing. The team ID comes from the gitignored
-    # Local.xcconfig (see Signing.xcconfig); never put it in this file.
+    # Automatic signing with a paid Apple Developer team. The team ID
+    # comes from the gitignored Local.xcconfig (see Signing.xcconfig); never
+    # put it in this file, the repo is public.
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "2"
+    CURRENT_PROJECT_VERSION: "3"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 packages:
   BestCardEngine:
@@ -47,8 +48,11 @@ targets:
     entitlements:
       path: App/BestCardPicker.entitlements
       properties:
+        # Shared with the widget: cards, saved places, last answer.
         com.apple.security.application-groups:
           - group.com.davidxie.bestcardpicker
+        # Arrival alerts break through Focus (needs a paid team).
+        com.apple.developer.usernotifications.time-sensitive: true
     info:
       path: App/Info.plist
       properties:
@@ -61,8 +65,9 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSLocationWhenInUseUsageDescription: "Finds the store you're in so it can name the best card. MapKit lookups send your location to Apple; turn on Offline mode to stop them."
-        NSLocationAlwaysAndWhenInUseUsageDescription: "Shows where you are on the map right away, and tells you which card to use when you arrive at a saved store, even with the app closed. MapKit lookups send your location to Apple; turn on Offline mode to stop them."
+        # Only Saved place alerts ask for Always; everything else uses While Using.
+        NSLocationWhenInUseUsageDescription: "Finds the store you're in and the places near you, and shows where you are on the map, so it can name the best card. Apple Maps lookups send your location to Apple; turn on Offline mode to stop them."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Used only for arrival alerts at stores you saved: when you get there, it tells you which card to use, even with the app closed. Apple Maps lookups send your location to Apple; turn on Offline mode to stop them."
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleURLTypes:
           - CFBundleURLName: com.davidxie.bestcardpicker
@@ -73,6 +78,9 @@ targets:
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.json]
         ITSAppUsesNonExemptEncryption: false
+        # No UIBackgroundModes location: CLMonitor relaunches the app for a
+        # saved place without it, and declaring it without continuous
+        # background location use gets apps rejected (App Review 2.5.4).
     settings:
       base:
         # iPhone only. XcodeGen's iOS target preset says "1,2" (iPhone and iPad) and

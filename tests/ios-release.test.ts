@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // Checks on the iPhone project that matter at upload time and can't be caught
@@ -33,5 +33,39 @@ describe('iPhone release config', () => {
     }
     const pbxproj = read('BestCardPicker.xcodeproj/project.pbxproj');
     expect(pbxproj.match(/\/\* PrivacyInfo\.xcprivacy in Resources \*\/ = \{isa = PBXBuildFile/g)).toHaveLength(2);
+  });
+});
+
+describe('iPhone App Review rules', () => {
+  it('declares no background location mode (2.5.4): CLMonitor relaunches the app without it', () => {
+    expect(read('App/Info.plist')).not.toContain('<key>UIBackgroundModes</key>');
+    expect(read('project.yml')).not.toMatch(/^\s*UIBackgroundModes:/m);
+  });
+
+  it('asks for "Always" location only for saved place alerts (5.1.1, 5.1.5)', () => {
+    // The request itself, the Saved place alerts switch, and the monitor's
+    // Always session, which it holds only while alerts are on.
+    const asksForAlways = /requestAlways\(\)|requestAlwaysAuthorization\(\)|authorization: \.always/;
+    const files = readdirSync(new URL('../ios/App/', import.meta.url), { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.swift') && asksForAlways.test(read(`App/${f}`)))
+      .sort();
+    expect(files).toEqual(['Location/LocationService.swift', 'Location/PlaceMonitor.swift', 'Views/SavedPlacesView.swift']);
+  });
+
+  it('gives the Time Sensitive arrival alerts their entitlement, in the app only', () => {
+    expect(read('App/Notifications.swift')).toContain('content.interruptionLevel = .timeSensitive');
+    expect(read('App/BestCardPicker.entitlements')).toMatch(
+      /<key>com\.apple\.developer\.usernotifications\.time-sensitive<\/key>\s*<true\/>/,
+    );
+    expect(read('Widget/BestCardWidget.entitlements')).not.toContain('time-sensitive');
+  });
+
+  it('says in both location prompts that Apple Maps sends your location to Apple', () => {
+    const plist = read('App/Info.plist');
+    for (const key of ['NSLocationWhenInUseUsageDescription', 'NSLocationAlwaysAndWhenInUseUsageDescription']) {
+      const prompt = plistString(plist, key);
+      expect(prompt, key).toContain('Apple Maps lookups send your location to Apple; turn on Offline mode to stop them.');
+      expect(prompt, key).not.toContain('MapKit');   // the framework name, not a word people know
+    }
   });
 });

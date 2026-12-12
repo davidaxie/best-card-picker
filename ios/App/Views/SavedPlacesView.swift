@@ -1,5 +1,6 @@
 import CoreLocation
 import SwiftUI
+import UserNotifications
 import BestCardEngine
 import CardPickerCore
 
@@ -34,13 +35,18 @@ struct SavedPlacesSection: View {
                         Text(model.data.noAnswerText(at: place.name)).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
+                // One element for UI tests to find; VoiceOver still reads each line.
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("saved-\(place.name)")
                 .swipeActions {
                     Button("Delete", role: .destructive) {
                         model.update { $0.savedPlaces.removeAll { $0.id == place.id } }
                     }
-                    Button("Test alert") { Task { await PlaceArrival.handle(placeId: place.id.uuidString) } }
-                        .tint(.blue)
+                    // With alerts off an arrival posts nothing, so there is nothing to test.
+                    if model.data.savedPlaceAlerts {
+                        Button("Test alert") { Task { await PlaceArrival.handle(placeId: place.id.uuidString) } }
+                            .tint(.blue)
+                    }
                 }
             }
         } header: {
@@ -49,6 +55,8 @@ struct SavedPlacesSection: View {
             Text("Alerts use \"Always\" location and Background App Refresh. iOS monitors at most 20 places.")
         }
         .task(id: "\(model.data.savedPlaces.map(\.id))-\(model.data.savedPlaceAlerts)") {
+            // The change's sync is queued from a Task of its own; give it time
+            // to get in line. The read then waits for it to finish.
             try? await Task.sleep(for: .milliseconds(300))
             monitored = await PlaceMonitor.shared.monitoredIdentifiers()
         }
@@ -57,29 +65,77 @@ struct SavedPlacesSection: View {
 
 struct AlertsToggle: View {
     @Environment(AppModel.self) private var model
-    @State private var note: String?
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
+    /// Read when the switch appears and each time the app comes back to the
+    /// front, for example from the Settings app. Nil until then.
+    @State private var notifications: UNAuthorizationStatus?
 
     var body: some View {
+        let alertsOn = model.data.savedPlaceAlerts
         VStack(alignment: .leading) {
             Toggle("Saved place alerts", isOn: Binding(
                 get: { model.data.savedPlaceAlerts },
                 set: { on in Task { await set(on) } }))
             .accessibilityIdentifier("alertsToggle")
-            if let note { Text(note).font(.footnote).foregroundStyle(.orange) }
+            if let fix = LocationAccess.alertsFix(LocationService.shared.status, alertsOn: alertsOn) {
+                if fix == .restricted {
+                    Text("Location is restricted on this iPhone, for example by Screen Time, so arrival alerts can't work.")
+                        .font(.footnote).foregroundStyle(.orange)
+                } else {
+                    note("Arrival alerts need \"Always\" location to work while Card Picker is closed.",
+                         button: fix == .ask ? "Allow location" : "Open Settings", id: "alertsLocationFix") {
+                        apply(fix, settings: UIApplication.openSettingsURLString) { await LocationService.shared.requestAlways() }
+                    }
+                }
+            }
+            if let notifications, let fix = LocationAccess.notificationsFix(notifications, alertsOn: alertsOn) {
+                note("Notifications are off for Card Picker, so arrival alerts can't show.",
+                     button: fix == .ask ? "Allow notifications" : "Notification Settings", id: "alertsNotificationsFix") {
+                    apply(fix, settings: UIApplication.openNotificationSettingsURLString) { await requestNotifications() }
+                }
+            }
+        }
+        .task(id: scenePhase) {
+            if scenePhase == .active { notifications = await Notifications.authorizationStatus() }
         }
     }
 
+    /// One thing that stops arrival alerts, and the button that fixes it.
+    @ViewBuilder
+    private func note(_ text: LocalizedStringKey, button: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {
+        Text(text).font(.footnote).foregroundStyle(.orange)
+        Button(button, action: action)
+            .font(.footnote.weight(.semibold))
+            .buttonStyle(.borderless)   // only the button, not the whole row with the switch
+            .accessibilityIdentifier(id)
+    }
+
+    /// Turning alerts on is when the app asks for "Always": arrival alerts are
+    /// the one feature that needs location while the app is closed.
     private func set(_ on: Bool) async {
         if on {
-            // Asks for Always if the Map tab hasn't already.
-            let status = await LocationService.shared.requestAlways()
-            await Notifications.requestAuthorization()
-            note = status == .authorizedAlways ? nil
-                : "Location is \"While Using\", so alerts only work while the app is open. Change it to Always in Settings > Card Picker > Location."
-        } else {
-            note = nil
+            await requestNotifications()
+            await LocationService.shared.requestAlways()
         }
         model.update { $0.savedPlaceAlerts = on }
+    }
+
+    /// iOS asks only the first time; either way, read the answer.
+    private func requestNotifications() async {
+        await Notifications.requestAuthorization()
+        notifications = await Notifications.authorizationStatus()
+    }
+
+    private func apply(_ fix: LocationAccess.AlertsFix, settings: String, ask: @escaping @MainActor () async -> Void) {
+        switch fix {
+        case .ask:
+            Task { await ask() }
+        case .openSettings:
+            if let url = URL(string: settings) { openURL(url) }
+        case .restricted:
+            break   // no button: nothing in the app's Settings page changes it
+        }
     }
 }
 

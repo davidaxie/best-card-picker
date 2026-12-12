@@ -7,13 +7,15 @@ struct GridView: View {
     @Environment(AppModel.self) private var model
     @State private var selected: GridTile?
     @State private var foreign = false
-    /// Tap-to-render time, shown only under UI tests to check the PRD's 200 ms.
+    /// Tap-to-render time, shown only when a UI test launches with
+    /// -measureLatency to check the PRD's 200 ms, so it stays out of the
+    /// App Store screenshots.
     @State private var tapTime: ContinuousClock.Instant?
     @State private var latencyMs: Int?
     /// Store-name search over the bundled brand list (no location needed).
     @State private var query = ""
     @State private var store: BrandIndex.Hit?
-    private let measuring = ProcessInfo.processInfo.arguments.contains("-uiTesting")
+    private let measuring = ProcessInfo.processInfo.arguments.contains("-measureLatency")
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
