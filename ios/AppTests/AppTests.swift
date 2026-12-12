@@ -463,12 +463,6 @@ final class AppTests: XCTestCase {
     func testAboutLinks() {
         XCTAssertEqual(AppLinks.privacyPolicy.absoluteString, "https://davidaxie.github.io/apps/best-card-picker/privacy/")
         XCTAssertEqual(AppLinks.support.absoluteString, "https://davidaxie.github.io/apps/best-card-picker/support/")
-        // The support address is added once it exists; until then About shows no email row.
-        if let email = AppLinks.supportEmail {
-            XCTAssertTrue(email.contains("@") && !email.contains("SUPPORT_CONTACT"), email)
-            XCTAssertEqual(AppLinks.supportMail?.absoluteString, "mailto:\(email)")
-        } else {
-            XCTAssertNil(AppLinks.supportMail)
-        }
+        XCTAssertEqual(AppLinks.supportMail.absoluteString, "mailto:daxxct@gmail.com")
     }
 }

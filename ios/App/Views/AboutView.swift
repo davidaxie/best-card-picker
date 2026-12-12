@@ -1,15 +1,14 @@
 import SwiftUI
 import CardPickerCore
 
-/// The privacy policy and support pages, kept in one place so they can move
-/// with a one-line change.
+/// The privacy policy, the support page and the support address, kept in one
+/// place so they can move with a one-line change.
 enum AppLinks {
     static let privacyPolicy = URL(string: "https://davidaxie.github.io/apps/best-card-picker/privacy/")!
     static let support = URL(string: "https://davidaxie.github.io/apps/best-card-picker/support/")!
-    /// The support address both apps share, set once it exists. While nil,
-    /// About shows no email row; the support page has the address.
-    static let supportEmail: String? = nil
-    static var supportMail: URL? { supportEmail.flatMap { URL(string: "mailto:\($0)") } }
+    /// The support address both apps share; the support page shows it too.
+    static let supportEmail = "daxxct@gmail.com"
+    static let supportMail = URL(string: "mailto:\(supportEmail)")!
 }
 
 /// The app's name, version and build, from Info.plist.
@@ -53,10 +52,8 @@ struct AboutView: View {
                     .accessibilityIdentifier("privacyPolicyLink")
                 Link(destination: AppLinks.support) { Label("Support", systemImage: "questionmark.circle") }
                     .accessibilityIdentifier("supportLink")
-                if let mail = AppLinks.supportMail {
-                    Link(destination: mail) { Label("Email support", systemImage: "envelope") }
-                        .accessibilityIdentifier("supportEmailLink")
-                }
+                Link(destination: AppLinks.supportMail) { Label("Email support", systemImage: "envelope") }
+                    .accessibilityIdentifier("supportEmailLink")
             } footer: {
                 Text("No account, no tracking. Your cards stay on this iPhone unless you export them. Only Apple Maps goes online, and Offline mode turns it off.")
             }

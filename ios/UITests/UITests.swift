@@ -226,6 +226,7 @@ final class CardPickerUITests: XCTestCase {
         XCTAssertTrue(text(containing: "Check with your issuer before relying on them", in: app).exists)
         XCTAssertEqual(element("privacyPolicyLink", in: app).label, "Privacy policy")
         XCTAssertEqual(element("supportLink", in: app).label, "Support")
+        XCTAssertEqual(element("supportEmailLink", in: app).label, "Email support")
         let license = text(containing: "Redistributions in binary form must reproduce the above copyright notice", in: app)
         XCTAssertTrue(scrollTo(license, in: app))
         XCTAssertTrue(text(containing: "name-suggestion-index contributors", in: app).exists)

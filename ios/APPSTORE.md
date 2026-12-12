@@ -79,15 +79,13 @@ browser, and the six screenshots are at hand (section 3).
 
 ### Pages
 
-5. The public repo `davidaxie/apps` exists with GitHub Pages turned on (it waits for David's yes),
-   and these two pages load in a browser with the same facts as `PRIVACY.md` and `SUPPORT.md`:
+5. The public repo `davidaxie/apps` has GitHub Pages turned on (live since 2026-12-12), and these
+   two pages load in a browser with the same facts as `PRIVACY.md` and `SUPPORT.md`:
    - https://davidaxie.github.io/apps/best-card-picker/privacy/
    - https://davidaxie.github.io/apps/best-card-picker/support/
 
-   Until then, the GitHub copies work as a stopgap:
-   https://github.com/davidaxie/best-card-picker/blob/main/PRIVACY.md and
-   https://github.com/davidaxie/best-card-picker/blob/main/SUPPORT.md. When either file changes,
-   update the hosted page in the same week and keep the effective date in step.
+   When `PRIVACY.md` or `SUPPORT.md` changes, update the hosted page in the same week and keep the
+   effective date in step.
 
 ### Device test (real iPhone, fresh install)
 
@@ -219,8 +217,7 @@ Privacy Policy URL:
 https://davidaxie.github.io/apps/best-card-picker/privacy/
 ```
 
-Live once David approves creating the public `davidaxie/apps` repo and Pages is turned on. Until
-then use https://github.com/davidaxie/best-card-picker/blob/main/PRIVACY.md.
+Live since 2026-12-12 (`davidaxie/apps` on GitHub Pages).
 
 Data collection: "Do you or your third-party partners collect data from this app?" **No, we do not
 collect data from this app.** The label then reads **Data Not Collected**. Why:
@@ -295,8 +292,7 @@ Keywords [100], 99 characters, comma separated, no spaces, no app names or trade
 rewards,points,miles,cashback,cash,bonus,category,optimizer,grocery,gas,dining,travel,nearby,widget
 ```
 
-Support URL (live once `davidaxie/apps` is public with Pages on; until then
-https://github.com/davidaxie/best-card-picker/blob/main/SUPPORT.md):
+Support URL (live since 2026-12-12):
 
 ```
 https://davidaxie.github.io/apps/best-card-picker/support/
@@ -383,11 +379,11 @@ Keep these rules when you change the tests:
 - App Privacy answers: Data Not Collected, no tracking.
 - EU trader status, if App Store Connect asks.
 - Copyright line: the legal name on the developer account.
-- Support contact (decided 2026-12-11): a new app-support Gmail address that David creates, shared
-  with his other app, for guideline 1.5. The hosted support and privacy pages show it (written as
-  `SUPPORT_CONTACT` in the Pages repo until it exists), with GitHub Issues as a second option. Once
-  the address exists, also set `AppLinks.supportEmail` in `ios/App/Views/AboutView.swift` before
-  archiving, so About shows an Email support row; while it is nil, About shows none.
+- Support contact (decided 2026-12-11, address chosen 2026-12-12): an app-support Gmail address
+  shared with David's other app, for guideline 1.5. The hosted support and privacy pages show it,
+  with GitHub Issues as a second option. `AppLinks.supportEmail` in
+  `ios/App/Views/AboutView.swift` has it too, so About shows an Email support row from build 4 on;
+  build 3 has no row.
 - Finance category: App Review is strict with finance apps from individual developers (guideline
   5.1.1(ix)) when they offer banking or lending. This app does neither, and the review notes say so.
   If Review still objects, Utilities as primary is the fallback.
