@@ -334,5 +334,6 @@ For the capture:
 - Finance category: App Review is strict with finance apps from individual developers (guideline
   5.1.1(ix)) when they offer banking or lending. This app does neither, and the review notes say so.
   If Review still objects, Utilities as primary is the fallback.
-- Settings > About links to `PRIVACY.md` and `SUPPORT.md` on GitHub. Once the Pages site is live,
-  decide whether the next build should link the hosted pages instead.
+- Settings > About links to the hosted pages (`AppLinks` in `ios/App/Views/AboutView.swift`). The
+  Pages site must be live before any build goes to external testers or App Review, or both links
+  open a 404. If the repo name changes, update `AppLinks` and its test in `AppTests.swift`.
