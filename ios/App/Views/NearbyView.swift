@@ -10,7 +10,6 @@ import CardPickerCore
 /// and their arrival alerts live at the bottom of the same list.
 struct NearbyView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var places: [NearbySearch.Place] = []
     @State private var status: String?
@@ -21,7 +20,6 @@ struct NearbyView: View {
     @State private var pinned: String?
     @State private var searchedCenter: CLLocationCoordinate2D?
     @State private var visibleCenter: CLLocationCoordinate2D?
-    @State private var locationStatus = LocationService.shared.status
     @State private var adding = false
 
     var body: some View {
@@ -39,8 +37,8 @@ struct NearbyView: View {
                 }
                 List {
                     if !model.data.offlineMode {
-                        if locationStatus != .authorizedAlways {
-                            Section { AlwaysLocationBanner(status: locationStatus) }
+                        if LocationAccess.mapNeedsSettings(LocationService.shared.status) {
+                            Section { LocationOffBanner() }
                         }
                         if let status {
                             Section { Text(status).foregroundStyle(.secondary) }
@@ -72,18 +70,10 @@ struct NearbyView: View {
                         .accessibilityIdentifier("addPlaceHere")
                 }
             }
-            .task(id: model.data.offlineMode) {
-                guard !model.data.offlineMode else { places = []; return }
-                await LocationService.shared.requestWhenInUse()
-                locationStatus = LocationService.shared.status
-                // Ask once for Always on top (the user wanted it for this tab
-                // as well as alerts), in parallel with the first lookup.
-                async let upgraded: Void = askForAlwaysOnce()
+            .task(id: [model.data.offlineMode, LocationAccess.mapNeedsSettings(LocationService.shared.status)]) {
+                // The first lookup asks for "While Using" if it hasn't been
+                // asked. It runs again when location is turned back on in Settings.
                 await refresh()
-                await upgraded
-            }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { locationStatus = LocationService.shared.status }
             }
             .onChange(of: pinned) { _, key in
                 if let key, let place = places.first(where: { $0.key == key }) { open(place) }
@@ -195,19 +185,11 @@ struct NearbyView: View {
             searchedCenter = loc.coordinate
             visibleCenter = loc.coordinate
             status = places.isEmpty ? "No stores found here. Drag the map and tap Search this area." : nil
+        } catch LocationService.LocationError.notAuthorized {
+            status = nil   // LocationOffBanner says so
         } catch {
             status = error.localizedDescription
         }
-        locationStatus = LocationService.shared.status
-    }
-
-    private func askForAlwaysOnce() async {
-        let key = "askedAlwaysFromMap"
-        guard LocationService.shared.status == .authorizedWhenInUse,
-              !UserDefaults.standard.bool(forKey: key) else { return }
-        UserDefaults.standard.set(true, forKey: key)
-        await LocationService.shared.requestAlways()
-        locationStatus = LocationService.shared.status
     }
 
     static func symbol(_ category: String) -> String {
@@ -215,21 +197,18 @@ struct NearbyView: View {
     }
 }
 
-/// Shown until location is "Always": iOS only offers the switch in Settings
-/// after the first prompt.
-struct AlwaysLocationBanner: View {
-    let status: CLAuthorizationStatus
+/// Shown only when location is off for the app: iOS asks once, so after a
+/// "Don't Allow" only the Settings app can turn it back on.
+struct LocationOffBanner: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(status == .denied || status == .restricted
-                 ? "Location is off for Card Picker."
-                 : "Location is set to While Using.")
+            Text("Location is off for Card Picker.")
                 .font(.subheadline.weight(.semibold))
-            Text("Set it to Always so the map finds you right away and saved place alerts work with the app closed.")
+            Text("Turn it on in Settings to see the stores around you, or drag the map and tap Search this area.")
                 .font(.footnote).foregroundStyle(.secondary)
-            Button("Open Settings > Location") {
+            Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
             .font(.footnote.weight(.semibold))

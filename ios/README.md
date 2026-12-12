@@ -102,18 +102,28 @@ To install on someone else's iPhone, use TestFlight: see
   only, so "Kings BBQ" is not the Kings supermarket), the MapKit category
   (PRD table), then general (the app asks once and remembers). The reason line
   says "Likely" because the category is a guess.
-- **Location**: the Map tab asks for While Using, then once for Always (David
-  chose this on 2026-11-19; PRD privacy rule 6 says the same). Until it
-  is Always, the tab shows a button to the app's Location settings.
+- **Location**: the Map tab, nearby lookups, "Which card here?" and Siri ask
+  only for While Using. Always is asked only when you turn on Saved place
+  alerts, the one feature that needs location with the app closed (App
+  Review guidelines 5.1.1 and 5.1.5). The Map tab shows a button to the app's
+  Settings page only when location is off; While Using is enough for it.
+  `LocationAccess` in `LocationService.swift` decides which note shows, and
+  `AppTests` covers every case.
 - **Saved places** (max 20, iOS's limit, listed under the map): each place is
   a 100 m `CLMonitor.CircularGeographicCondition`. On entry the app posts a
-  notification such as "Trader Joe's: use Amex Gold (4x)". Alerts need
-  Always location; the Saved place alerts switch asks for it if needed. The
-  alert shows as a banner even while the app is open. With Saved place alerts
-  on, swipe a saved place left and tap Test alert to see the same notification
-  without walking there. The
-  iOS 27.2 simulator can't trigger real arrivals (its `CLMonitor` fails to
-  load stored conditions), so check arrivals on an iPhone.
+  notification such as "Trader Joe's: use Amex Gold (4x)". Turning on Saved
+  place alerts asks for notifications, then for Always location. If alerts are
+  on without Always, the section says alerts need Always, with an **Open
+  Settings** button: iOS shows the Always prompt only once, but the app's
+  Location setting in Settings offers Always. (If location was never asked
+  for, for example after Reset Location & Privacy, the button asks instead.)
+  Alerts are Time Sensitive, so they can show during a Focus, and they show as
+  a banner even while the app is open. The app declares no background location
+  mode: `CLMonitor` relaunches it for an arrival without one. With Saved place
+  alerts on, swipe a saved place left and tap Test alert to see the same
+  notification without walking there. The iOS 27.2 simulator can't trigger
+  real arrivals (its `CLMonitor` fails to load stored conditions), so check
+  arrivals on an iPhone.
 - **"Which card here?"**: checks for a saved place within 100 m, then the
   nearest MapKit place within 100 m (skipped in Offline mode). Siri, Shortcuts
   and the Action button all use the same answer. In Siri, say "Which card here

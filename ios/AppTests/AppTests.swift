@@ -122,6 +122,22 @@ final class AppTests: XCTestCase {
         }
     }
 
+    /// App Review 5.1.1 and 5.1.5: only saved place alerts need "Always". The
+    /// Map tab sends you to Settings only when location is off; Saved places
+    /// shows a note only while alerts are on without "Always".
+    func testOnlySavedPlaceAlertsNeedAlways() {
+        let all: [CLAuthorizationStatus] = [.notDetermined, .restricted, .denied, .authorizedWhenInUse, .authorizedAlways]
+        XCTAssertEqual(all.filter(LocationAccess.mapNeedsSettings), [.restricted, .denied])
+        for status in all {
+            XCTAssertNil(LocationAccess.alertsFix(status, alertsOn: false), "status \(status.rawValue)")
+        }
+        XCTAssertEqual(LocationAccess.alertsFix(.notDetermined, alertsOn: true), .ask)
+        XCTAssertEqual(LocationAccess.alertsFix(.restricted, alertsOn: true), .openSettings)
+        XCTAssertEqual(LocationAccess.alertsFix(.denied, alertsOn: true), .openSettings)
+        XCTAssertEqual(LocationAccess.alertsFix(.authorizedWhenInUse, alertsOn: true), .openSettings)
+        XCTAssertNil(LocationAccess.alertsFix(.authorizedAlways, alertsOn: true))
+    }
+
     func testImportKeepsCapsForRemainingCards() throws {
         let m = fixtureModel()
         m.update { $0.setCap(cardId: "amex-gold", category: "restaurant", reached: true) }

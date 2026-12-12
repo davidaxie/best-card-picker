@@ -57,7 +57,7 @@ struct SavedPlacesSection: View {
 
 struct AlertsToggle: View {
     @Environment(AppModel.self) private var model
-    @State private var note: String?
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -65,21 +65,34 @@ struct AlertsToggle: View {
                 get: { model.data.savedPlaceAlerts },
                 set: { on in Task { await set(on) } }))
             .accessibilityIdentifier("alertsToggle")
-            if let note { Text(note).font(.footnote).foregroundStyle(.orange) }
+            if let fix = LocationAccess.alertsFix(LocationService.shared.status, alertsOn: model.data.savedPlaceAlerts) {
+                Text("Arrival alerts need \"Always\" location to work while Card Picker is closed.")
+                    .font(.footnote).foregroundStyle(.orange)
+                Button(fix == .ask ? "Allow location" : "Open Settings") { apply(fix) }
+                    .font(.footnote.weight(.semibold))
+                    .buttonStyle(.borderless)   // only the button, not the whole row with the switch
+                    .accessibilityIdentifier("alertsLocationFix")
+            }
         }
     }
 
+    /// Turning alerts on is when the app asks for "Always": arrival alerts are
+    /// the one feature that needs location while the app is closed.
     private func set(_ on: Bool) async {
         if on {
-            // Asks for Always if the Map tab hasn't already.
-            let status = await LocationService.shared.requestAlways()
             await Notifications.requestAuthorization()
-            note = status == .authorizedAlways ? nil
-                : "Location is \"While Using\", so alerts only work while the app is open. Change it to Always in Settings > Card Picker > Location."
-        } else {
-            note = nil
+            await LocationService.shared.requestAlways()
         }
         model.update { $0.savedPlaceAlerts = on }
+    }
+
+    private func apply(_ fix: LocationAccess.AlertsFix) {
+        switch fix {
+        case .ask:
+            Task { await LocationService.shared.requestAlways() }
+        case .openSettings:
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        }
     }
 }
 

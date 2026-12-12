@@ -1,25 +1,30 @@
 import CoreLocation
 import Foundation
+import Observation
 
-/// Core Location access. "While Using" first; "Always" is asked once from the
-/// Map tab (David's call, 2026-11-19, now PRD privacy rule 6) and again when
-/// saved place alerts are turned on.
+/// Core Location access. The map, nearby lookups, "Which card here?" and Siri
+/// ask for "While Using" only. "Always" is asked only when saved place alerts
+/// are turned on: arrival alerts are the one feature that needs location while
+/// the app is closed (App Review guidelines 5.1.1 and 5.1.5).
 @MainActor
+@Observable
 final class LocationService: NSObject, CLLocationManagerDelegate {
     static let shared = LocationService()
 
     private let manager = CLLocationManager()
-    private var authWaiters: [CheckedContinuation<CLAuthorizationStatus, Never>] = []
+    @ObservationIgnored private var authWaiters: [CheckedContinuation<CLAuthorizationStatus, Never>] = []
+    /// Kept up to date by the delegate, so views change when the user answers
+    /// a prompt or changes the setting in the Settings app.
+    private(set) var status: CLAuthorizationStatus = .notDetermined
 
     override init() {
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
+        status = manager.authorizationStatus
     }
 
-    var status: CLAuthorizationStatus { manager.authorizationStatus }
     var canLocate: Bool { status == .authorizedWhenInUse || status == .authorizedAlways }
-    var hasAlways: Bool { status == .authorizedAlways }
 
     @discardableResult
     func requestWhenInUse() async -> CLAuthorizationStatus {
@@ -30,25 +35,19 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    /// Called from the Map tab (once) and the "Saved place alerts" switch.
-    @discardableResult
-    func requestAlways() async -> CLAuthorizationStatus {
+    /// Only for saved place alerts. After its one prompt iOS ignores the
+    /// request, so this doesn't wait for an answer: `status` changes if the
+    /// user says yes.
+    func requestAlways() async {
         if status == .notDetermined { await requestWhenInUse() }
-        guard status == .authorizedWhenInUse else { return status }
-        return await withCheckedContinuation { c in
-            authWaiters.append(c)
-            manager.requestAlwaysAuthorization()
-            // iOS may not show the prompt (already declined once); stop waiting.
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(15))
-                self.resumeWaiters(self.status)
-            }
-        }
+        guard status == .authorizedWhenInUse else { return }
+        manager.requestAlwaysAuthorization()
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let s = manager.authorizationStatus
         Task { @MainActor in
+            self.status = s
             if s != .notDetermined { self.resumeWaiters(s) }
         }
     }
@@ -90,5 +89,29 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
             if let first = try await group.next(), let loc = first { return loc }
             throw LocationError.timedOut
         }
+    }
+}
+
+/// Which location note a screen shows. Only saved place alerts need "Always",
+/// so "While Using" never gets a note on the Map tab.
+enum LocationAccess {
+    /// What gets saved place alerts working.
+    enum AlertsFix: Equatable {
+        /// Never asked, for example after Reset Location & Privacy: ask now.
+        case ask
+        /// "While Using" or off. iOS asks for "Always" only once, but the
+        /// app's Location setting in the Settings app offers it.
+        case openSettings
+    }
+
+    /// The Map tab sends you to Settings only when it can't find you at all.
+    static func mapNeedsSettings(_ status: CLAuthorizationStatus) -> Bool {
+        status == .denied || status == .restricted
+    }
+
+    /// Saved place alerts are on, but iOS won't run them with the app closed.
+    static func alertsFix(_ status: CLAuthorizationStatus, alertsOn: Bool) -> AlertsFix? {
+        guard alertsOn, status != .authorizedAlways else { return nil }
+        return status == .notDetermined ? .ask : .openSettings
     }
 }
