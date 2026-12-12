@@ -6,6 +6,8 @@ Nov 18, 2026 · David
 
 Build two private, local-only tools that tell David which of his six credit cards earns the most on a purchase: a Chrome extension for online checkout and an iPhone app for in-store purchases. Both read the same card rules file and run the same scoring logic, so they always give the same answer.
 
+**App Store (Dec 11, 2026):** David decided to publish the iPhone app on the App Store as "Best Card Picker" (free, United States only). The Chrome extension stays unpublished. The notes dated 2026-12-11 below record what changed; the release steps and store listing are in `ios/APPSTORE.md`.
+
 **Build order change (Nov 18, 2026):** David asked for both tools to be built at the same time in parallel sessions. The extension session owns the shared data files and the TypeScript engine; the iPhone session owns `ios/` and ports the engine to Swift. See "Parallel build plan" at the bottom.
 
 **Problem.** David holds six rewards cards with overlapping bonus categories, so picking the best one means remembering about 20 rules. Existing apps (Kudos, CardPointers, MaxRewards) solve this, but they require sending browsing data, location, or bank logins to a company.
@@ -24,8 +26,11 @@ Build two private, local-only tools that tell David which of his six credit card
 - Activating Amex or Chase Offers.
 - Switching the Apple Pay default card. iOS has no public API for it.
 - Publishing to the Chrome Web Store or the App Store. Both tools are installed for personal use only.
+  - **Changed 2026-12-11 (David):** the iPhone app is published on the App Store. Publishing the Chrome extension is still a non-goal; it stays installed by hand for personal use.
 
 **User.** One person: David. These are personal tools, not a product.
+
+**User, from 2026-12-11:** the iPhone app is for anyone in the US who holds US personal credit cards and wants the same private, on-device answer. The same rules hold for every user: no accounts, no servers, no analytics, nothing sent to the developer. The Chrome extension is still David's personal tool.
 
 ## Shared card rules engine
 
@@ -197,6 +202,7 @@ A SwiftUI app that tells David which card to tap in a store, three ways: a one-t
 
 1. **Engine.** A Swift port of the TypeScript engine, reading the same cards.json schema and passing the same golden tests.
 2. **Location.** Core Location with precise location. The Map tab asks for "While Using", then once for "Always" (David's choice on 2026-11-19, replacing the earlier alerts-only rule). Turning on saved place alerts asks for "Always" if it is still missing.
+   - **Changed 2026-12-11 (David):** the Map tab and every lookup ask only for "While Using". "Always" is asked only when saved place alerts are turned on, because arrival alerts must work with the app closed. This reverses the 2026-11-19 choice for the public App Store app. Arrival alerts are Time Sensitive notifications; the app has no `UIBackgroundModes` location.
 3. **Place category.** An MKLocalPointsOfInterestRequest within about 100 m, mapped to engine categories (table below). Brand names in merchants.json win over the MapKit category, for example Costco, Walmart, Target, Trader Joe's and Whole Foods.
 4. **Saved places.** The user saves a place from the nearby list (name, coordinates, category). Each becomes a CLMonitor circular condition of about 100 m. On entry, the app posts a local notification with the best card.
 5. **Widget and intents.** A WidgetKit lock screen widget, plus an App Intent "Which card here?" that works from Siri, Shortcuts, the Action button and Control Center.
@@ -227,6 +233,7 @@ A SwiftUI app that tells David which card to tap in a store, three ways: a one-t
 - Targets: the app, a widget extension, and App Intents in the app target.
 - Storage: one JSON file in the app's Documents folder with complete file protection. No iCloud or CloudKit in v1.
 - Install from Xcode on the Mac. With a free Apple ID the app stops working after 7 days and must be reinstalled; the $99 a year Apple Developer Program extends that to a year.
+  - **Added 2026-12-11:** builds go out through TestFlight (`ios/TESTFLIGHT.md`) and the App Store (`ios/APPSTORE.md`).
 - Moving rules between devices: export cards.json from the extension, AirDrop it to the iPhone, and open it in the app through the share sheet or a file importer.
 
 ### Acceptance criteria
@@ -250,6 +257,7 @@ The whole point is that no company sees David's data, so these rules beat conven
 4. **No analytics, crash reporting or ad SDKs, and no third-party runtime packages.** Build tools (Vite, TypeScript, test runners) are fine because they do not ship in the app.
 5. **Read pages, never forms.** The content script looks at the URL, page structure and prices. It never reads what is typed into inputs and never touches payment iframes.
 6. **Smallest permissions.** The extension starts with storage and activeTab; site-wide access is an opt-in switch. The iPhone app asks for "Always" location once, from the Map tab (David's choice on 2026-11-19), and again only if saved place alerts are turned on without it.
+   - **Changed 2026-12-11 (David):** the iPhone app asks for "While Using" for the Map tab and lookups, and asks for "Always" only when saved place alerts are turned on. Opening the Map tab never asks for "Always".
 7. **Local history only.** Per-site category choices and cap toggles stay in local storage. A "Clear all data" button wipes them.
 8. **Code is public, data stays private.** On Nov 18, 2026 David chose to publish the code as a public GitHub repo (github.com/davidaxie/best-card-picker). Commit no personal data: the default cards.json holds card names and public earn rates only. Never commit exported cards.json files, per-site history, saved places, last-four digits, signing team IDs or provisioning profiles.
 

@@ -1,9 +1,13 @@
 # Share the iPhone app through TestFlight
 
-Steps for the day Apple approves the paid Apple Developer Program membership.
-Do them on the Mac that has Xcode. Nothing here can be done with a free
-Personal Team. Never commit a team ID, an Apple Account email or a tester's
-email: this repo is public.
+Steps for signing, uploading and testing builds with the paid Apple Developer
+Program membership. Do them on the Mac that has Xcode. Nothing here can be done
+with a free Personal Team. Never commit a team ID, an Apple Account email or a
+tester's email: this repo is public.
+
+The app goes to the public App Store too (David's decision, 2026-12-11). For
+the store listing, App Privacy answers and "Submit for Review", see
+[APPSTORE.md](APPSTORE.md).
 
 ## 0. Before you start
 
@@ -16,7 +20,12 @@ email: this repo is public.
    agreement or banking.
 3. In Xcode > Settings > Accounts, sign in with the same Apple Account. The paid
    team appears next to the Personal Team.
-4. Get the code up to date:
+4. Get the code up to date. The uncommitted paid-team edits from 2026-11-19
+   are settled: the Time Sensitive notification entitlement and
+   `.timeSensitive` arrival alerts are in the repo, and `UIBackgroundModes`
+   location was dropped (saved place alerts don't need it). If `git status`
+   still shows those old edits in `ios/`, they are out of date and would block
+   the pull: set them aside with `git stash`, never commit them.
 
    ```sh
    cd ~/Desktop/Projects/best-card-picker
@@ -24,11 +33,7 @@ email: this repo is public.
    git pull
    ```
 
-   This Mac may still hold uncommitted paid-team edits from 2026-11-19
-   (time-sensitive notification entitlement, `UIBackgroundModes` location,
-   `.timeSensitive` alerts). Read them with `git diff ios/`. They were written
-   for exactly this day: put them on a branch, open a PR and merge it before
-   you archive, so the build matches the repo.
+   Archive only from a clean, up-to-date `main`.
 5. Run the pre-flight check (no Xcode needed, read-only):
 
    ```sh
@@ -80,7 +85,7 @@ App Store Connect > Apps > + > New App:
 | Field | Value |
 |---|---|
 | Platforms | iOS |
-| Name | Any name not already on the App Store, for example "Best Card Picker Private". Testers see it; the public never does unless you submit for App Store review. |
+| Name | `Best Card Picker`. It becomes the public App Store name, so see the name check in [APPSTORE.md](APPSTORE.md). If the record already exists under another name, change it in App Information. |
 | Primary language | English (U.S.) |
 | Bundle ID | `com.davidxie.bestcardpicker` (it shows up after step 1; if not, add it at developer.apple.com > Certificates, Identifiers & Profiles > Identifiers) |
 | SKU | `bestcardpicker-ios` (any unique text; only you see it) |
@@ -90,9 +95,10 @@ App Store Connect > Apps > + > New App:
 
 1. Build number: `CURRENT_PROJECT_VERSION` in `ios/project.yml`. Build 1
    was uploaded on 2026-12-09 and rejected (it was still marked as an iPad
-   app; the app is now iPhone only), so the first accepted upload is build 2.
-   Every later upload needs a higher number: bump it there,
-   run `cd ios && xcodegen generate`, and commit `project.yml` and
+   app; the app is now iPhone only). Build 2, in App Store Connect since
+   2026-12-09, predates the card catalog, so the next upload, and the one to
+   submit to the App Store, is build 3. Every upload needs a higher number:
+   bump it there, run `cd ios && xcodegen generate`, and commit `project.yml` and
    `BestCardPicker.xcodeproj`. Both `App/Info.plist` and `Widget/Info.plist`
    read `CFBundleVersion` from `$(CURRENT_PROJECT_VERSION)` and
    `CFBundleShortVersionString` from `$(MARKETING_VERSION)`, so the app and
@@ -124,10 +130,12 @@ Apple asks for an internal group before external testing.
 1. App Store Connect > your app > TestFlight > Internal Testing > + > name it
    "Me", add yourself, add the build.
 2. On your iPhone install TestFlight from the App Store, accept the invite and
-   install. Do the checks in `ios/README.md` once more on this build (Map tab,
-   Always location, a saved-place alert with the app closed, widget). Also
-   swipe a saved place left > Test alert with the app open: a banner should
-   appear.
+   install. Start from a fresh install and check the location flow: the Map
+   tab asks for While Using only, and turning on Saved place alerts (Map tab,
+   under Saved places) is the only thing that asks for Always. Then check a
+   saved-place alert with the app closed, the widget and Siri. Also swipe a
+   saved place left > Test alert with the app open: a banner should appear,
+   and it should still show with a Focus on (Time Sensitive).
 
 ## 5. Invite Dad (external group, needs TestFlight App Review)
 
@@ -137,17 +145,16 @@ Apple asks for an internal group before external testing.
    - Feedback Email: an address you read.
    - Beta App Review contact: your name, phone and email.
    - Sign-in required: off (there are no accounts).
-   - Review notes: "Location is used only on the device to find the store
-     you're in and to alert at saved places. To try it: Pick tab > tap a
-     category; Map tab > allow location > tap a pin. Offline mode in Settings
-     stops all MapKit lookups."
+   - Review notes: the App Review notes in [APPSTORE.md](APPSTORE.md) work
+     here too.
    - Privacy Policy URL, if it asks:
      https://github.com/davidaxie/best-card-picker/blob/main/PRIVACY.md (covers the
      extension and the app; `tests/privacy.test.ts` checks the rules it states).
+     Once the Pages site is live, use the hosted copy from APPSTORE.md instead.
 2. TestFlight > + next to External Testing > group name "Family" > Create.
 3. In that group: + next to Testers > Email > Dad's Apple Account email > Next.
-4. Add Builds > pick the build > What to Test: "First build. Add your own cards
-   in Settings > My cards." > Submit Review.
+4. Add Builds > pick the build > What to Test: "Add your cards in the Cards
+   tab. Try Saved place alerts on the Map tab." > Submit Review.
 5. The first build gets a full TestFlight App Review, usually within a day or
    two. Later builds of the same version may skip the full review. Apple
    emails you when it's approved, and the invite goes to Dad then.
@@ -157,10 +164,10 @@ Apple asks for an internal group before external testing.
 1. iOS 17 or later (the app's minimum).
 2. Install TestFlight from the App Store.
 3. Open the invite email on the iPhone > View in TestFlight > Accept > Install.
-4. Open Card Picker. The bundled cards are yours, so go to Settings > My cards
-   and turn off or edit the cards he doesn't have (or AirDrop him a
-   `cards.json` he can import). Allow location; choose Always if he wants
-   arrival alerts.
+4. Open Card Picker. It starts with no cards: go to Cards > Add a card and add
+   the cards he has (or AirDrop him a `cards.json` he can import). Allow
+   location While Using. For arrival alerts, turn on Saved place alerts on the
+   Map tab and choose Always when asked.
 
 ## Keep it working
 
