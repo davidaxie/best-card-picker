@@ -17,6 +17,42 @@ Decided by David on 2026-12-11:
 - Privacy policy and support pages are hosted on GitHub Pages in the shared `davidaxie/apps` repo.
   `PRIVACY.md` and `SUPPORT.md` in this repo stay the source text.
 
+## Quick entry, in App Store Connect order
+
+Work down this table at the keyboard. Section 2 has the long texts to paste and why each answer is
+what it is. Rows marked **David** are typed into App Store Connect only, never into this repo.
+
+Before you start: build 1.0 (3) shows as processed under TestFlight, both Pages URLs below open in a
+browser, and the six screenshots are at hand (section 3).
+
+| # | Page | Field | Enter |
+|---|---|---|---|
+| 1 | App Information | Name | `Best Card Picker` (rename the record if it still has its TestFlight name) |
+| 2 | App Information | Subtitle | `Which credit card to use here` |
+| 3 | App Information | Category | Primary **Finance**, secondary **Utilities** |
+| 4 | App Information | Content Rights | **Yes**, it shows third-party content and you have the rights |
+| 5 | App Information | Age Rating > Edit | **None** or **No** to every question. Expect **4+**. Made for Kids: **No** |
+| 6 | App Information | License Agreement | Leave Apple's standard license |
+| 7 | Pricing and Availability | Price | **Free** (USD 0.00) |
+| 8 | Pricing and Availability | Availability | **United States** only |
+| 9 | Pricing and Availability | Apple silicon Mac, Apple Vision Pro | Both **off** |
+| 10 | App Privacy | Privacy Policy URL | `https://davidaxie.github.io/apps/best-card-picker/privacy/` |
+| 11 | App Privacy | Data collection | **No, we do not collect data from this app**, then **Publish**. The label reads "Data Not Collected" |
+| 12 | iOS App > 1.0 | iPhone 6.9" Display | `01-pick.png` to `06-settings.png`, in order. No other sizes are needed |
+| 13 | iOS App > 1.0 | Promotional Text | Section 2 block, 154 characters |
+| 14 | iOS App > 1.0 | Description | Section 2 block, 2,752 characters |
+| 15 | iOS App > 1.0 | Keywords | `rewards,points,miles,cashback,cash,bonus,category,optimizer,grocery,gas,dining,travel,nearby,widget` |
+| 16 | iOS App > 1.0 | Support URL | `https://davidaxie.github.io/apps/best-card-picker/support/` |
+| 17 | iOS App > 1.0 | Marketing URL | Leave empty |
+| 18 | iOS App > 1.0 | Copyright | `2026` and the legal name on the developer account (**David**) |
+| 19 | iOS App > 1.0 | Build | **1.0 (3)**. No export compliance question: `ITSAppUsesNonExemptEncryption` is `false`. If asked anyway: **None of the algorithms mentioned above** |
+| 20 | iOS App > 1.0 | App Review: Sign-in required | **Off** |
+| 21 | iOS App > 1.0 | App Review: Contact | First name, last name, phone, email (**David**) |
+| 22 | iOS App > 1.0 | App Review: Notes | Section 2 "Notes" block |
+| 23 | iOS App > 1.0 | App Review: Attachment | Optional: a short screen recording of review steps 4 and 5 |
+| 24 | iOS App > 1.0 | Version Release | **Manually release this version** |
+| 25 | iOS App > 1.0 | Add for Review, then Submit for Review | Only on David's yes |
+
 ## 1. Release checklist
 
 ### Code
@@ -286,7 +322,7 @@ Version release: **Manually release this version**.
 - Contact: first name, last name, phone and email, typed into App Store Connect only.
 - Attachment: optional. A short screen recording of step 4 and 5 below can save a round trip.
 
-Notes [4000], 2,059 characters:
+Notes [4000], 2,261 characters:
 
 ```
 No account and no sign-in. A fresh install has no cards, so start with step 1.
@@ -295,10 +331,10 @@ No account and no sign-in. A fresh install has no cards, so start with step 1.
 2. Pick tab > tap a category such as Grocery. The best card, its rate and the reason appear above the grid. You can also type a store name in the search field.
 3. Map tab > allow location "While Using". Nearby places appear as pins and in the list under the map. Tap one to see its card (if the app asks what kind of place it is, pick one and tap it again), then tap "Save this place for arrival alerts". If no places show up where you are, tap + (Save this spot), type any name and tap Save.
 4. Map tab, Saved places section > turn on "Saved place alerts". Only this switch asks for "Always" location (and for notifications). Arrival alerts must work while the app is closed, so they need Always; the map and every other feature use While Using only. Declining Always keeps everything else working. Alerts are Time Sensitive so they show through Focus at the register.
-5. To see an arrival alert without traveling: with Saved place alerts on, swipe a saved place left > Test alert. The same notification appears as a banner.
+5. To see an arrival alert without traveling: with Saved place alerts on, swipe a saved place left > Test alert. It runs the same code as a real arrival, and the same notification appears as a banner, even with the app open.
 6. Settings > Offline mode stops every Apple MapKit request. The Map tab then shows a notice instead of the map; the category grid, store search, saved places and alerts keep working.
 7. Widget: add the "Which card here?" widget from Card Picker to the Lock Screen or Home Screen. It shows the last place answer for 2 hours.
-8. Siri (after opening the app once): "Which card here in Card Picker".
+8. Siri, once step 3 has allowed location: "Which card here in Card Picker" names the card for the nearest store within 100 m, or says none was found. "Best card for gas in Card Picker" needs no location.
 
 Network and data: the only network use is Apple MapKit (nearby places and map tiles). There is no server, no analytics and no third-party code; nothing is sent to the developer. The app does not connect to banks, move money, offer credit or store card numbers: it compares public earn rates for the cards the user adds. It is not affiliated with any card issuer.
 ```
