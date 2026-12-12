@@ -87,7 +87,14 @@ final class AppModel {
         let changed = Self.rollCapPeriods(in: &d) || migrated
         data = d
         readOnly = false
-        if changed { persist() } else { writeSnapshot() }
+        if changed {
+            persist()
+        } else {
+            writeSnapshot()
+            // A background relaunch before the first unlock read alerts as off;
+            // now that the real data is here, start listening if they are on.
+            syncPlaceMonitor()
+        }
     }
 
     /// Quarterly and monthly cap switches clear in a new period. Run at launch
@@ -125,6 +132,10 @@ final class AppModel {
         }
         writeSnapshot()
         WidgetCenter.shared.reloadAllTimelines()
+        syncPlaceMonitor()
+    }
+
+    private func syncPlaceMonitor() {
         let places = data.savedPlaces
         let enabled = data.savedPlaceAlerts
         Task { await PlaceMonitor.shared.sync(places: places, enabled: enabled) }

@@ -84,7 +84,7 @@ struct AlertsToggle: View {
             }
             if let notifications, let fix = LocationAccess.notificationsFix(notifications, alertsOn: alertsOn) {
                 note("Notifications are off for Card Picker, so arrival alerts can't show.",
-                     button: fix == .ask ? "Allow notifications" : "Open Settings", id: "alertsNotificationsFix") {
+                     button: fix == .ask ? "Allow notifications" : "Notification Settings", id: "alertsNotificationsFix") {
                     apply(fix, settings: UIApplication.openNotificationSettingsURLString) { await requestNotifications() }
                 }
             }

@@ -59,10 +59,12 @@ Decided by David on 2026-12-11:
    - The app starts with no cards. Add three from Cards > Add a card.
    - The Map tab asks for While Using only. No Always prompt at launch or from just opening the
      Map tab.
-   - Map tab > Saved places > turn on Saved place alerts: iOS asks to change location to Always and
-     asks for notifications. If you choose "Keep Only While Using", the note under the switch should
-     say alerts work only with the app open; then set Always in iOS Settings > Card Picker >
-     Location.
+   - Map tab > Saved places > turn on Saved place alerts: iOS asks for notifications and to change
+     location to Always. If you choose "Keep Only While Using", the switch shows "Arrival alerts need
+     "Always" location to work while Card Picker is closed." with Open Settings; it should open Card
+     Picker's page in iOS Settings. If you turn notifications down, it shows "Notifications are off
+     for Card Picker, so arrival alerts can't show." with Notification Settings, which should open
+     Card Picker's notification settings. Each note goes away after you fix it and come back.
    - Swipe a saved place left > Test alert: the banner shows, with the app open.
    - Turn on a Focus and tap Test alert again: the alert still shows (Time Sensitive).
    - Walk to a saved place with the app closed: the alert arrives.
