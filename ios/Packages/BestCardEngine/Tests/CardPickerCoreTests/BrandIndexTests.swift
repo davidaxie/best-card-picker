@@ -71,6 +71,17 @@ struct BrandIndexTests {
         #expect(brands.search("cafe rio").contains { $0.category == "restaurant" })
     }
 
+    @Test func curatedNameIsListedOnceWithItsReviewedCategory() {
+        // brands.json also has "Costco gas" as plain gas.
+        #expect(brands.search("costco").map(\.name) == ["Costco", "Costco Gas"])
+        #expect(brands.search("costco gas").map(\.category) == ["costco_gas"])
+        for m in DefaultData.curatedBrands() {
+            let key = BrandIndex.fold(m.name ?? m.match.capitalized)
+            let same = brands.search(key, limit: 100).filter { BrandIndex.fold($0.name) == key }
+            #expect(same.allSatisfy { $0.curated }, "\(key): \(same.map(\.category))")
+        }
+    }
+
     /// BSD-3-Clause asks for the copyright notice, the conditions and the
     /// disclaimer in what ships with the app; Settings > About shows this text.
     @Test func bundlesTheStoreListLicense() throws {
