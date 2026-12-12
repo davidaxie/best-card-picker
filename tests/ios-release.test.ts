@@ -35,3 +35,18 @@ describe('iPhone release config', () => {
     expect(pbxproj.match(/\/\* PrivacyInfo\.xcprivacy in Resources \*\/ = \{isa = PBXBuildFile/g)).toHaveLength(2);
   });
 });
+
+describe('iPhone App Review rules', () => {
+  it('declares no background location mode (2.5.4): CLMonitor relaunches the app without it', () => {
+    expect(read('App/Info.plist')).not.toContain('<key>UIBackgroundModes</key>');
+    expect(read('project.yml')).not.toMatch(/^\s*UIBackgroundModes:/m);
+  });
+
+  it('gives the Time Sensitive arrival alerts their entitlement, in the app only', () => {
+    expect(read('App/Notifications.swift')).toContain('content.interruptionLevel = .timeSensitive');
+    expect(read('App/BestCardPicker.entitlements')).toMatch(
+      /<key>com\.apple\.developer\.usernotifications\.time-sensitive<\/key>\s*<true\/>/,
+    );
+    expect(read('Widget/BestCardWidget.entitlements')).not.toContain('time-sensitive');
+  });
+});

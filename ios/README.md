@@ -45,25 +45,31 @@ iOS platform installed (Xcode > Settings > Components, or
 After the extension side changes `data/` or `src/engine`, run
 `ios/scripts/ts-parity.sh`.
 
-## Install on your iPhone (free Apple ID)
+## Install on your iPhone
+
+Signing needs a paid Apple Developer Program team: arrival alerts are Time
+Sensitive notifications, and a free Personal Team can't sign that
+entitlement. (To try the app with a free Apple ID, remove the
+`com.apple.developer.usernotifications.time-sensitive` entitlement from
+`project.yml` in your copy and run `xcodegen generate`; alerts then stay
+silent during a Focus. Don't commit that change.)
 
 1. Open `ios/BestCardPicker.xcodeproj` in Xcode.
 2. Run `cp ios/Local.xcconfig.example ios/Local.xcconfig` and put your
-   Personal Team ID in it. `Local.xcconfig` is gitignored, so the ID never
+   team ID in it. `Local.xcconfig` is gitignored, so the ID never
    reaches the public repo. Don't pick the team in Xcode's Signing tab: that
    writes it into the committed project. Keep the App Group
    `group.com.davidxie.bestcardpicker`. If Xcode says the bundle ID is taken,
    change `com.davidxie.bestcardpicker` (app), `.widget` (widget) and the App
    Group in `project.yml` and both `.entitlements` files to something unique,
    then run `xcodegen generate`.
-3. Pick your iPhone and Run. With a free Apple ID the app stops launching after
-   7 days; Run again to reinstall it.
-4. On the phone, go to Settings > General > VPN & Device Management and trust
-   your developer certificate. Also turn on Background App Refresh for Card
-   Picker, which region alerts need.
+3. Pick your iPhone and Run. The first time, iOS asks you to turn on
+   Developer Mode in Settings > Privacy & Security.
+4. On the phone, turn on Background App Refresh for Card Picker, which
+   region alerts need.
 
-To install for longer than 7 days, or on someone else's iPhone, you need the
-paid Apple Developer Program and TestFlight: see [TESTFLIGHT.md](TESTFLIGHT.md).
+To install on someone else's iPhone, use TestFlight: see
+[TESTFLIGHT.md](TESTFLIGHT.md).
 
 ## How it works
 
