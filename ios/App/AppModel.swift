@@ -274,7 +274,9 @@ enum UITestSetup {
     /// install, already linked to the shipped catalog (as on a phone that ran
     /// an earlier build), so a -catalogBump catalog offers an update;
     /// -olderRules gives Blue Cash Everyday its pre-catalog gas_ev rule first,
-    /// so linking asks for Review; -offline turns on Offline mode;
+    /// so linking asks for Review; -catalogPointValues values each currency at
+    /// the catalog's default, as adding the cards on a fresh install does,
+    /// instead of the fixture's own values; -offline turns on Offline mode;
     /// -savedPlaces saves three stores in Portland's Hollywood District, a
     /// public shopping area where ios/scripts/screenshots.sh puts the simulator.
     static func apply(_ arguments: [String], to data: inout AppData) {
@@ -285,6 +287,11 @@ enum UITestSetup {
             }
         }
         if arguments.contains("-fixtureCards") { data.migrate(catalog: CatalogFile.bundled) }
+        if arguments.contains("-catalogPointValues") {
+            for currency in Array(data.cardsFile.pointValuesCents.keys) {
+                data.cardsFile.pointValuesCents[currency] = CatalogFile.bundled?.currencies[currency]?.defaultCents ?? 1
+            }
+        }
         if arguments.contains("-offline") { data.offlineMode = true }
         if arguments.contains("-savedPlaces") { data.savedPlaces = savedPlaces }
     }

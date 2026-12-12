@@ -9,13 +9,13 @@ final class ScreenshotTests: XCTestCase {
     private static let directory = ProcessInfo.processInfo.environment["SCREENSHOTS_DIR"]
         .map { URL(fileURLWithPath: $0, isDirectory: true) }
 
-    /// Six sample cards (no last digits) and three saved stores near the
-    /// simulated location.
+    /// Six sample cards (no last digits) with the catalog's point values, as
+    /// a new user gets them, and three saved stores near the simulated location.
     private func launch(_ extra: [String] = []) throws -> XCUIApplication {
         try XCTSkipIf(Self.directory == nil, "Only for App Store screenshots: run ios/scripts/screenshots.sh.")
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-fixtureCards", "-savedPlaces"] + extra
+        app.launchArguments = ["-uiTesting", "-fixtureCards", "-catalogPointValues", "-savedPlaces"] + extra
         app.launch()
         return app
     }
@@ -62,6 +62,7 @@ final class ScreenshotTests: XCTestCase {
         openMap(app)
         let alerts = app.switches["alertsToggle"]
         XCTAssertTrue(scrollTo(alerts, in: app))
+        sleep(1)   // a tap while the list still scrolls only stops it
         let knob = alerts.switches.firstMatch   // tapping the row's label doesn't flip a List toggle
         (knob.exists ? knob : alerts).tap()
         let allow = springboard.alerts.buttons["Allow"]   // notifications; simctl can't grant them
@@ -76,6 +77,7 @@ final class ScreenshotTests: XCTestCase {
         let list = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
         list.press(forDuration: 0.1, thenDragTo: list.withOffset(CGVector(dx: 0, dy: offset)),
                    withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertEqual(alerts.value as? String, "1", "Test alert does nothing while alerts are off")
         let place = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Trader Joe's: use")).firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 3))
         place.swipeLeft()
@@ -104,11 +106,18 @@ final class ScreenshotTests: XCTestCase {
         try save("06-settings")
     }
 
-    /// Opens the Map tab and waits for MapKit's places and map tiles.
+    /// Opens the Map tab, pans the map about 100 m west and waits for MapKit's
+    /// places and map tiles. East of the simulated location Apple Maps labels a
+    /// clinic with a doctor's name; west there are only stores and streets.
     private func openMap(_ app: XCUIApplication) {
         app.tabBars.buttons["Map"].tap()
         let place = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'nearby-'")).firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 30), "no nearby places: is the Mac online and the simulator's location set?")
+        // 73 points is about 100 m on the 450 m map, short of the 120 m that offers "Search this area".
+        let start = app.maps.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 73, dy: 0)),
+                    withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertFalse(app.buttons["searchThisArea"].waitForExistence(timeout: 1))
         sleep(3)   // nothing signals that the map tiles are drawn
     }
 

@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 NAME="BCP shots 6.9"
 TYPE="iPhone 17 Pro Max"
 BUNDLE=com.davidxie.bestcardpicker
-LOCATION=45.53446,-122.62048
+LOCATION=45.53437,-122.62074
 OUT="$PWD/build/screenshots"
 DD="$PWD/build/dd"
 

@@ -313,9 +313,11 @@ each size. It uses an iPhone 17 Pro Max simulator named "BCP shots 6.9" (created
 sets a 9:41 status bar, light mode and the default text size, puts the simulator in Portland's
 Hollywood District (a public shopping area), grants Always location, then runs only
 `ScreenshotTests` (`ios/UITests/ScreenshotTests.swift`). The tests launch the app with the six
-sample cards (`-fixtureCards`) and three saved stores in that area (`-savedPlaces`). The map needs
-the network, and Apple's list of nearby places can change, so look at every image before you
-upload it. Upload in this order:
+sample cards (`-fixtureCards`) valued at the catalog's point values, as a new user gets them
+(`-catalogPointValues`), and three saved stores in that area (`-savedPlaces`). They pan the map
+about 100 m west, where Apple Maps labels only stores and streets (a clinic to the east carries a
+doctor's name). The map needs the network, and Apple's places and labels can change, so look at
+every image before you upload it. Upload in this order:
 
 | # | File | Screen | What it shows | Caption (optional) |
 |---|---|---|---|---|
@@ -330,7 +332,8 @@ Keep these rules when you change the tests:
 
 - Sample data only: catalog cards with their default nicknames and no last digits. No real names,
   no real card digits.
-- The simulator location is a public shopping area, never a home address.
+- The simulator location is a public shopping area, never a home address, and the map's labels
+  name businesses and streets, never a person.
 - No captions in the images. Captions, if added later, name no issuer, network or store.
 - The simulator can't fire real arrivals; Test alert shows the same banner.
 
