@@ -8,6 +8,7 @@ import CardPickerCore
 struct CardDetailView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     let route: CardRoute
     /// Catalog preview only: called after Add.
     var onAdded: ((AddedCard) -> Void)?
@@ -252,6 +253,7 @@ struct CardDetailView: View {
         let label = Format.currency(card.currency, catalog: model.catalog)
         return Section {
             ForEach(Array(Catalog.earnLines(card, pointValueCents: cents, date: today).enumerated()), id: \.offset) { _, line in
+                let value = Text("~\(Format.cents(line.centsPerDollar))¢ / $1").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(line.rateText).font(.body.monospacedDigit().weight(.semibold)).frame(minWidth: 40, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
@@ -259,9 +261,13 @@ struct CardDetailView: View {
                         if let detail = line.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
                         if let note = line.note { Text(note).font(.caption).foregroundStyle(.secondary) }
                         if line.verify { Text("Not confirmed with the issuer").font(.caption2).foregroundStyle(.orange) }
+                        // At the accessibility sizes a column beside the label leaves it a few letters wide.
+                        if typeSize.isAccessibilitySize { value }
                     }
-                    Spacer(minLength: 4)
-                    Text("~\(Format.cents(line.centsPerDollar))¢ / $1").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    if !typeSize.isAccessibilitySize {
+                        Spacer(minLength: 4)
+                        value
+                    }
                 }
                 .accessibilityElement(children: .combine)
             }
