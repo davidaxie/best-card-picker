@@ -263,7 +263,9 @@ enum UITestSetup {
     /// install, already linked to the shipped catalog (as on a phone that ran
     /// an earlier build), so a -catalogBump catalog offers an update;
     /// -olderRules gives Blue Cash Everyday its pre-catalog gas_ev rule first,
-    /// so linking asks for Review; -offline turns on Offline mode.
+    /// so linking asks for Review; -offline turns on Offline mode;
+    /// -savedPlaces saves three stores in Portland's Hollywood District, a
+    /// public shopping area where ios/scripts/screenshots.sh puts the simulator.
     static func apply(_ arguments: [String], to data: inout AppData) {
         if arguments.contains("-fixtureCards") { data = .fixture() }
         if arguments.contains("-olderRules"), let i = data.cardsFile.cards.firstIndex(where: { $0.id == "amex-blue-cash-everyday" }) {
@@ -273,7 +275,14 @@ enum UITestSetup {
         }
         if arguments.contains("-fixtureCards") { data.migrate(catalog: CatalogFile.bundled) }
         if arguments.contains("-offline") { data.offlineMode = true }
+        if arguments.contains("-savedPlaces") { data.savedPlaces = savedPlaces }
     }
+
+    private static let savedPlaces = [
+        SavedPlace(name: "Trader Joe's", latitude: 45.53451, longitude: -122.62081, category: "us_supermarket"),
+        SavedPlace(name: "76", latitude: 45.53404, longitude: -122.62013, category: "gas"),
+        SavedPlace(name: "Lecare Pharmacy", latitude: 45.53481, longitude: -122.62058, category: "drugstore"),
+    ]
 
     /// -catalogBump <catalogId>: a test catalog where that card has a newer
     /// revision paying 1 more on its first rule, for the Update flow.

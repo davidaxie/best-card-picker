@@ -42,6 +42,15 @@ This runs the package tests plus the app unit tests and UI tests. It needs the
 iOS platform installed (Xcode > Settings > Components, or
 `xcodebuild -downloadPlatform iOS`).
 
+```bash
+ios/scripts/screenshots.sh
+```
+
+This makes the six App Store screenshots (1320 x 2868) in
+`ios/build/screenshots/` on an iPhone 17 Pro Max simulator: see
+[APPSTORE.md](APPSTORE.md) section 3. `ScreenshotTests` runs only from this
+script; a normal `xcodebuild test` skips it.
+
 After the extension side changes `data/` or `src/engine`, run
 `ios/scripts/ts-parity.sh`.
 

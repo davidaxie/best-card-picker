@@ -300,26 +300,36 @@ Network and data: the only network use is Apple MapKit (nearby places and map ti
 ## 3. Screenshots
 
 iPhone only, so only the 6.9-inch set is needed: **1320 x 2868** portrait PNG (iPhone 17 Pro Max
-simulator). Apple scales it for smaller iPhones. Upload in this order:
+simulator). Apple scales it for smaller iPhones. Make the set with:
 
-| # | Screen | What it shows | Caption (optional) |
-|---|---|---|---|
-| 1 | Pick tab | Grocery tapped: the answer card (badge, card name, rate, cents per dollar, reason, runner-up) above the grid. | The best card for what you're buying |
-| 2 | Pick tab, store search | A store name typed; the matching stores, each with its card badge and rate. | Search about 3,000 US store chains |
-| 3 | Map tab | Pins around a busy shopping street and the "Where are you?" list with a card per place. | Nearby places, each with its best card |
-| 4 | Map tab, Saved places | A saved place and the arrival banner from Test alert at the top. | An alert when you arrive at a saved store |
-| 5 | Cards tab | My cards with three or four drawn card faces and their earn lines. | Add your cards from 56 US cards |
-| 6 | Lock Screen or Settings | The "Which card here?" Lock Screen widget with an answer, or Settings showing Offline mode and Clear all data. | No account. No ads. No tracking. |
+```sh
+ios/scripts/screenshots.sh
+```
 
-For the capture:
+It saves `01-pick.png` to `06-settings.png` in `ios/build/screenshots/` (gitignored) and checks
+each size. It uses an iPhone 17 Pro Max simulator named "BCP shots 6.9" (created the first time),
+sets a 9:41 status bar, light mode and the default text size, puts the simulator in Portland's
+Hollywood District (a public shopping area), grants Always location, then runs only
+`ScreenshotTests` (`ios/UITests/ScreenshotTests.swift`). The tests launch the app with the six
+sample cards (`-fixtureCards`) and three saved stores in that area (`-savedPlaces`). The map needs
+the network, and Apple's list of nearby places can change, so look at every image before you
+upload it. Upload in this order:
 
-- Use made-up sample data: three or four catalog cards with their default nicknames and no last
-  digits. No real names, no real card digits.
-- Set the simulator location to a public shopping area (`xcrun simctl location booted set LAT,LON`),
-  never a home address.
-- Clean status bar: `xcrun simctl status_bar booted override --time 9:41 --batteryState charged
-  --batteryLevel 100 --cellularBars 4 --wifiBars 3`.
-- Captions, if used, name no issuer, network or store.
+| # | File | Screen | What it shows | Caption (optional) |
+|---|---|---|---|---|
+| 1 | `01-pick.png` | Pick tab | Grocery tapped: the answer card (badge, card name, rate, cents per dollar, reason, runner-up) above the grid. | The best card for what you're buying |
+| 2 | `02-store-search.png` | Pick tab, store search | "Wal" typed and Walgreens tapped: its answer above the matching stores, each with its card badge and rate. | Search about 3,000 US store chains |
+| 3 | `03-map.png` | Map tab | Pins around a shopping street and the "Where are you?" list with a card per place. | Nearby places, each with its best card |
+| 4 | `04-arrival-alert.png` | Map tab, Saved places | The three saved places and the arrival banner from Test alert at the top. | An alert when you arrive at a saved store |
+| 5 | `05-my-cards.png` | Cards tab | My cards with six drawn card faces and their earn lines. | Add your cards from 56 US cards |
+| 6 | `06-settings.png` | Settings | Offline mode on, Cash back wins ties and the point values. The Lock Screen widget can't be placed reliably in the simulator, so Settings stands in for it. | No account. No ads. No tracking. |
+
+Keep these rules when you change the tests:
+
+- Sample data only: catalog cards with their default nicknames and no last digits. No real names,
+  no real card digits.
+- The simulator location is a public shopping area, never a home address.
+- No captions in the images. Captions, if added later, name no issuer, network or store.
 - The simulator can't fire real arrivals; Test alert shows the same banner.
 
 ## 4. To decide or confirm

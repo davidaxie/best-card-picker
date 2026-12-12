@@ -50,7 +50,7 @@ final class CardPickerUITests: XCTestCase {
     /// and wait overhead is over a second, so it can't measure this).
     @MainActor
     func testGridAnswerUnder200ms() {
-        let app = launch()
+        let app = launch(["-measureLatency"])
         for tile in ["restaurant", "gas", "costco", "drugstore", "us_supermarket"] {
             app.buttons["tile-\(tile)"].tap()
             let latency = app.staticTexts["answerLatencyMs"]
