@@ -1,5 +1,6 @@
 import CoreLocation
 import SwiftUI
+import UserNotifications
 import BestCardEngine
 import CardPickerCore
 
@@ -58,40 +59,68 @@ struct SavedPlacesSection: View {
 struct AlertsToggle: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
+    /// Read when the switch appears and each time the app comes back to the
+    /// front, for example from the Settings app. Nil until then.
+    @State private var notifications: UNAuthorizationStatus?
 
     var body: some View {
+        let alertsOn = model.data.savedPlaceAlerts
         VStack(alignment: .leading) {
             Toggle("Saved place alerts", isOn: Binding(
                 get: { model.data.savedPlaceAlerts },
                 set: { on in Task { await set(on) } }))
             .accessibilityIdentifier("alertsToggle")
-            if let fix = LocationAccess.alertsFix(LocationService.shared.status, alertsOn: model.data.savedPlaceAlerts) {
-                Text("Arrival alerts need \"Always\" location to work while Card Picker is closed.")
-                    .font(.footnote).foregroundStyle(.orange)
-                Button(fix == .ask ? "Allow location" : "Open Settings") { apply(fix) }
-                    .font(.footnote.weight(.semibold))
-                    .buttonStyle(.borderless)   // only the button, not the whole row with the switch
-                    .accessibilityIdentifier("alertsLocationFix")
+            if let fix = LocationAccess.alertsFix(LocationService.shared.status, alertsOn: alertsOn) {
+                note("Arrival alerts need \"Always\" location to work while Card Picker is closed.",
+                     button: fix == .ask ? "Allow location" : "Open Settings", id: "alertsLocationFix") {
+                    apply(fix, settings: UIApplication.openSettingsURLString) { await LocationService.shared.requestAlways() }
+                }
+            }
+            if let notifications, let fix = LocationAccess.notificationsFix(notifications, alertsOn: alertsOn) {
+                note("Notifications are off for Card Picker, so arrival alerts can't show.",
+                     button: fix == .ask ? "Allow notifications" : "Open Settings", id: "alertsNotificationsFix") {
+                    apply(fix, settings: UIApplication.openNotificationSettingsURLString) { await requestNotifications() }
+                }
             }
         }
+        .task(id: scenePhase) {
+            if scenePhase == .active { notifications = await Notifications.authorizationStatus() }
+        }
+    }
+
+    /// One thing that stops arrival alerts, and the button that fixes it.
+    @ViewBuilder
+    private func note(_ text: LocalizedStringKey, button: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {
+        Text(text).font(.footnote).foregroundStyle(.orange)
+        Button(button, action: action)
+            .font(.footnote.weight(.semibold))
+            .buttonStyle(.borderless)   // only the button, not the whole row with the switch
+            .accessibilityIdentifier(id)
     }
 
     /// Turning alerts on is when the app asks for "Always": arrival alerts are
     /// the one feature that needs location while the app is closed.
     private func set(_ on: Bool) async {
         if on {
-            await Notifications.requestAuthorization()
+            await requestNotifications()
             await LocationService.shared.requestAlways()
         }
         model.update { $0.savedPlaceAlerts = on }
     }
 
-    private func apply(_ fix: LocationAccess.AlertsFix) {
+    /// iOS asks only the first time; either way, read the answer.
+    private func requestNotifications() async {
+        await Notifications.requestAuthorization()
+        notifications = await Notifications.authorizationStatus()
+    }
+
+    private func apply(_ fix: LocationAccess.AlertsFix, settings: String, ask: @escaping @MainActor () async -> Void) {
         switch fix {
         case .ask:
-            Task { await LocationService.shared.requestAlways() }
+            Task { await ask() }
         case .openSettings:
-            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            if let url = URL(string: settings) { openURL(url) }
         }
     }
 }

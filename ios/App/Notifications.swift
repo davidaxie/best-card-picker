@@ -8,6 +8,10 @@ enum Notifications {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
+    static func authorizationStatus() async -> UNAuthorizationStatus {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
     /// "Trader Joe's: use Amex Gold (4x)"
     static func postArrival(placeName: String, answer: Answer, placeId: String) async {
         let content = UNMutableNotificationContent()

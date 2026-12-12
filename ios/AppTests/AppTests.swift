@@ -138,6 +138,21 @@ final class AppTests: XCTestCase {
         XCTAssertNil(LocationAccess.alertsFix(.authorizedAlways, alertsOn: true))
     }
 
+    /// With alerts on but notifications off, an arrival shows nothing, so
+    /// Saved places says so. It is a note of its own, next to the "Always"
+    /// note only when location needs fixing too.
+    func testSavedPlaceAlertsNeedNotifications() {
+        let all: [UNAuthorizationStatus] = [.notDetermined, .denied, .authorized, .provisional, .ephemeral]
+        for status in all {
+            XCTAssertNil(LocationAccess.notificationsFix(status, alertsOn: false), "status \(status.rawValue)")
+        }
+        XCTAssertEqual(LocationAccess.notificationsFix(.notDetermined, alertsOn: true), .ask)
+        XCTAssertEqual(LocationAccess.notificationsFix(.denied, alertsOn: true), .openSettings)
+        XCTAssertNil(LocationAccess.notificationsFix(.authorized, alertsOn: true))
+        XCTAssertNil(LocationAccess.notificationsFix(.provisional, alertsOn: true))
+        XCTAssertNil(LocationAccess.notificationsFix(.ephemeral, alertsOn: true))
+    }
+
     func testImportKeepsCapsForRemainingCards() throws {
         let m = fixtureModel()
         m.update { $0.setCap(cardId: "amex-gold", category: "restaurant", reached: true) }

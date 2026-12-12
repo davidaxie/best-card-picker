@@ -1,6 +1,7 @@
 import CoreLocation
 import Foundation
 import Observation
+import UserNotifications
 
 /// Core Location access. The map, nearby lookups, "Which card here?" and Siri
 /// ask for "While Using" only. "Always" is asked only when saved place alerts
@@ -92,15 +93,16 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     }
 }
 
-/// Which location note a screen shows. Only saved place alerts need "Always",
-/// so "While Using" never gets a note on the Map tab.
+/// Which location or notifications note a screen shows. Only saved place
+/// alerts need "Always", so "While Using" never gets a note on the Map tab.
 enum LocationAccess {
     /// What gets saved place alerts working.
     enum AlertsFix: Equatable {
         /// Never asked, for example after Reset Location & Privacy: ask now.
         case ask
-        /// "While Using" or off. iOS asks for "Always" only once, but the
-        /// app's Location setting in the Settings app offers it.
+        /// Turned down, or only "While Using" location. iOS asks only once,
+        /// but the app's page in the Settings app can change it (its Location
+        /// setting offers "Always").
         case openSettings
     }
 
@@ -113,5 +115,17 @@ enum LocationAccess {
     static func alertsFix(_ status: CLAuthorizationStatus, alertsOn: Bool) -> AlertsFix? {
         guard alertsOn, status != .authorizedAlways else { return nil }
         return status == .notDetermined ? .ask : .openSettings
+    }
+
+    /// Saved place alerts are on, but notifications are off, so an arrival
+    /// shows nothing. Independent of the location note: both show only when
+    /// both are wrong.
+    static func notificationsFix(_ status: UNAuthorizationStatus, alertsOn: Bool) -> AlertsFix? {
+        guard alertsOn else { return nil }
+        switch status {
+        case .notDetermined: return .ask
+        case .denied: return .openSettings
+        default: return nil   // authorized, provisional or ephemeral: alerts show
+        }
     }
 }
