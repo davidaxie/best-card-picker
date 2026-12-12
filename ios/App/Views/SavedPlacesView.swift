@@ -35,13 +35,18 @@ struct SavedPlacesSection: View {
                         Text(model.data.noAnswerText(at: place.name)).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
+                // One element for UI tests to find; VoiceOver still reads each line.
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("saved-\(place.name)")
                 .swipeActions {
                     Button("Delete", role: .destructive) {
                         model.update { $0.savedPlaces.removeAll { $0.id == place.id } }
                     }
-                    Button("Test alert") { Task { await PlaceArrival.handle(placeId: place.id.uuidString) } }
-                        .tint(.blue)
+                    // With alerts off an arrival posts nothing, so there is nothing to test.
+                    if model.data.savedPlaceAlerts {
+                        Button("Test alert") { Task { await PlaceArrival.handle(placeId: place.id.uuidString) } }
+                            .tint(.blue)
+                    }
                 }
             }
         } header: {

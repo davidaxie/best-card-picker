@@ -158,6 +158,9 @@ struct NearbyView: View {
                 Text(resolution.source == .unknown ? "Category unknown: tap to set it" : "Likely \(Categories.inSentence(resolution.category))")
                     .font(.caption).foregroundStyle(resolution.source == .unknown ? .orange : .secondary)
             }
+            // At the accessibility text sizes the list can size a row too short,
+            // cutting a line to "Chase Sapphire…"; this keeps every line whole.
+            .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("nearby-\(place.name)")
@@ -245,7 +248,7 @@ struct NearbyDetail: View {
                     .disabled(saved || model.data.savedPlaces.count >= SavedPlace.maxCount)
                     .accessibilityIdentifier("savePlace")
                     if model.data.savedPlaces.count >= SavedPlace.maxCount && !saved {
-                        Text("iOS allows 20 monitored places. Remove one in Places first.").font(.footnote).foregroundStyle(.secondary)
+                        Text("iOS allows 20 monitored places. Remove one from Saved places first.").font(.footnote).foregroundStyle(.secondary)
                     }
                     Button("Wrong category? Change it") { changing = true }
                 }

@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 @MainActor
@@ -164,6 +165,48 @@ final class CardPickerUITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "1")
         app.tabBars.buttons["Map"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["offlineNotice"].waitForExistence(timeout: 2))
+    }
+
+    /// A saved place row is one element tests can find, and its swipe actions
+    /// offer Test alert only while Saved place alerts are on: with them off,
+    /// an arrival posts nothing, so Test alert would do nothing either.
+    @MainActor
+    func testTestAlertOnlyWithAlertsOn() {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 37.3349, longitude: -122.0090))
+        let app = launch(["-offline"])   // no Apple Maps lookups; + still finds the spot
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func answer(_ prompt: String) {   // iOS asks only the first time
+            let button = springboard.buttons[prompt]
+            if button.waitForExistence(timeout: 3) { button.tap() }
+        }
+        app.tabBars.buttons["Map"].tap()
+        app.buttons["addPlaceHere"].tap()
+        answer("Allow While Using App")
+        let name = app.textFields["placeName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        name.tap()
+        name.typeText("Trader Joe's")
+        let save = app.buttons["savePlaceHere"]
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: save)
+        waitForExpectations(timeout: 15)
+        save.tap()
+
+        let row = app.otherElements["saved-Trader Joe's"]
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        row.swipeLeft()
+        XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.buttons["Test alert"].exists)
+        row.swipeRight()
+
+        let toggle = app.switches["alertsToggle"]
+        let knob = toggle.switches.firstMatch
+        (knob.exists ? knob : toggle).tap()
+        answer("Allow")
+        answer("Keep Only While Using")
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: toggle)
+        waitForExpectations(timeout: 5)
+        row.swipeLeft()
+        XCTAssertTrue(app.buttons["Test alert"].waitForExistence(timeout: 2))
     }
 
     /// App Store review: Settings > About shows the version, the disclaimer, the
