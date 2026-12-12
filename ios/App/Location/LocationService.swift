@@ -104,6 +104,9 @@ enum LocationAccess {
         /// but the app's page in the Settings app can change it (its Location
         /// setting offers "Always").
         case openSettings
+        /// Screen Time or device management limits location, which the app's
+        /// page in the Settings app can't change.
+        case restricted
     }
 
     /// The Map tab sends you to Settings only when it can't find you at all.
@@ -114,7 +117,11 @@ enum LocationAccess {
     /// Saved place alerts are on, but iOS won't run them with the app closed.
     static func alertsFix(_ status: CLAuthorizationStatus, alertsOn: Bool) -> AlertsFix? {
         guard alertsOn, status != .authorizedAlways else { return nil }
-        return status == .notDetermined ? .ask : .openSettings
+        switch status {
+        case .notDetermined: return .ask
+        case .restricted: return .restricted
+        default: return .openSettings
+        }
     }
 
     /// Saved place alerts are on, but notifications are off, so an arrival

@@ -36,6 +36,10 @@ final class AppModel {
     let store: DocumentStore
     let snapshots: SnapshotStore
     private var protectedDataObserver: NSObjectProtocol?
+    /// Arms or clears the saved places in CLMonitor. Tests swap it out.
+    @ObservationIgnored var syncPlaceMonitor: @MainActor (_ places: [SavedPlace], _ enabled: Bool) -> Void = { places, enabled in
+        Task { await PlaceMonitor.shared.sync(places: places, enabled: enabled) }
+    }
 
     init(store: DocumentStore? = nil, snapshots: SnapshotStore? = nil, catalog: CatalogFile? = nil) {
         let arguments = ProcessInfo.processInfo.arguments
@@ -93,7 +97,7 @@ final class AppModel {
             writeSnapshot()
             // A background relaunch before the first unlock read alerts as off;
             // now that the real data is here, start listening if they are on.
-            syncPlaceMonitor()
+            syncPlaceMonitor(data.savedPlaces, data.savedPlaceAlerts)
         }
     }
 
@@ -132,13 +136,7 @@ final class AppModel {
         }
         writeSnapshot()
         WidgetCenter.shared.reloadAllTimelines()
-        syncPlaceMonitor()
-    }
-
-    private func syncPlaceMonitor() {
-        let places = data.savedPlaces
-        let enabled = data.savedPlaceAlerts
-        Task { await PlaceMonitor.shared.sync(places: places, enabled: enabled) }
+        syncPlaceMonitor(data.savedPlaces, data.savedPlaceAlerts)
     }
 
     private func writeSnapshot() {

@@ -58,8 +58,8 @@ Your card agreement always wins. To fix a rate yourself, tap **Edit rules**. **R
 rules** puts the built-in rates back. New rates arrive in app updates; when one changes a card you
 hold, the card shows **Update** and nothing changes until you choose.
 
-If a built-in rate is wrong, please open an issue (below) with the card name, the category and a
-link to the issuer's page.
+If a built-in rate is wrong, please email or open an issue (see Get help below) with the card
+name, the category and a link to the issuer's page.
 
 ### A store has the wrong category
 
@@ -85,10 +85,13 @@ stored anywhere else, apart from your own iPhone backups.
 
 ## Get help
 
-Open an issue at
+Email the support address on the
+[support page](https://davidaxie.github.io/apps/best-card-picker/support/). Say which iPhone and
+iOS version you have and what you expected to see. Never send a card number or card digits.
+
+You can also open an issue at
 [github.com/davidaxie/best-card-picker/issues](https://github.com/davidaxie/best-card-picker/issues).
-Say which iPhone and iOS version you have and what you expected to see. Issues are public, so never
-include a card number, card digits or a location.
+Issues are public, so never include a card number, card digits or a location.
 
 Best Card Picker is not affiliated with, endorsed by or sponsored by any card issuer or payment
 network.

@@ -107,6 +107,7 @@ The tools are not directed at children, and they collect no data from anyone.
 
 Any change to this policy is committed to this public repository with a new effective date:
 [github.com/davidaxie/best-card-picker](https://github.com/davidaxie/best-card-picker). For
-questions, open an issue at
+questions, email the support address on the
+[support page](https://davidaxie.github.io/apps/best-card-picker/support/), or open an issue at
 [github.com/davidaxie/best-card-picker/issues](https://github.com/davidaxie/best-card-picker/issues).
 Issues are public, so never include a card number, card digits or a location.

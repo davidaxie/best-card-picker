@@ -55,6 +55,8 @@ struct SavedPlacesSection: View {
             Text("Alerts use \"Always\" location and Background App Refresh. iOS monitors at most 20 places.")
         }
         .task(id: "\(model.data.savedPlaces.map(\.id))-\(model.data.savedPlaceAlerts)") {
+            // The change's sync is queued from a Task of its own; give it time
+            // to get in line. The read then waits for it to finish.
             try? await Task.sleep(for: .milliseconds(300))
             monitored = await PlaceMonitor.shared.monitoredIdentifiers()
         }
@@ -77,9 +79,14 @@ struct AlertsToggle: View {
                 set: { on in Task { await set(on) } }))
             .accessibilityIdentifier("alertsToggle")
             if let fix = LocationAccess.alertsFix(LocationService.shared.status, alertsOn: alertsOn) {
-                note("Arrival alerts need \"Always\" location to work while Card Picker is closed.",
-                     button: fix == .ask ? "Allow location" : "Open Settings", id: "alertsLocationFix") {
-                    apply(fix, settings: UIApplication.openSettingsURLString) { await LocationService.shared.requestAlways() }
+                if fix == .restricted {
+                    Text("Location is restricted on this iPhone, for example by Screen Time, so arrival alerts can't work.")
+                        .font(.footnote).foregroundStyle(.orange)
+                } else {
+                    note("Arrival alerts need \"Always\" location to work while Card Picker is closed.",
+                         button: fix == .ask ? "Allow location" : "Open Settings", id: "alertsLocationFix") {
+                        apply(fix, settings: UIApplication.openSettingsURLString) { await LocationService.shared.requestAlways() }
+                    }
                 }
             }
             if let notifications, let fix = LocationAccess.notificationsFix(notifications, alertsOn: alertsOn) {
@@ -126,6 +133,8 @@ struct AlertsToggle: View {
             Task { await ask() }
         case .openSettings:
             if let url = URL(string: settings) { openURL(url) }
+        case .restricted:
+            break   // no button: nothing in the app's Settings page changes it
         }
     }
 }

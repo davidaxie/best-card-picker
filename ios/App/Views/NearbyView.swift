@@ -38,7 +38,7 @@ struct NearbyView: View {
                 List {
                     if !model.data.offlineMode {
                         if LocationAccess.mapNeedsSettings(LocationService.shared.status) {
-                            Section { LocationOffBanner() }
+                            Section { LocationOffBanner(restricted: LocationService.shared.status == .restricted) }
                         }
                         if let status {
                             Section { Text(status).foregroundStyle(.secondary) }
@@ -204,18 +204,26 @@ struct NearbyView: View {
 /// "Don't Allow" only the Settings app can turn it back on.
 struct LocationOffBanner: View {
     @Environment(\.openURL) private var openURL
+    /// Screen Time or device management limits location, which the app's page
+    /// in the Settings app can't change, so there is no button.
+    var restricted = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Location is off for Card Picker.")
+            Text(restricted ? "Location is restricted on this iPhone." : "Location is off for Card Picker.")
                 .font(.subheadline.weight(.semibold))
-            Text("Turn it on in Settings to see the stores around you, or drag the map and tap Search this area.")
-                .font(.footnote).foregroundStyle(.secondary)
-            Button("Open Settings") {
-                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            if restricted {
+                Text("Screen Time or device management limits it. Drag the map and tap Search this area to see stores.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            } else {
+                Text("Turn it on in Settings to see the stores around you, or drag the map and tap Search this area.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .font(.footnote.weight(.semibold))
+                .accessibilityIdentifier("openLocationSettings")
             }
-            .font(.footnote.weight(.semibold))
-            .accessibilityIdentifier("openLocationSettings")
         }
     }
 }

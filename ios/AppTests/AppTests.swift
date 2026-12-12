@@ -132,7 +132,7 @@ final class AppTests: XCTestCase {
             XCTAssertNil(LocationAccess.alertsFix(status, alertsOn: false), "status \(status.rawValue)")
         }
         XCTAssertEqual(LocationAccess.alertsFix(.notDetermined, alertsOn: true), .ask)
-        XCTAssertEqual(LocationAccess.alertsFix(.restricted, alertsOn: true), .openSettings)
+        XCTAssertEqual(LocationAccess.alertsFix(.restricted, alertsOn: true), .restricted)   // Settings can't change it
         XCTAssertEqual(LocationAccess.alertsFix(.denied, alertsOn: true), .openSettings)
         XCTAssertEqual(LocationAccess.alertsFix(.authorizedWhenInUse, alertsOn: true), .openSettings)
         XCTAssertNil(LocationAccess.alertsFix(.authorizedAlways, alertsOn: true))
@@ -157,13 +157,83 @@ final class AppTests: XCTestCase {
     /// so with alerts off a launch, a save or the Map tab makes no CLMonitor.
     /// (Turning alerts on arms it; the simulator can't check that in a test.)
     func testPlaceMonitorWaitsForAlerts() async {
-        let monitor = PlaceMonitor()
+        let monitor = PlaceMonitor(name: Self.testMonitorName(), defaultsSuite: "test-\(UUID().uuidString)")
         let place = SavedPlace(name: "Trader Joe's", latitude: 37.3349, longitude: -122.0090, category: "us_supermarket")
         await monitor.sync(places: [place], enabled: false)
         let identifiers = await monitor.monitoredIdentifiers()
         let made = await monitor.hasMonitor
         XCTAssertEqual(identifiers, [])
         XCTAssertFalse(made)
+    }
+
+    /// CLMonitor keeps conditions across launches. If a launch was killed
+    /// while turning alerts off, the next launch, alerts off, still clears them.
+    func testPlaceMonitorClearsPlacesAKilledLaunchLeftArmed() async throws {
+        let suite = "test-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.set(true, forKey: PlaceMonitor.mayBeArmedKey)
+        let monitor = PlaceMonitor(name: Self.testMonitorName(), defaultsSuite: suite)
+        await monitor.sync(places: [], enabled: false)
+        let made = await monitor.hasMonitor
+        let identifiers = await monitor.monitoredIdentifiers()
+        XCTAssertTrue(made)
+        XCTAssertEqual(identifiers, [])
+        XCTAssertFalse(defaults.bool(forKey: PlaceMonitor.mayBeArmedKey))
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    /// A background relaunch before the first unlock can't read the data, so
+    /// it sees alerts as off. When the phone is unlocked and the data loads,
+    /// the saved places are armed, even if no screen ever opens.
+    func testUnlockArmsSavedPlaceAlerts() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let store = DocumentStore(directory: dir)
+        try Data("unreadable".utf8).write(to: store.url)   // as while locked: there, but no data
+        let m = AppModel(store: store, snapshots: SnapshotStore(directory: dir))
+        XCTAssertTrue(m.readOnly)
+        XCTAssertFalse(m.data.savedPlaceAlerts)
+
+        let synced = expectation(description: "saved places synced")
+        let calls = SyncCalls()
+        m.syncPlaceMonitor = { places, enabled in
+            calls.log.append("\(places.count) places, alerts \(enabled ? "on" : "off")")
+            synced.fulfill()
+        }
+        var data = AppData.defaults()
+        _ = data.migrate(catalog: m.catalog)   // nothing left for the reload to migrate, so it saves nothing
+        data.savedPlaceAlerts = true
+        data.savedPlaces = [SavedPlace(name: "Trader Joe's", latitude: 37.3349, longitude: -122.0090, category: "us_supermarket")]
+        try store.save(data)
+        NotificationCenter.default.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+        await fulfillment(of: [synced], timeout: 2)
+        XCTAssertFalse(m.readOnly)
+        XCTAssertEqual(calls.log, ["1 places, alerts on"])
+    }
+
+    @MainActor private final class SyncCalls { var log: [String] = [] }
+
+    /// Apart from the app's monitor. CLMonitor refuses names with a hyphen.
+    private static func testMonitorName() -> String {
+        "BestCardPickerTest" + UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(8)
+    }
+
+    /// Reading the armed places waits for syncs asked for before it, so the
+    /// Saved places bells are right just after alerts are turned on.
+    func testJobQueueReadWaitsForEarlierJobs() async {
+        let queue = JobQueue()
+        let log = Log()
+        let sync = Task {
+            await queue.run {
+                await log.add("arming")
+                try? await Task.sleep(for: .milliseconds(50))
+                await log.add("armed")
+            }
+        }
+        while await log.entries.isEmpty { await Task.yield() }
+        let read = await queue.run { await log.entries }
+        await sync.value
+        XCTAssertEqual(read, ["arming", "armed"])
     }
 
     /// Saved place syncs suspend at every CLMonitor call. The queue still runs
@@ -393,5 +463,12 @@ final class AppTests: XCTestCase {
     func testAboutLinks() {
         XCTAssertEqual(AppLinks.privacyPolicy.absoluteString, "https://davidaxie.github.io/apps/best-card-picker/privacy/")
         XCTAssertEqual(AppLinks.support.absoluteString, "https://davidaxie.github.io/apps/best-card-picker/support/")
+        // The support address is added once it exists; until then About shows no email row.
+        if let email = AppLinks.supportEmail {
+            XCTAssertTrue(email.contains("@") && !email.contains("SUPPORT_CONTACT"), email)
+            XCTAssertEqual(AppLinks.supportMail?.absoluteString, "mailto:\(email)")
+        } else {
+            XCTAssertNil(AppLinks.supportMail)
+        }
     }
 }

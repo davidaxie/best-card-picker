@@ -172,6 +172,7 @@ final class CardPickerUITests: XCTestCase {
     /// an arrival posts nothing, so Test alert would do nothing either.
     @MainActor
     func testTestAlertOnlyWithAlertsOn() {
+        XCUIApplication().resetAuthorizationStatus(for: .location)   // a "Don't Allow" from an earlier run would block +
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 37.3349, longitude: -122.0090))
         let app = launch(["-offline"])   // no Apple Maps lookups; + still finds the spot
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")

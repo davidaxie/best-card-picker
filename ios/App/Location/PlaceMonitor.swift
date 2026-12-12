@@ -12,6 +12,10 @@ import CardPickerCore
 actor PlaceMonitor {
     static let shared = PlaceMonitor()
     static let monitorName = "BestCardPickerSavedPlaces"
+    /// CLMonitor keeps its conditions across launches, and a launch with
+    /// alerts off makes no monitor. This is set while places may be armed, so
+    /// if the app is killed while turning alerts off, the next launch clears them.
+    static let mayBeArmedKey = "savedPlacesMayBeArmed"
 
     /// Created once. CoreLocation allows only one CLMonitor per name, and
     /// `get()` can be re-entered while the init is suspended, so callers share
@@ -27,10 +31,20 @@ actor PlaceMonitor {
     /// quickly off could otherwise finish in the wrong order and leave places
     /// armed with alerts off.
     private let syncs = JobQueue()
+    /// Tests pass their own name and defaults suite, apart from the app's.
+    private let name: String
+    private let defaultsSuite: String?
+
+    init(name: String = PlaceMonitor.monitorName, defaultsSuite: String? = nil) {
+        self.name = name
+        self.defaultsSuite = defaultsSuite
+    }
+
+    private var defaults: UserDefaults { UserDefaults(suiteName: defaultsSuite) ?? .standard }
 
     private func get() async -> CLMonitor {
         if let creation { return await creation.value }
-        let task = Task { await CLMonitor(Self.monitorName) }
+        let task = Task { [name] in await CLMonitor(name) }
         creation = task
         return await task.value
     }
@@ -58,12 +72,15 @@ actor PlaceMonitor {
     }
 
     /// With alerts off since launch it makes no CLMonitor: turning alerts off
-    /// removed every condition then, so there is nothing to remove.
+    /// removed every condition then, so there is nothing to remove, unless a
+    /// killed launch left some armed.
     private func apply(places: [SavedPlace], enabled: Bool) async {
-        guard enabled || creation != nil else { return }
+        let mayBeArmed = defaults.bool(forKey: Self.mayBeArmedKey)
+        guard enabled || creation != nil || mayBeArmed else { return }
         if enabled { await start() }   // before arming: a background relaunch is here for an arrival
         let m = await get()
         let wanted = enabled ? Array(places.prefix(SavedPlace.maxCount)) : []
+        if !wanted.isEmpty { defaults.set(true, forKey: Self.mayBeArmedKey) }
         let wantedIds = Set(wanted.map(\.id.uuidString))
         for id in await m.identifiers where !wantedIds.contains(id) {
             await m.remove(id)
@@ -75,6 +92,7 @@ actor PlaceMonitor {
                 radius: SavedPlace.radiusMeters)
             await m.add(condition, identifier: place.id.uuidString, assuming: .unsatisfied)
         }
+        if wanted.isEmpty { defaults.set(false, forKey: Self.mayBeArmedKey) }
         holdAlwaysSession(enabled && !wanted.isEmpty)
     }
 
@@ -91,7 +109,13 @@ actor PlaceMonitor {
     /// Whether this launch made the CLMonitor, which happens once alerts are on.
     var hasMonitor: Bool { creation != nil }
 
+    /// The armed places, read after any sync already asked for, so a read
+    /// right after turning alerts on sees every place.
     func monitoredIdentifiers() async -> [String] {
+        await syncs.run { await self.identifiers() }
+    }
+
+    private func identifiers() async -> [String] {
         guard let creation else { return [] }
         return await creation.value.identifiers
     }
@@ -107,14 +131,14 @@ actor PlaceMonitor {
 actor JobQueue {
     private var last: Task<Void, Never>?
 
-    func run(_ job: @escaping @Sendable () async -> Void) async {
+    func run<T: Sendable>(_ job: @escaping @Sendable () async -> T) async -> T {
         let previous = last
         let current = Task {
             await previous?.value
-            await job()
+            return await job()
         }
-        last = current
-        await current.value
+        last = Task { _ = await current.value }
+        return await current.value
     }
 }
 

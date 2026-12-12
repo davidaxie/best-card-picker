@@ -69,7 +69,11 @@ Decided by David on 2026-12-11:
    - Turn on a Focus and tap Test alert again: the alert still shows (Time Sensitive).
    - Walk to a saved place with the app closed: the alert arrives.
    - Offline mode hides the map; the grid, store search and Test alert still work.
-   - Lock Screen widget, "Which card here in Card Picker" in Siri, and Settings > About links.
+   - Lock Screen widget and Settings > About links.
+   - Siri, "Which card here in Card Picker", with location at While Using (what most people will
+     grant now): it should name the card for the store you're in. Then delete and reinstall, and ask
+     Siri before opening the Map tab: it should answer or say it needs location, not hang. Review
+     notes step 8 asks the reviewer to try Siri, so drop that step if either case fails.
    - Clear all data empties the app.
 
 ### Upload
@@ -343,9 +347,11 @@ Keep these rules when you change the tests:
 - App Privacy answers: Data Not Collected, no tracking.
 - EU trader status, if App Store Connect asks.
 - Copyright line: the legal name on the developer account.
-- Support contact: Apple guideline 1.5 asks for an easy way to reach the developer. The support page
-  points to GitHub Issues, which needs a GitHub account. If App Review objects, add a contact form or
-  a dedicated support address (not a personal one) to the support page.
+- Support contact (decided 2026-12-11): a new app-support Gmail address that David creates, shared
+  with his other app, for guideline 1.5. The hosted support and privacy pages show it (written as
+  `SUPPORT_CONTACT` in the Pages repo until it exists), with GitHub Issues as a second option. Once
+  the address exists, also set `AppLinks.supportEmail` in `ios/App/Views/AboutView.swift` before
+  archiving, so About shows an Email support row; while it is nil, About shows none.
 - Finance category: App Review is strict with finance apps from individual developers (guideline
   5.1.1(ix)) when they offer banking or lending. This app does neither, and the review notes say so.
   If Review still objects, Utilities as primary is the fallback.

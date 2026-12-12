@@ -233,6 +233,7 @@ A SwiftUI app that tells David which card to tap in a store, three ways: a one-t
 - Targets: the app, a widget extension, and App Intents in the app target.
 - Storage: one JSON file in the app's Documents folder with complete file protection. No iCloud or CloudKit in v1.
 - Install from Xcode on the Mac. With a free Apple ID the app stops working after 7 days and must be reinstalled; the $99 a year Apple Developer Program extends that to a year.
+  - **Updated 2026-12-11:** a free Apple ID can no longer sign it, because of the Time Sensitive notifications entitlement; it needs the paid program (`ios/README.md`).
   - **Added 2026-12-11:** builds go out through TestFlight (`ios/TESTFLIGHT.md`) and the App Store (`ios/APPSTORE.md`).
 - Moving rules between devices: export cards.json from the extension, AirDrop it to the iPhone, and open it in the app through the share sheet or a file importer.
 
