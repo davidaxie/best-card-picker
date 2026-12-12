@@ -13,15 +13,13 @@ struct BestCardPickerApp: App {
     init() {
         // Set before launch finishes so an alert posted while the app is open still shows.
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
-        // CLMonitor delivers saved place events to whichever launch is running,
-        // including a background relaunch, so start listening right away.
-        // A background relaunch may never build the UI, so sync here too (this
-        // also takes the Always service session that keeps fences armed).
+        // With Saved place alerts on, CLMonitor delivers saved place events to
+        // whichever launch is running, including a background relaunch, which
+        // may never build the UI. So sync right away: it starts listening, then
+        // arms the saved places and takes the Always service session that keeps
+        // fences armed. With alerts off, it does nothing.
         let d = AppModel.shared.data
-        Task {
-            await PlaceMonitor.shared.start()
-            await PlaceMonitor.shared.sync(places: d.savedPlaces, enabled: d.savedPlaceAlerts)
-        }
+        Task { await PlaceMonitor.shared.sync(places: d.savedPlaces, enabled: d.savedPlaceAlerts) }
     }
 
     var body: some Scene {

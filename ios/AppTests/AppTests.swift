@@ -153,6 +153,45 @@ final class AppTests: XCTestCase {
         XCTAssertNil(LocationAccess.notificationsFix(.ephemeral, alertsOn: true))
     }
 
+    /// CLMonitor relaunches the app for saved places only while alerts are on,
+    /// so with alerts off a launch, a save or the Map tab makes no CLMonitor.
+    /// (Turning alerts on arms it; the simulator can't check that in a test.)
+    func testPlaceMonitorWaitsForAlerts() async {
+        let monitor = PlaceMonitor()
+        let place = SavedPlace(name: "Trader Joe's", latitude: 37.3349, longitude: -122.0090, category: "us_supermarket")
+        await monitor.sync(places: [place], enabled: false)
+        let identifiers = await monitor.monitoredIdentifiers()
+        let made = await monitor.hasMonitor
+        XCTAssertEqual(identifiers, [])
+        XCTAssertFalse(made)
+    }
+
+    /// Saved place syncs suspend at every CLMonitor call. The queue still runs
+    /// each one whole, in order, so turning alerts on and quickly off can't
+    /// leave places armed.
+    func testJobQueueRunsOneJobAtATime() async {
+        let queue = JobQueue()
+        let log = Log()
+        let first = Task {
+            await queue.run {
+                await log.add("first starts")
+                try? await Task.sleep(for: .milliseconds(50))
+                await log.add("first ends")
+            }
+        }
+        while await log.entries.isEmpty { await Task.yield() }
+        let second = Task { await queue.run { await log.add("second") } }
+        await first.value
+        await second.value
+        let entries = await log.entries
+        XCTAssertEqual(entries, ["first starts", "first ends", "second"])
+    }
+
+    private actor Log {
+        var entries: [String] = []
+        func add(_ entry: String) { entries.append(entry) }
+    }
+
     func testImportKeepsCapsForRemainingCards() throws {
         let m = fixtureModel()
         m.update { $0.setCap(cardId: "amex-gold", category: "restaurant", reached: true) }

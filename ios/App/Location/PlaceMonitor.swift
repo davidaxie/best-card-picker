@@ -5,10 +5,10 @@ import BestCardEngine
 import CardPickerCore
 
 /// Saved places (max 20) as CLMonitor circular conditions of about 100 m.
-/// On entry it posts a local notification with the best card. CLMonitor
-/// relaunches the app in the background for events, so `start()` runs at every
-/// launch. The data comes from the App Group snapshot because the Documents
-/// file is unreadable while the phone is locked.
+/// On entry it posts a local notification with the best card. While alerts are
+/// on, CLMonitor relaunches the app in the background for events, so `sync`
+/// runs at every launch. The data comes from the App Group snapshot because
+/// the Documents file is unreadable while the phone is locked.
 actor PlaceMonitor {
     static let shared = PlaceMonitor()
     static let monitorName = "BestCardPickerSavedPlaces"
@@ -23,6 +23,10 @@ actor PlaceMonitor {
     /// background. Holding an explicit Always session while alerts are on
     /// keeps them armed. (iOS 17 has no service sessions and needs none.)
     private var alwaysSession: AnyObject?
+    /// Syncs suspend at every CLMonitor call, so turning alerts on and
+    /// quickly off could otherwise finish in the wrong order and leave places
+    /// armed with alerts off.
+    private let syncs = JobQueue()
 
     private func get() async -> CLMonitor {
         if let creation { return await creation.value }
@@ -31,7 +35,7 @@ actor PlaceMonitor {
         return await task.value
     }
 
-    func start() async {
+    private func start() async {
         guard !listening else { return }
         listening = true
         let m = await get()
@@ -46,8 +50,18 @@ actor PlaceMonitor {
         }
     }
 
-    /// Make the monitored conditions match the saved places exactly.
+    /// Make the monitored conditions match the saved places exactly, and
+    /// listen for arrivals while alerts are on. Syncs run one at a time, in
+    /// the order they were asked for.
     func sync(places: [SavedPlace], enabled: Bool) async {
+        await syncs.run { await self.apply(places: places, enabled: enabled) }
+    }
+
+    /// With alerts off since launch it makes no CLMonitor: turning alerts off
+    /// removed every condition then, so there is nothing to remove.
+    private func apply(places: [SavedPlace], enabled: Bool) async {
+        guard enabled || creation != nil else { return }
+        if enabled { await start() }   // before arming: a background relaunch is here for an arrival
         let m = await get()
         let wanted = enabled ? Array(places.prefix(SavedPlace.maxCount)) : []
         let wantedIds = Set(wanted.map(\.id.uuidString))
@@ -62,7 +76,6 @@ actor PlaceMonitor {
             await m.add(condition, identifier: place.id.uuidString, assuming: .unsatisfied)
         }
         holdAlwaysSession(enabled && !wanted.isEmpty)
-        if enabled { await start() }
     }
 
     private func holdAlwaysSession(_ hold: Bool) {
@@ -75,13 +88,33 @@ actor PlaceMonitor {
         }
     }
 
+    /// Whether this launch made the CLMonitor, which happens once alerts are on.
+    var hasMonitor: Bool { creation != nil }
+
     func monitoredIdentifiers() async -> [String] {
-        await get().identifiers
+        guard let creation else { return [] }
+        return await creation.value.identifiers
     }
 
     private func handle(identifier: String, state: CLMonitor.Event.State) async {
         guard state == .satisfied else { return }
         await PlaceArrival.handle(placeId: identifier)
+    }
+}
+
+/// Runs async jobs one at a time, each after the one added before it. An actor
+/// alone doesn't: it lets the next call start while one is suspended.
+actor JobQueue {
+    private var last: Task<Void, Never>?
+
+    func run(_ job: @escaping @Sendable () async -> Void) async {
+        let previous = last
+        let current = Task {
+            await previous?.value
+            await job()
+        }
+        last = current
+        await current.value
     }
 }
 
