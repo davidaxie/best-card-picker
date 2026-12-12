@@ -27,11 +27,13 @@
 		5BA59756C00AD98F03E75D70 /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65059BE5CF082F6FF08EC0F6 /* SharedConstants.swift */; };
 		5C838DD73FE8676A3CE494F1 /* KeyboardDone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D25DF0E2DFF566D448053 /* KeyboardDone.swift */; };
 		5F044E221DC46186A7DFA87A /* BestCardPickerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D444DCD929D8646557CFC082 /* BestCardPickerApp.swift */; };
+		5FBB1BC0A4EA84F61ABCD325 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B4BF16C42106352AF0E9AB /* Design.swift */; };
 		68E7F79FB5007A98494EB57D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E6F0340622F50452053185F9 /* PrivacyInfo.xcprivacy */; };
 		861C679362557EEB196A25C7 /* AppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA946807683C6A2C2F51493E /* AppTests.swift */; };
 		88CA3B94CB34F1880FF0C02C /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65059BE5CF082F6FF08EC0F6 /* SharedConstants.swift */; };
 		8D583EDF28BDBC1AFDB70CB2 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A272C23668629B5271858555 /* AppModel.swift */; };
 		98B54F81F5B5B47337187314 /* WhichCardHereIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B61462D159B8BDE58765467 /* WhichCardHereIntent.swift */; };
+		9AEB7CBB70420630B3BAC175 /* AuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CCFC60F8955C84ADFA5B73F /* AuditTests.swift */; };
 		A240ABF69BF2F1EC3245BA35 /* GridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 714AB7D514C20C3DBB566090 /* GridView.swift */; };
 		ABC27BF12AD8B79E1179272B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DECADA78912DAEE90A8D9CC1 /* SettingsView.swift */; };
 		ACC0752302BAE1587F1EA9B1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3916C8471950A140B76A2DB0 /* Assets.xcassets */; };
@@ -93,8 +95,10 @@
 		3F1A290AF562BE314A83D22B /* BestCardPickerUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BestCardPickerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3F48167AB1A155393006329A /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		4991D14E1C127F26B828801E /* NearbyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyView.swift; sourceTree = "<group>"; };
+		4CCFC60F8955C84ADFA5B73F /* AuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuditTests.swift; sourceTree = "<group>"; };
 		52AE9FAAB25E558627F97999 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
 		544D25DF0E2DFF566D448053 /* KeyboardDone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardDone.swift; sourceTree = "<group>"; };
+		57B4BF16C42106352AF0E9AB /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
 		598ACEEB6DDBADC5CFF1D35C /* BestCardEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BestCardEngine; path = Packages/BestCardEngine; sourceTree = SOURCE_ROOT; };
 		6165665FD834314EDA45A227 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		65059BE5CF082F6FF08EC0F6 /* SharedConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedConstants.swift; sourceTree = "<group>"; };
@@ -178,6 +182,7 @@
 				F9413E84136991F85C2DB7A9 /* CardFace.swift */,
 				C9A374602F9906713F574BA3 /* CardsView.swift */,
 				FC850F8E9AF6390EC95030E4 /* CatalogViews.swift */,
+				57B4BF16C42106352AF0E9AB /* Design.swift */,
 				714AB7D514C20C3DBB566090 /* GridView.swift */,
 				544D25DF0E2DFF566D448053 /* KeyboardDone.swift */,
 				4991D14E1C127F26B828801E /* NearbyView.swift */,
@@ -208,6 +213,7 @@
 		4CCB5F32D950E0E4F26A02F3 /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				4CCFC60F8955C84ADFA5B73F /* AuditTests.swift */,
 				6BFAFF78DCFBA57C860C20B1 /* ScreenshotTests.swift */,
 				7364A851687AC9EFCC7D5817 /* UITests.swift */,
 			);
@@ -498,6 +504,7 @@
 				AF092C410A8B51F51E151283 /* CardFace.swift in Sources */,
 				E9816B39E30F12CF93B9B6C7 /* CardsView.swift in Sources */,
 				2354101ADDBB9FEF3D757630 /* CatalogViews.swift in Sources */,
+				5FBB1BC0A4EA84F61ABCD325 /* Design.swift in Sources */,
 				A240ABF69BF2F1EC3245BA35 /* GridView.swift in Sources */,
 				50B77474F281FB4FA21A4B04 /* HereResolver.swift in Sources */,
 				5C838DD73FE8676A3CE494F1 /* KeyboardDone.swift in Sources */,
@@ -519,6 +526,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9AEB7CBB70420630B3BAC175 /* AuditTests.swift in Sources */,
 				13D4AC5FC00D1C07BD02FFF7 /* ScreenshotTests.swift in Sources */,
 				C73872E336838124F0E930BF /* UITests.swift in Sources */,
 			);
@@ -782,6 +790,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/BestCardPicker.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = App/Info.plist;
@@ -800,6 +809,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/BestCardPicker.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = App/Info.plist;

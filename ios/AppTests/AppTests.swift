@@ -1,5 +1,6 @@
 import CoreLocation
 import UserNotifications
+import SwiftUI
 import XCTest
 import BestCardEngine
 import CardPickerCore
@@ -464,5 +465,26 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(AppLinks.privacyPolicy.absoluteString, "https://davidaxie.github.io/apps/best-card-picker/privacy/")
         XCTAssertEqual(AppLinks.support.absoluteString, "https://davidaxie.github.io/apps/best-card-picker/support/")
         XCTAssertEqual(AppLinks.supportMail.absoluteString, "mailto:daxxct@gmail.com")
+    }
+
+    /// Map distances follow the region: feet and miles in the US, not metres.
+    func testNearbyDistanceUsesLocalUnits() {
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(NearbyView.distance(50, locale: us), "150 ft")
+        XCTAssertTrue(NearbyView.distance(1_600, locale: us).hasSuffix(" mi"), NearbyView.distance(1_600, locale: us))
+        XCTAssertEqual(NearbyView.distance(50, locale: Locale(identifier: "de_DE")), "50 m")
+    }
+
+    /// Badge letters stay readable on every card colour: white on dark, black
+    /// on silver, gold, light orange and light blue, where white fell under 4.5:1.
+    func testBadgeTextContrast() {
+        for dark in ["#1A4C8B", "#000000", "#B0151E"] {
+            XCTAssertEqual(Color.badgeText(onHex: dark), .white, dark)
+        }
+        for light in ["#F2F2F2", "#B4B8BC", "#C5A25A", "#EF6B1F", "#8E949A", "#3A7BD5"] {
+            XCTAssertEqual(Color.badgeText(onHex: light), .black, light)
+        }
+        XCTAssertEqual(Color.badgeText(onHex: nil), .white, "no colour: the accent badge")
+        XCTAssertNil(Color(hex: "#12345"))
     }
 }

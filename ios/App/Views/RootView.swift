@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 import BestCardEngine
 import CardPickerCore
@@ -7,6 +8,7 @@ struct RootView: View {
     @Environment(ImportController.self) private var importer
     @Environment(\.undoManager) private var undoManager
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         @Bindable var model = model
@@ -30,13 +32,13 @@ struct RootView: View {
                 UndoBanner(offer: offer)
                     .padding(.horizontal)
                     .padding(.bottom, 56)   // above the tab bar
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .task(id: UndoTimer(offer: offer.id, voiceOver: voiceOver)) {
                         await UndoBanner.expire(after: UndoBanner.lifetime(voiceOver: voiceOver)) { model.dismissUndo(offer.id) }
                     }
             }
         }
-        .animation(.default, value: model.undoOffer?.id)
+        .animation(Design.Motion.content, value: model.undoOffer?.id)
         // Shake to undo works for the same offer, and only while it lasts.
         .onChange(of: model.undoOffer?.id) { _, id in
             undoManager?.removeAllActions(withTarget: model)
@@ -93,19 +95,21 @@ struct UndoBanner: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.m) {
             // No line limit: a long card name at a large text size wraps instead of being cut off.
             Text(offer.message).font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("undoMessage")
-            Spacer(minLength: 8)
-            Button("Undo") { model.undo() }
+            Spacer(minLength: Design.Space.s)
+            Button("Undo") { withAnimation(Design.Motion.content) { model.undo() } }
                 .font(.subheadline.weight(.semibold))
                 .fixedSize()
+                .frame(minHeight: 44)   // a full-size target in a short banner
+                .contentShape(Rectangle())
                 .accessibilityIdentifier("undoButton")
         }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .padding(.horizontal, Design.Space.l).padding(.vertical, Design.Space.m)
+        .background(.regularMaterial, in: RoundedRectangle(Design.Radius.control))
         .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
         .accessibilityElement(children: .contain)
         .accessibilityAction(.escape) { model.dismissUndo(offer.id) }
@@ -127,11 +131,11 @@ struct AddCardsPrompt: View {
         } actions: {
             if empty {
                 Button("Add a card") { open(catalog: true) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).controlSize(.large)
                     .accessibilityIdentifier("addCardsPrompt")
             } else {
                 Button("Open My cards") { open(catalog: false) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).controlSize(.large)
                     .accessibilityIdentifier("openMyCards")
             }
         }
@@ -151,13 +155,14 @@ struct AnswerView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Design.Space.s) {
             if let placeName {
                 Text(placeName).font(.subheadline).foregroundStyle(.secondary)
                     .accessibilityIdentifier("answerPlace")
             }
             typeSize.badgeLayout {
                 CardBadge(card: answer.card)
+                    .accessibilityHidden(true)   // the name follows
                 Text(answer.card.name)
                     .font(.title2.bold())
                     .accessibilityIdentifier("answerCardName")
@@ -177,14 +182,14 @@ struct AnswerView: View {
             ForEach(answer.recommendation.warnings, id: \.message) { w in
                 Label(w.message, systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Design.Palette.warning)
             }
             Text("Open Wallet and swipe to this card.")
-                .font(.caption2).foregroundStyle(.tertiary)
+                .font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
+        .padding(Design.Space.l)
+        .background(.background.secondary, in: RoundedRectangle(Design.Radius.card))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("answer")
     }
@@ -196,7 +201,7 @@ extension DynamicTypeSize {
     var badgeLayout: AnyLayout {
         isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Design.Space.s))
     }
 }
 
@@ -206,17 +211,36 @@ struct CardBadge: View {
         Text(card.shortCode ?? String(card.name.prefix(3)).uppercased())
             .font(.caption.bold().monospaced())
             .padding(.horizontal, 6).padding(.vertical, 3)
-            .foregroundStyle(.white)
-            .background(Color(hex: card.color) ?? .accentColor, in: RoundedRectangle(cornerRadius: 5))
+            .foregroundStyle(Color.badgeText(onHex: card.color))
+            // A card without a colour (a custom card) gets the app's navy in light and
+            // dark alike: the lighter dark-mode accent is too pale for white letters.
+            .background(Color(hex: card.color) ?? Color(hex: "#1A4C8B")!, in: RoundedRectangle(Design.Radius.badge))
+            // VoiceOver hears the card, not "G, O, L, D".
+            .accessibilityLabel(card.name)
     }
 }
 
 extension Color {
     init?(hex: String?) {
+        guard let (r, g, b) = Self.rgb(hex) else { return nil }
+        self.init(red: r, green: g, blue: b)
+    }
+
+    /// White on dark badge colours, black on light ones (silver, gold, light
+    /// orange), whichever has more contrast. No colour means the accent badge.
+    static func badgeText(onHex hex: String?) -> Color {
+        guard let (r, g, b) = rgb(hex) else { return .white }
+        func linear(_ c: Double) -> Double { c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+        let luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+        // Contrast with white is 1.05 / (L + 0.05) and with black (L + 0.05) / 0.05.
+        return 1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.05 ? .white : .black
+    }
+
+    private static func rgb(_ hex: String?) -> (Double, Double, Double)? {
         guard var s = hex?.trimmingCharacters(in: .whitespaces), s.hasPrefix("#") else { return nil }
         s.removeFirst()
         guard s.count == 6, let v = UInt32(s, radix: 16) else { return nil }
-        self.init(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+        return (Double((v >> 16) & 0xFF) / 255, Double((v >> 8) & 0xFF) / 255, Double(v & 0xFF) / 255)
     }
 }
 
@@ -224,6 +248,7 @@ extension Color {
 struct HereSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State private var result: HereResolver.Result?
 
     var body: some View {
@@ -236,7 +261,19 @@ struct HereSheet: View {
                         if let answer = result.answer {
                             AnswerView(answer: answer, placeName: result.placeName).padding()
                         } else {
-                            ContentUnavailableView("No answer", systemImage: "location.slash", description: Text(result.message))
+                            ContentUnavailableView {
+                                Label("No answer", systemImage: "location.slash")
+                            } description: {
+                                Text(result.message)
+                            } actions: {
+                                // Only the Settings app can turn location back on after "Don't Allow".
+                                if LocationService.shared.status == .denied,
+                                   let url = URL(string: UIApplication.openSettingsURLString) {
+                                    Button("Open Settings") { openURL(url) }
+                                        .buttonStyle(.borderedProminent).controlSize(.large)
+                                        .accessibilityIdentifier("hereOpenSettings")
+                                }
+                            }
                         }
                     }
                 } else {

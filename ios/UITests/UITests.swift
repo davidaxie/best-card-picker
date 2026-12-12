@@ -110,6 +110,77 @@ final class CardPickerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["tile-gas"].exists)
     }
 
+    /// The tapped tile reads as selected, and the abroad switch sits right
+    /// under the answer, so flipping it shows the answer change without scrolling.
+    @MainActor
+    func testSelectedTileAndAbroadSwitchByTheAnswer() {
+        let app = launch()
+        let gas = app.buttons["tile-gas"]
+        gas.tap()
+        let name = app.staticTexts["answerCardName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 2))
+        XCTAssertTrue(gas.isSelected, "VoiceOver hears the tapped tile as selected")
+        XCTAssertFalse(app.buttons["tile-us_supermarket"].isSelected)
+        let abroad = app.switches["foreignToggle"]
+        XCTAssertTrue(abroad.isHittable, "no scrolling to reach it")
+        XCTAssertLessThan(abroad.frame.minY, gas.frame.minY, "above the grid, next to the answer")
+    }
+
+    /// With location denied, "Which card here?" offers the Settings app (the only
+    /// way back after "Don't Allow"), and the Map, zoomed out to the whole
+    /// country, asks to zoom in instead of offering to search all of it.
+    @MainActor
+    func testLocationDeniedOffersSettingsAndZoomIn() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-fixtureCards"]
+        app.resetAuthorizationStatus(for: .location)
+        // Even if a step fails: later tests start from "not asked".
+        addTeardownBlock { app.resetAuthorizationStatus(for: .location) }
+        app.launch()
+        app.buttons["Which card here?"].firstMatch.tap()
+        let deny = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            .alerts.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
+        XCTAssertTrue(deny.waitForExistence(timeout: 5))
+        deny.tap()
+        XCTAssertTrue(app.buttons["hereOpenSettings"].waitForExistence(timeout: 5))
+        app.buttons["Done"].firstMatch.tap()
+        app.tabBars.buttons["Map"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["zoomInToSearch"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["searchThisArea"].exists)
+    }
+
+    /// A live text size change on the Map tab (Apple's Dynamic Type audit makes
+    /// several) once left the list under the map empty until the app restarted.
+    @MainActor
+    func testMapListSurvivesTextSizeChange() throws {
+        // A busy street, so the list is long: stores around you, then the saved places.
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 45.53437, longitude: -122.62074))
+        XCUIApplication().resetAuthorizationStatus(for: .location)   // so the stores load after Allow
+        addTeardownBlock { XCUIApplication().resetAuthorizationStatus(for: .location) }
+        let app = launch(["-savedPlaces"])
+        app.tabBars.buttons["Map"].tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
+        if allow.waitForExistence(timeout: 3) { allow.tap() }   // iOS asks only the first time
+        let saved = app.descendants(matching: .any)["saved-Trader Joe's"]
+        let list = app.collectionViews.firstMatch   // swiping the screen's middle would pan the map
+        func reach() -> Bool {
+            for _ in 0..<8 where !(saved.exists && saved.isHittable) { list.swipeUp() }
+            return saved.exists && saved.isHittable
+        }
+        XCTAssertTrue(list.waitForExistence(timeout: 3))
+        // The stores come from Apple Maps, so this needs the network.
+        let stores = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'nearby-'")).firstMatch
+        try XCTSkipUnless(stores.waitForExistence(timeout: 20), "No stores from Apple Maps: is the Mac online?")
+        XCTAssertTrue(reach())
+        list.swipeUp()   // to the end of the list
+        try app.performAccessibilityAudit(for: .dynamicType) { _ in true }   // only for the size changes
+        // Rows show again without touching the list, which used to stay empty.
+        let row = list.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'nearby-' OR identifier BEGINSWITH 'saved-'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        XCTAssertTrue(reach())
+    }
+
     /// The card editor refuses a pasted card number and keeps the card unchanged.
     @MainActor
     func testCardEditorRefusesACardNumber() {

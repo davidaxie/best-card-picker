@@ -93,7 +93,7 @@ struct CardDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("cardFacts")
                 if let entry, let status = Catalog.statusText(entry, catalog: model.catalog) {
-                    Text(status).font(.footnote.weight(.semibold)).foregroundStyle(.orange)
+                    Text(status).font(.footnote.weight(.semibold)).foregroundStyle(Design.Palette.warning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let note = Catalog.unconfirmedText(entry?.verify) {
@@ -102,7 +102,7 @@ struct CardDetailView: View {
                 }
                 if mine == nil, let entry, model.data.cardsFile.cards.contains(where: { $0.catalogId == entry.catalogId }) {
                     Label("In My cards. Adding it again makes a second copy.", systemImage: "checkmark.circle.fill")
-                        .font(.footnote).foregroundStyle(.green)
+                        .font(.footnote).foregroundStyle(Design.Palette.positive)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -129,7 +129,7 @@ struct CardDetailView: View {
                 ForEach(lines, id: \.self) { Text($0).font(.callout) }
                 if update, card.catalogEdited == true {
                     Text("You changed this card's rules. Updating replaces them with the catalog's.")
-                        .font(.footnote).foregroundStyle(.orange)
+                        .font(.footnote).foregroundStyle(Design.Palette.warning)
                 }
                 HStack {
                     Button(review ? "Use catalog rules" : "Update card") {
@@ -254,13 +254,14 @@ struct CardDetailView: View {
         return Section {
             ForEach(Array(Catalog.earnLines(card, pointValueCents: cents, date: today).enumerated()), id: \.offset) { _, line in
                 let value = Text("~\(Format.cents(line.centsPerDollar))¢ / $1").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    .accessibilityLabel("about \(Format.cents(line.centsPerDollar)) cents per dollar")
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(line.rateText).font(.body.monospacedDigit().weight(.semibold)).frame(minWidth: 40, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(line.label)
                         if let detail = line.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
                         if let note = line.note { Text(note).font(.caption).foregroundStyle(.secondary) }
-                        if line.verify { Text("Not confirmed with the issuer").font(.caption2).foregroundStyle(.orange) }
+                        if line.verify { Text("Not confirmed with the issuer").font(.caption2).foregroundStyle(Design.Palette.warning) }
                         // At the accessibility sizes a column beside the label leaves it a few letters wide.
                         if typeSize.isAccessibilitySize { value }
                     }
@@ -355,7 +356,7 @@ struct CardDetailView: View {
         Section {
             if Catalog.isStale(entry, date: today) {
                 Label("These rules may be out of date.", systemImage: "clock.badge.exclamationmark")
-                    .font(.footnote).foregroundStyle(.orange)
+                    .font(.footnote).foregroundStyle(Design.Palette.warning)
                     .accessibilityIdentifier("staleRules")
             }
             Text(Catalog.sourceText(entry))

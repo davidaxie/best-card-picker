@@ -13,60 +13,71 @@ struct CatalogSheet: View {
     @State private var filters: Set<Catalog.Filter> = []
     @State private var added: AddedCard?
     @State private var custom: Card?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if let added {
-            JustGotItView(added: added) { dismiss() }
-        } else {
-            NavigationStack {
-                List {
-                    // The catalog note shows before any scrolling: under the chips while
-                    // browsing, after the few search results while searching, so at large
-                    // text sizes it never pushes the results under the keyboard.
-                    let browsing = Catalog.searchWords(query).isEmpty
-                    Section {
-                        filterChips
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
-                    } footer: {
-                        if browsing { catalogNote }
-                    }
-                    let results = Catalog.search(model.catalog, query: query, filters: Array(filters))
-                    if results.isEmpty {
-                        Text(query.isEmpty ? "No catalog card has all of these." : "No catalog card matches “\(query)”.")
-                            .foregroundStyle(.secondary)
-                            .accessibilityIdentifier("catalogNoMatch")
-                    } else if browsing {
-                        ForEach(Self.byIssuer(results), id: \.issuer) { group in
-                            Section(group.issuer) { ForEach(group.entries) { row($0) } }
-                        }
-                    } else {
-                        Section { ForEach(results) { row($0) } }
-                    }
-                    Section {
-                        Button("Can't find your card? Create a custom card") {
-                            custom = Card(id: "card-\(Int(Date().timeIntervalSince1970))", name: "New card", network: "visa",
-                                          currency: "cash", foreignFeePct: 0, baseRate: 1, rules: [])
-                        }
-                        .accessibilityIdentifier("createCustomCard")
-                    } footer: {
-                        if !browsing { catalogNote }
-                    }
+        ZStack {
+            if let added {
+                // The next step slides in like a pushed screen, so the swap reads as progress.
+                JustGotItView(added: added) { dismiss() }
+                    .transition(reduceMotion ? .opacity : .push(from: .trailing))
+            } else {
+                catalog
+                    .transition(reduceMotion ? .opacity : .push(from: .trailing))
+            }
+        }
+        .animation(Design.Motion.content, value: added == nil)
+    }
+
+    private var catalog: some View {
+        NavigationStack {
+            List {
+                // The catalog note shows before any scrolling: under the chips while
+                // browsing, after the few search results while searching, so at large
+                // text sizes it never pushes the results under the keyboard.
+                let browsing = Catalog.searchWords(query).isEmpty
+                Section {
+                    filterChips
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                } footer: {
+                    if browsing { catalogNote }
                 }
-                .listSectionSpacing(.compact)
-                .contentMargins(.top, 4, for: .scrollContent)   // the chips sit right under the search field
-                .navigationTitle("Add a card")
-                .navigationBarTitleDisplayMode(.inline)
-                .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Card, bank or nickname (CSP, Amex Plat)")
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .navigationDestination(for: CardRoute.self) { CardDetailView(route: $0) { added = $0 } }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                let results = Catalog.search(model.catalog, query: query, filters: Array(filters))
+                if results.isEmpty {
+                    Text(query.isEmpty ? "No catalog card has all of these." : "No catalog card matches “\(query)”.")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("catalogNoMatch")
+                } else if browsing {
+                    ForEach(Self.byIssuer(results), id: \.issuer) { group in
+                        Section(group.issuer) { ForEach(group.entries) { row($0) } }
+                    }
+                } else {
+                    Section { ForEach(results) { row($0) } }
                 }
-                .sheet(item: $custom) { card in
-                    CardEditor(card: card) { dismiss() }
+                Section {
+                    Button("Can't find your card? Create a custom card") {
+                        custom = Card(id: "card-\(Int(Date().timeIntervalSince1970))", name: "New card", network: "visa",
+                                      currency: "cash", foreignFeePct: 0, baseRate: 1, rules: [])
+                    }
+                    .accessibilityIdentifier("createCustomCard")
+                } footer: {
+                    if !browsing { catalogNote }
                 }
+            }
+            .listSectionSpacing(.compact)
+            .contentMargins(.top, 4, for: .scrollContent)   // the chips sit right under the search field
+            .navigationTitle("Add a card")
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Card, bank or nickname (CSP, Amex Plat)")
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
+            .navigationDestination(for: CardRoute.self) { CardDetailView(route: $0) { added = $0 } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+            .sheet(item: $custom) { card in
+                CardEditor(card: card) { dismiss() }
             }
         }
     }
@@ -78,26 +89,33 @@ struct CatalogSheet: View {
 
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: Design.Space.s) {
                 ForEach(Catalog.Filter.allCases, id: \.self) { filter in
                     let on = filters.contains(filter)
                     Button {
-                        if on { filters.remove(filter) } else { filters.insert(filter) }
+                        withAnimation(Design.Motion.select) {
+                            if on { filters.remove(filter) } else { filters.insert(filter) }
+                        }
                     } label: {
                         Text(Self.label(filter))
                             .font(.subheadline.weight(.medium))
-                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .padding(.horizontal, Design.Space.m).padding(.vertical, 6)
+                            .frame(minHeight: 32)
                             .foregroundStyle(on ? Color.white : Color.primary)
                             // A fill, not a background colour: it shows on the grouped list's grey too.
                             .background(on ? Color.accentColor : Color(.tertiarySystemFill), in: Capsule())
+                            // A 32-point chip with a 44-point target.
+                            .padding(.vertical, 6)
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableButtonStyle())
                     .accessibilityAddTraits(on ? .isSelected : [])
                     .accessibilityIdentifier("filter-\(filter.rawValue)")
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 4)
+            .padding(.horizontal, Design.Space.l)
         }
+        .sensoryFeedback(.selection, trigger: filters)
     }
 
     private func row(_ entry: CatalogEntry) -> some View {
@@ -141,14 +159,14 @@ struct CatalogRow: View {
             CardFace(art: .of(entry))
                 .accessibilityHidden(true)   // the row reads the name once, from the text
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.card.name).font(.subheadline.weight(.semibold))
+                Text(entry.card.name).font(.headline)
                 Text("\(entry.issuer) · \(Catalog.feeText(entry))").font(.caption).foregroundStyle(.secondary)
                 Text(Catalog.earnSummary(Catalog.instantiate(entry), date: Today.string())).font(.caption)
                 if let aliasMatch {
                     Text("Matches “\(aliasMatch)”").font(.caption2).foregroundStyle(.secondary)
                 }
                 if let status = Catalog.statusText(entry, catalog: model.catalog) {
-                    Text(status).font(.caption2.weight(.semibold)).foregroundStyle(.orange)
+                    Text(status).font(.caption2.weight(.semibold)).foregroundStyle(Design.Palette.warning)
                 }
             }
             // Side by side this pushes the trailing mark to the edge; stacked it would only add a gap.
@@ -156,7 +174,7 @@ struct CatalogRow: View {
             if model.data.cardsFile.cards.contains(where: { $0.catalogId == entry.catalogId }) {
                 Label("In My cards", systemImage: "checkmark.circle.fill")
                     .labelStyle(.iconOnly)
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Design.Palette.positive)
                     .accessibilityIdentifier("inMyCards")
             }
         }

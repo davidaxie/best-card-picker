@@ -276,7 +276,9 @@ enum UITestSetup {
     /// the catalog's default, as adding the cards on a fresh install does,
     /// instead of the fixture's own values; -offline turns on Offline mode;
     /// -savedPlaces saves three stores in Portland's Hollywood District, a
-    /// public shopping area where ios/scripts/screenshots.sh puts the simulator.
+    /// public shopping area where ios/scripts/screenshots.sh puts the simulator;
+    /// -manyCards adds the first 24 catalog cards; -longNames gives every card
+    /// and saved place a long name, for layout checks (ios/scripts/audit.sh).
     static func apply(_ arguments: [String], to data: inout AppData) {
         if arguments.contains("-fixtureCards") { data = .fixture() }
         if arguments.contains("-olderRules"), let i = data.cardsFile.cards.firstIndex(where: { $0.id == "amex-blue-cash-everyday" }) {
@@ -292,6 +294,13 @@ enum UITestSetup {
         }
         if arguments.contains("-offline") { data.offlineMode = true }
         if arguments.contains("-savedPlaces") { data.savedPlaces = savedPlaces }
+        if arguments.contains("-manyCards"), let catalog = CatalogFile.bundled {
+            for entry in catalog.cards.prefix(24) { _ = data.add(entry, choices: nil, catalog: catalog, today: Today.string()) }
+        }
+        if arguments.contains("-longNames") {
+            for i in data.cardsFile.cards.indices { data.cardsFile.cards[i].name += " for groceries, gas and travel" }
+            for i in data.savedPlaces.indices { data.savedPlaces[i].name = "Hollywood District \(data.savedPlaces[i].name) & Neighborhood Market" }
+        }
     }
 
     private static let savedPlaces = [

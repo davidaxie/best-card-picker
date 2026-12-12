@@ -30,7 +30,7 @@ struct MyCardsView: View {
                                             Text(card.name).font(.subheadline.weight(.semibold))
                                             Text("Your rules differ from the catalog. Review").font(.caption).foregroundStyle(.secondary)
                                         }
-                                    } icon: { Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(.orange) }
+                                    } icon: { Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(Design.Palette.warning) }
                                 }
                                 .accessibilityIdentifier("review-\(id)")
                             }
@@ -43,9 +43,9 @@ struct MyCardsView: View {
                             NavigationLink(value: CardRoute.mine(card.id)) { CardRow(card: card) }
                                 .accessibilityIdentifier("card-\(card.id)")
                                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                    Button("Remove", role: .destructive) { model.remove(card) }
+                                    Button("Remove", role: .destructive) { withAnimation(Design.Motion.content) { model.remove(card) } }
                                         .accessibilityIdentifier("remove-\(card.id)")
-                                    Button(card.isEnabled ? "Turn off" : "Turn on") { model.setEnabled(card, !card.isEnabled) }
+                                    Button(card.isEnabled ? "Turn off" : "Turn on") { withAnimation(Design.Motion.select) { model.setEnabled(card, !card.isEnabled) } }
                                         .tint(.gray)
                                 }
                         }
@@ -76,7 +76,7 @@ struct MyCardsView: View {
                         Text(AppData.addCardsMessage)
                     } actions: {
                         Button("Add a card") { model.showCatalog = true }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.borderedProminent).controlSize(.large)
                             .accessibilityIdentifier("addCardEmpty")
                     }
                 }
@@ -124,7 +124,7 @@ struct CardRow: View {
                     .accessibilityIdentifier("cardEarns")
                 let tags = tags
                 if !tags.isEmpty {
-                    Text(tags.joined(separator: " · ")).font(.caption2.weight(.semibold)).foregroundStyle(.orange)
+                    Text(tags.joined(separator: " · ")).font(.caption2.weight(.semibold)).foregroundStyle(Design.Palette.warning)
                 }
             }
             // Side by side this pushes the trailing mark to the edge; stacked it would only add a gap.

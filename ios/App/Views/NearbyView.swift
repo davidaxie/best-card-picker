@@ -11,32 +11,37 @@ import CardPickerCore
 struct NearbyView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var places: [NearbySearch.Place] = []
     @State private var status: String?
     @State private var loading = false
     @State private var asking: NearbySearch.Place?
     @State private var detail: NearbySearch.Place?
+    /// A place whose category was just picked: its card opens once the picker closes.
+    @State private var categorized: NearbySearch.Place?
     @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var pinned: String?
     @State private var searchedCenter: CLLocationCoordinate2D?
     @State private var visibleCenter: CLLocationCoordinate2D?
+    /// The map's height in degrees; zoomed out to a state or the whole country,
+    /// "this area" is too big to search.
+    @State private var visibleSpan: CLLocationDegrees = 0
     @State private var adding = false
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                if model.data.offlineMode {
-                    Label("Offline mode is on, so the map and nearby lookups are off. Use the Pick tab or a saved place.", systemImage: "wifi.slash")
-                        .font(.subheadline)
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemBackground))
-                        .accessibilityIdentifier("offlineNotice")
-                } else {
+                if !model.data.offlineMode {
                     map.frame(height: 330)
                 }
                 List {
-                    if !model.data.offlineMode {
+                    if model.data.offlineMode {
+                        // In the list, so at large text sizes it scrolls instead of being cut short.
+                        Section {
+                            Label("Offline mode is on, so the map and nearby lookups are off. Use the Pick tab or a saved place.", systemImage: "wifi.slash")
+                                .accessibilityIdentifier("offlineNotice")
+                        }
+                    } else {
                         if LocationAccess.mapNeedsSettings(LocationService.shared.status) {
                             Section { LocationOffBanner(restricted: LocationService.shared.status == .restricted) }
                         }
@@ -55,6 +60,11 @@ struct NearbyView: View {
                     }
                     SavedPlacesSection()
                 }
+                // Pull down to look again, as in any iOS list (the toolbar button stays).
+                .refreshable { if !model.data.offlineMode { await refresh() } }
+                // A new list when the text size changes: the old one kept its
+                // scroll offset and row heights and showed nothing until relaunch.
+                .id(typeSize)
             }
             .navigationTitle("Map")
             .navigationBarTitleDisplayMode(.inline)
@@ -78,9 +88,14 @@ struct NearbyView: View {
             .onChange(of: pinned) { _, key in
                 if let key, let place = places.first(where: { $0.key == key }) { open(place) }
             }
-            .sheet(item: $asking, onDismiss: { pinned = nil }) { place in
+            .sheet(item: $asking, onDismiss: {
+                pinned = nil
+                detail = categorized
+                categorized = nil
+            }) { place in
                 CategoryPicker(title: "What kind of place is \(place.name)?") { category in
                     model.update { $0.placeCategories[place.key] = category }
+                    categorized = place
                 }
             }
             .sheet(item: $detail, onDismiss: { pinned = nil }) { place in
@@ -97,7 +112,7 @@ struct NearbyView: View {
                 let category = model.data.resolve(place).category
                 Marker(place.name, systemImage: Self.symbol(category),
                        coordinate: CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude))
-                    .tint(.blue)
+                    .tint(Color.accentColor)
                     .tag(place.key)
             }
             ForEach(model.data.savedPlaces) { saved in
@@ -112,9 +127,23 @@ struct NearbyView: View {
             MapUserLocationButton()
             MapCompass()
         }
-        .onMapCameraChange(frequency: .onEnd) { visibleCenter = $0.region.center }
+        .onMapCameraChange(frequency: .onEnd) {
+            visibleCenter = $0.region.center
+            visibleSpan = $0.region.span.latitudeDelta
+        }
+        // On the map alone: on the whole view it would replace the overlays' own identifiers.
+        .accessibilityIdentifier("nearbyMap")
         .overlay(alignment: .top) {
-            if movedAway {
+            if movedAway && visibleSpan > Self.searchableSpan {
+                Label("Zoom in to search this area", systemImage: "plus.magnifyingglass")
+                    .font(.subheadline.weight(.medium))
+                    .padding(.horizontal, Design.Space.l).padding(.vertical, Design.Space.s)
+                    .background(.regularMaterial, in: Capsule())
+                    .padding(.top, Design.Space.m)
+                    .transition(.arrive(reduceMotion: reduceMotion))
+                    .accessibilityElement(children: .combine)   // read once, not label then icon
+                    .accessibilityIdentifier("zoomInToSearch")
+            } else if movedAway {
                 Button {
                     guard let c = visibleCenter else { return }
                     Task { await refresh(at: CLLocation(latitude: c.latitude, longitude: c.longitude)) }
@@ -122,12 +151,14 @@ struct NearbyView: View {
                     Label("Search this area", systemImage: "magnifyingglass")
                 }
                 .buttonStyle(.borderedProminent)
-                .padding(.top, 10)
+                .padding(.top, Design.Space.m)
+                .transition(.arrive(reduceMotion: reduceMotion))
                 .accessibilityIdentifier("searchThisArea")
             }
         }
+        .animation(Design.Motion.content, value: movedAway)
+        .animation(Design.Motion.content, value: visibleSpan > Self.searchableSpan)
         .overlay { if loading && places.isEmpty { ProgressView() } }
-        .accessibilityIdentifier("nearbyMap")
     }
 
     /// The map was dragged far enough from the last search to offer a new one.
@@ -141,28 +172,31 @@ struct NearbyView: View {
     private func row(_ place: NearbySearch.Place) -> some View {
         let (answer, resolution) = model.data.answer(for: place)
         Button { open(place) } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
+            VStack(alignment: .leading, spacing: Design.Space.xs) {
+                HStack(alignment: .firstTextBaseline) {
                     Text(place.name).font(.headline)
                     Spacer()
-                    Text("\(Int(place.distance)) m").font(.caption).foregroundStyle(.secondary)
+                    Text(Self.distance(place.distance)).font(.caption).foregroundStyle(.secondary)
                 }
                 if let answer {
                     typeSize.badgeLayout {
                         CardBadge(card: answer.card)
+                            .accessibilityHidden(true)   // the name follows
                         Text("\(answer.card.name) · \(answer.rateText)").font(.subheadline)
                     }
                 } else {
                     Text(model.data.noAnswerText()).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Text(resolution.source == .unknown ? "Category unknown: tap to set it" : "Likely \(Categories.inSentence(resolution.category))")
-                    .font(.caption).foregroundStyle(resolution.source == .unknown ? .orange : .secondary)
+                    .font(.caption).foregroundStyle(resolution.source == .unknown ? Design.Palette.warning : .secondary)
             }
             // At the accessibility text sizes the list can size a row too short,
             // cutting a line to "Chase Sapphire…"; this keeps every line whole.
             .fixedSize(horizontal: false, vertical: true)
+            // The default List button style highlights the row when tapped; it
+            // would also tint every line, so the text keeps its own colours.
+            .foregroundStyle(Color.primary)
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("nearby-\(place.name)")
     }
 
@@ -184,7 +218,8 @@ struct NearbyView: View {
                 camera = .region(MKCoordinateRegion(center: loc.coordinate, latitudinalMeters: 450, longitudinalMeters: 450))
             }
             let radius = center == nil ? NearbySearch.listRadius : NearbySearch.areaRadius
-            places = try await NearbySearch.search(around: loc, radius: radius, limit: NearbySearch.mapLimit, offline: model.data.offlineMode)
+            let found = try await NearbySearch.search(around: loc, radius: radius, limit: NearbySearch.mapLimit, offline: model.data.offlineMode)
+            withAnimation(Design.Motion.content) { places = found }
             searchedCenter = loc.coordinate
             visibleCenter = loc.coordinate
             status = places.isEmpty ? "No stores found here. Drag the map and tap Search this area." : nil
@@ -193,6 +228,15 @@ struct NearbyView: View {
         } catch {
             status = error.localizedDescription
         }
+    }
+
+    /// About 30 miles of map, top to bottom: a city, not a state.
+    static let searchableSpan: CLLocationDegrees = 0.5
+
+    /// "150 ft" or "0.2 mi" in the US, "50 m" where people use metres.
+    static func distance(_ meters: Double, locale: Locale = .autoupdatingCurrent) -> String {
+        Measurement(value: meters, unit: UnitLength.meters)
+            .formatted(.measurement(width: .abbreviated, usage: .road).locale(locale))
     }
 
     static func symbol(_ category: String) -> String {
@@ -222,6 +266,8 @@ struct LocationOffBanner: View {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
                 .font(.footnote.weight(.semibold))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
                 .accessibilityIdentifier("openLocationSettings")
             }
         }
@@ -233,34 +279,49 @@ struct NearbyDetail: View {
     @Environment(\.dismiss) private var dismiss
     let place: NearbySearch.Place
     @State private var changing = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let (answer, resolution) = model.data.answer(for: place)
         let saved = model.data.savedPlaces.contains { PlaceKey.make(name: $0.name, latitude: $0.latitude, longitude: $0.longitude) == place.key }
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: Design.Space.l) {
                     if let answer {
                         AnswerView(answer: answer, placeName: place.name)
                     } else {
                         Text(model.data.noAnswerText(at: place.name)).font(.callout).foregroundStyle(.secondary)
                     }
-                    Button(saved ? "Saved" : "Save this place for arrival alerts") {
-                        model.update { d in
-                            guard d.savedPlaces.count < SavedPlace.maxCount else { return }
-                            d.savedPlaces.append(SavedPlace(name: place.name, latitude: place.latitude, longitude: place.longitude,
-                                                            category: resolution.category, merchant: place.name))
+                    if saved {
+                        // A confirmation, not a greyed-out button that looks broken.
+                        Label("Saved for arrival alerts", systemImage: "checkmark.circle.fill")
+                            .font(.headline)
+                            .foregroundStyle(Design.Palette.positive)
+                            .frame(minHeight: 50)
+                            .transition(.opacity)
+                            .accessibilityIdentifier("placeSaved")
+                    } else {
+                        Button("Save this place for arrival alerts") {
+                            withAnimation(Design.Motion.content) {
+                                model.update { d in
+                                    guard d.savedPlaces.count < SavedPlace.maxCount else { return }
+                                    d.savedPlaces.append(SavedPlace(name: place.name, latitude: place.latitude, longitude: place.longitude,
+                                                                    category: resolution.category, merchant: place.name))
+                                }
+                            }
                         }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .disabled(model.data.savedPlaces.count >= SavedPlace.maxCount)
+                        .accessibilityIdentifier("savePlace")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(saved || model.data.savedPlaces.count >= SavedPlace.maxCount)
-                    .accessibilityIdentifier("savePlace")
                     if model.data.savedPlaces.count >= SavedPlace.maxCount && !saved {
                         Text("iOS allows 20 monitored places. Remove one from Saved places first.").font(.footnote).foregroundStyle(.secondary)
                     }
                     Button("Wrong category? Change it") { changing = true }
                 }
                 .padding()
+                .sensoryFeedback(.success, trigger: saved) { _, now in now }
             }
             .navigationTitle(place.name)
             .navigationBarTitleDisplayMode(.inline)
@@ -271,6 +332,9 @@ struct NearbyDetail: View {
                 }
             }
         }
+        // Half height fits the answer and its buttons; the accessibility text
+        // sizes need the whole screen.
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .onAppear { if let answer { model.record(answer, placeName: place.name) } }
     }
 }

@@ -90,6 +90,9 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: com.davidxie.bestcardpicker
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # The icon's navy as the app's tint (a lighter blue in dark mode, see
+        # Assets.xcassets/AccentColor); without this every button was system blue.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_CFBundleDisplayName: Card Picker
   BestCardWidget:
     type: app-extension

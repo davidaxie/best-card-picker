@@ -19,7 +19,8 @@ struct CardFace: View {
             .aspectRatio(1.586, contentMode: .fit)
             .overlay { if size == .full { text } }
             // Light faces (Platinum, Apple Card) need an edge on a light background.
-            .overlay(shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+            // A visible edge, so dark cards don't vanish into dark mode's grey rows.
+            .overlay(shape.strokeBorder(Color(.separator), lineWidth: size == .full ? 0.5 : 1))
             .frame(width: size == .thumbnail ? 52 : nil)
             .frame(maxWidth: size == .full ? 360 : nil)
             .accessibilityElement()
@@ -44,7 +45,11 @@ struct CardFace: View {
         }
         .minimumScaleFactor(0.5)
         .foregroundStyle(Color(hex: art.text) ?? .white)
-        .padding(16)
+        .padding(Design.Space.l)
+        // The face is a picture of a card (VoiceOver reads its label); past this
+        // size its name no longer fits and ends in "…". Every screen with a full
+        // face also names the card in its title or its nickname field.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     /// A list row's layout: the face beside the text, or above it at the accessibility

@@ -11,7 +11,7 @@ See `../PRD.md`, `../docs/ENGINE_SPEC.md` and the catalog PRD.
 |---|---|
 | `Packages/BestCardEngine` | Local Swift package. `BestCardEngine` is the scoring engine, a port of `src/engine`. `CardPickerCore` holds storage, saved places, the MapKit category mapping and the answer text shared by every screen. |
 | `App/` | The app: Pick tab (grid and store search), Map tab (nearby pins and saved places), Cards tab (My cards, the catalog, card details and editor), Settings, App Intents, CLMonitor alerts. |
-| `Widget/` | Lock screen widget, plus a Control Center control on iOS 18 and later. |
+| `Widget/` | Lock Screen and small Home Screen widget, plus a Control Center control on iOS 18 and later. |
 | `Shared/` | Code built into both the app and the widget: App Group names and the Control Center intent. |
 | `AppTests/`, `UITests/` | XCTest unit tests and UI tests for the app. |
 | `scripts/sync-shared-data.sh` | Copies `../data/{cards,merchants,categories,catalog,golden_tests,catalog_tests}.json` into the package, and `../tests/fixtures/cards-main.json` (the card file builds before the catalog stored) into the `CardPickerCore` tests. It also runs as an Xcode build phase. It never edits `data/`. |
@@ -50,6 +50,20 @@ This makes the six App Store screenshots (1320 x 2868) in
 `ios/build/screenshots/` on an iPhone 17 Pro Max simulator: see
 [APPSTORE.md](APPSTORE.md) section 3. `ScreenshotTests` runs only from this
 script; a normal `xcodebuild test` skips it.
+
+```bash
+ios/scripts/audit.sh
+python3 ios/scripts/audit-frames.py ios/build/audit/light-large
+```
+
+The UI audit runs every screen and flow (`AuditTests`) in light, dark and the
+largest accessibility text size on its own simulator, recording the screen and
+running Apple's accessibility audit on each screen. Results go to
+`ios/build/audit/<look>/`: a screenshot per step, `accessibility.txt`,
+`marks.txt` and `video.mp4`; `audit-frames.py` cuts the video into frame
+strips around each transition (it needs ffmpeg and Pillow). `LOOKS`, `ONLY`
+and `OUT` narrow a run (see the script's header). Like the screenshots, it
+needs the Mac online.
 
 After the extension side changes `data/` or `src/engine`, run
 `ios/scripts/ts-parity.sh`.
@@ -104,8 +118,10 @@ To install on someone else's iPhone, use TestFlight: see
 - **Map**: Apple Maps centered on you, with up to 12 paying places within
   200 m as pins (`MKLocalPointsOfInterestRequest`) and your saved places as
   orange stars. Tap the pin or the row for the place you're at to get its
-  card, or save it. Drag the map and tap **Search this area** to pick a place
-  somewhere else (300 m), which also works with location off. Each place's
+  card, or save it (pull the list down to look again). Drag the map and tap
+  **Search this area** to pick a place somewhere else (300 m), which also works
+  with location off once you zoom in to a city. Distances use your region's
+  units. Each place's
   category is resolved in this order: your saved choice for that place, a
   brand in `merchants.json`, a chain in the bundled `brands.json` (whole name
   only, so "Kings BBQ" is not the Kings supermarket), the MapKit category

@@ -24,7 +24,7 @@ struct SavedPlacesSection: View {
                         Text(place.name).font(.headline)
                         Spacer()
                         if monitored.contains(place.id.uuidString) {
-                            Image(systemName: "bell.fill").font(.caption).foregroundStyle(.green)
+                            Image(systemName: "bell.fill").font(.caption).foregroundStyle(Design.Palette.positive)
                                 .accessibilityLabel("Monitored")
                         }
                     }
@@ -40,7 +40,9 @@ struct SavedPlacesSection: View {
                 .accessibilityIdentifier("saved-\(place.name)")
                 .swipeActions {
                     Button("Delete", role: .destructive) {
-                        model.update { $0.savedPlaces.removeAll { $0.id == place.id } }
+                        withAnimation(Design.Motion.content) {
+                            model.update { $0.savedPlaces.removeAll { $0.id == place.id } }
+                        }
                     }
                     // With alerts off an arrival posts nothing, so there is nothing to test.
                     if model.data.savedPlaceAlerts {
@@ -81,7 +83,7 @@ struct AlertsToggle: View {
             if let fix = LocationAccess.alertsFix(LocationService.shared.status, alertsOn: alertsOn) {
                 if fix == .restricted {
                     Text("Location is restricted on this iPhone, for example by Screen Time, so arrival alerts can't work.")
-                        .font(.footnote).foregroundStyle(.orange)
+                        .font(.footnote).foregroundStyle(Design.Palette.warning)
                 } else {
                     note("Arrival alerts need \"Always\" location to work while Card Picker is closed.",
                          button: fix == .ask ? "Allow location" : "Open Settings", id: "alertsLocationFix") {
@@ -104,7 +106,7 @@ struct AlertsToggle: View {
     /// One thing that stops arrival alerts, and the button that fixes it.
     @ViewBuilder
     private func note(_ text: LocalizedStringKey, button: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {
-        Text(text).font(.footnote).foregroundStyle(.orange)
+        Text(text).font(.footnote).foregroundStyle(Design.Palette.warning)
         Button(button, action: action)
             .font(.footnote.weight(.semibold))
             .buttonStyle(.borderless)   // only the button, not the whole row with the switch
@@ -164,7 +166,7 @@ struct AddPlaceHere: View {
                         Text(String(format: "%.5f, %.5f", location.coordinate.latitude, location.coordinate.longitude))
                             .font(.footnote.monospaced())
                     } else if let error {
-                        Text(error).foregroundStyle(.orange)
+                        Text(error).foregroundStyle(Design.Palette.warning)
                     } else {
                         ProgressView("Getting your location…")
                     }

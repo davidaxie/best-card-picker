@@ -15,13 +15,16 @@ final class ScreenshotTests: XCTestCase {
         try XCTSkipIf(Self.directory == nil, "Only for App Store screenshots: run ios/scripts/screenshots.sh.")
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-fixtureCards", "-catalogPointValues", "-savedPlaces"] + extra
+        // US units for the US store, whatever the simulator's region settings say.
+        app.launchArguments = ["-uiTesting", "-fixtureCards", "-catalogPointValues", "-savedPlaces",
+                               "-AppleMetricUnits", "NO", "-AppleMeasurementUnits", "Inches"] + extra
         app.launch()
         return app
     }
 
     private func save(_ name: String) throws {
         let url = try XCTUnwrap(Self.directory).appendingPathComponent("\(name).png")
+        Thread.sleep(forTimeInterval: 1)   // let the answer's arrival animation finish
         try XCUIScreen.main.screenshot().pngRepresentation.write(to: url)
     }
 

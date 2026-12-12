@@ -37,11 +37,13 @@ struct SettingsView: View {
                     ShareLink(item: CardsExport(model: model), preview: SharePreview("cards.json", icon: Self.exportIcon)) {
                         Text("Export cards.json")
                     }
-                    // Each dialog sits on its own button so its popover points at that button.
+                    // Each confirmation sits on the button that asks for it.
                     Button("Remove all cards", role: .destructive) { confirmRemoveAll = true }
                         .disabled(model.data.cardsFile.cards.isEmpty)
-                        .confirmationDialog("Remove all your cards?", isPresented: $confirmRemoveAll, titleVisibility: .visible) {
+                        // An alert, not a popover: at large text sizes the popover broke words mid-word.
+                        .alert("Remove all your cards?", isPresented: $confirmRemoveAll) {
                             Button("Remove all cards", role: .destructive) { model.removeAllCards() }
+                            Button("Cancel", role: .cancel) {}
                         } message: { Text("You can undo this for a few seconds.") }
                         .accessibilityIdentifier("removeAllCards")
                 } header: { Text("Card rules") } footer: {
@@ -49,8 +51,9 @@ struct SettingsView: View {
                 }
                 Section {
                     Button("Clear all data", role: .destructive) { confirmClear = true }
-                        .confirmationDialog("Clear all data?", isPresented: $confirmClear, titleVisibility: .visible) {
+                        .alert("Clear all data?", isPresented: $confirmClear) {
                             Button("Clear all data", role: .destructive) { model.clearAllData() }
+                            Button("Cancel", role: .cancel) {}
                         } message: { Text("This can't be undone.") }
                 } footer: {
                     Text("Deletes your cards, saved places, per-place categories and cap toggles from this phone. Nothing is stored anywhere else: no account, no iCloud sync, no analytics.")

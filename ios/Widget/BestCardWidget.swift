@@ -20,7 +20,7 @@ struct HereProvider: TimelineProvider {
 
     func placeholder(in context: Context) -> HereEntry {
         HereEntry(date: .now, answer: LastAnswer(placeName: "Trader Joe's", cardId: "amex-gold", cardName: "Amex Gold", shortCode: "GOLD",
-                                                 rateText: "4x", centsText: "8.0", reason: "4x at US supermarkets", date: .now))
+                                                 rateText: "4x", centsText: "4.0", reason: "4x at US supermarkets", date: .now))
     }
 
     func getSnapshot(in context: Context, completion: @escaping (HereEntry) -> Void) {
@@ -57,11 +57,21 @@ struct HereWidgetView: View {
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
-                VStack(spacing: 0) {
-                    Image(systemName: "creditcard.fill").font(.caption2)
-                    Text(entry.answer?.shortCode ?? "?").font(.caption.bold()).minimumScaleFactor(0.6)
+                if let a = entry.answer {
+                    VStack(spacing: 0) {
+                        Image(systemName: "creditcard.fill").font(.caption2)
+                        // The app's badge text: the short code, else the name's first letters.
+                        Text(a.shortCode ?? String(a.cardName.prefix(3)).uppercased())
+                            .font(.caption.bold()).minimumScaleFactor(0.6)
+                    }
+                } else {
+                    // No answer yet: the card symbol alone, not a question mark.
+                    Image(systemName: "creditcard.fill").font(.title3).widgetAccentable()
+                        .accessibilityLabel("Which card here?")
                 }
             }
+        case .systemSmall:
+            smallView
         default:
             if let a = entry.answer {
                 VStack(alignment: .leading, spacing: 1) {
@@ -78,6 +88,30 @@ struct HereWidgetView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+
+    /// Home screen: the place on top, then the rate big enough to read at a
+    /// glance and the card to swipe to in Wallet.
+    @ViewBuilder private var smallView: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let a = entry.answer {
+                Label(a.placeName, systemImage: "location.fill")
+                    .font(.caption.weight(.medium)).foregroundStyle(.secondary).lineLimit(1)
+                Spacer(minLength: 4)
+                Text(a.rateText)
+                    .font(.system(.title, design: .rounded).weight(.bold))
+                    .contentTransition(.numericText())
+                Text(a.cardName).font(.headline).lineLimit(2).minimumScaleFactor(0.8)
+                Text("\(a.centsText)¢ per $").font(.caption).foregroundStyle(.secondary)
+            } else {
+                Image(systemName: "creditcard").font(.title2).foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                Text("Which card here?").font(.headline)
+                Text(entry.noCardsMessage ?? "Tap to check").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .combine)
     }
 }
 
