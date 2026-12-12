@@ -20,15 +20,23 @@ struct CatalogSheet: View {
         } else {
             NavigationStack {
                 List {
-                    Section { filterChips }
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                    // The catalog note shows before any scrolling: under the chips while
+                    // browsing, after the few search results while searching, so at large
+                    // text sizes it never pushes the results under the keyboard.
+                    let browsing = Catalog.searchWords(query).isEmpty
+                    Section {
+                        filterChips
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
+                    } footer: {
+                        if browsing { catalogNote }
+                    }
                     let results = Catalog.search(model.catalog, query: query, filters: Array(filters))
                     if results.isEmpty {
                         Text(query.isEmpty ? "No catalog card has all of these." : "No catalog card matches “\(query)”.")
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("catalogNoMatch")
-                    } else if Catalog.searchWords(query).isEmpty {
+                    } else if browsing {
                         ForEach(Self.byIssuer(results), id: \.issuer) { group in
                             Section(group.issuer) { ForEach(group.entries) { row($0) } }
                         }
@@ -42,7 +50,7 @@ struct CatalogSheet: View {
                         }
                         .accessibilityIdentifier("createCustomCard")
                     } footer: {
-                        Text("Card catalog from \(Catalog.dateText(model.catalog.updated)). Card terms change; your card agreement wins.")
+                        if !browsing { catalogNote }
                     }
                 }
                 .listSectionSpacing(.compact)
@@ -61,6 +69,11 @@ struct CatalogSheet: View {
                 }
             }
         }
+    }
+
+    private var catalogNote: some View {
+        Text("Card catalog from \(Catalog.dateText(model.catalog.updated)). Card terms change; your card agreement wins.")
+            .accessibilityIdentifier("catalogNote")
     }
 
     private var filterChips: some View {

@@ -453,6 +453,11 @@ final class CardPickerUITests: XCTestCase {
         let app = launchFresh()
         let search = catalogSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 3))
+        // The catalog date and "terms change" note shows before any scrolling.
+        let note = app.staticTexts["catalogNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 2))
+        XCTAssertTrue(note.isHittable)
+        XCTAssertTrue(note.label.hasSuffix("Card terms change; your card agreement wins."), note.label)
         search.tap()
         for (query, id) in [("CSP", "chase-sapphire-preferred"), ("amex plat", "amex-platinum"), ("res", "chase-sapphire-reserve"),
                             ("aviator", "citi-aa-platinum")] {
@@ -465,6 +470,7 @@ final class CardPickerUITests: XCTestCase {
         }
         search.typeText("qzxv")
         XCTAssertTrue(app.staticTexts["catalogNoMatch"].waitForExistence(timeout: 2))
+        XCTAssertTrue(note.isHittable, "while searching, the note follows the results")
     }
 
     /// PRD 12: VoiceOver reads a card face as "<card name>, <network>".
