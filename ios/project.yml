@@ -66,8 +66,8 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Only Saved place alerts ask for Always; everything else uses While Using.
-        NSLocationWhenInUseUsageDescription: "Finds the store you're in and the places near you, and shows where you are on the map, so it can name the best card. MapKit lookups send your location to Apple; turn on Offline mode to stop them."
-        NSLocationAlwaysAndWhenInUseUsageDescription: "Used only for arrival alerts at stores you saved: when you get there, it tells you which card to use, even with the app closed. MapKit lookups send your location to Apple; turn on Offline mode to stop them."
+        NSLocationWhenInUseUsageDescription: "Finds the store you're in and the places near you, and shows where you are on the map, so it can name the best card. Apple Maps lookups send your location to Apple; turn on Offline mode to stop them."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Used only for arrival alerts at stores you saved: when you get there, it tells you which card to use, even with the app closed. Apple Maps lookups send your location to Apple; turn on Offline mode to stop them."
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleURLTypes:
           - CFBundleURLName: com.davidxie.bestcardpicker

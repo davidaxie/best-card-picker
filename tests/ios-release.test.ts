@@ -60,10 +60,12 @@ describe('iPhone App Review rules', () => {
     expect(read('Widget/BestCardWidget.entitlements')).not.toContain('time-sensitive');
   });
 
-  it('says in both location prompts that MapKit sends your location to Apple', () => {
+  it('says in both location prompts that Apple Maps sends your location to Apple', () => {
     const plist = read('App/Info.plist');
     for (const key of ['NSLocationWhenInUseUsageDescription', 'NSLocationAlwaysAndWhenInUseUsageDescription']) {
-      expect(plistString(plist, key), key).toContain('MapKit lookups send your location to Apple; turn on Offline mode to stop them.');
+      const prompt = plistString(plist, key);
+      expect(prompt, key).toContain('Apple Maps lookups send your location to Apple; turn on Offline mode to stop them.');
+      expect(prompt, key).not.toContain('MapKit');   // the framework name, not a word people know
     }
   });
 });
