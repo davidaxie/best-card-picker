@@ -911,15 +911,62 @@ extension XCUIApplication {
     /// Card Picker with these launch arguments. Under ios/scripts/sanitizers.sh the
     /// app also writes Address and Thread Sanitizer output to files: a UI-tested
     /// app's own output never reaches the test log.
+    ///
+    /// It opens on the Pick tab unless the arguments name another with
+    /// -startTab: most tests start there, and the Map (where the app itself
+    /// opens) asks for location as it appears. The Map tests open the Map.
     static func cardPicker(_ arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = arguments
+        app.launchArguments = arguments.contains("-startTab") ? arguments : arguments + ["-startTab", "pick"]
         if let dir = ProcessInfo.processInfo.environment["SANITIZER_LOG_DIR"] {
             // Quoted: the options are split at spaces and colons.
             app.launchEnvironment["ASAN_OPTIONS"] = "log_path='\(dir)/asan':verbosity=1"
             app.launchEnvironment["TSAN_OPTIONS"] = "log_path='\(dir)/tsan':verbosity=1"
         }
         return app
+    }
+
+    /// The grabber of the Map tab's card. Its value is where the card rests:
+    /// "Collapsed", "Half screen" or "Full screen".
+    var mapCardGrabber: XCUIElement { buttons["cardGrabber"] }
+
+    /// Drags the Map's card by its grabber to `y` (a share of the screen's
+    /// height) and lets go there slowly, so it rests where it's nearest, then
+    /// waits for it to rest at `position`. False if it doesn't get there.
+    /// A card still springing into place is waited for: a press where its
+    /// grabber was would land on the list.
+    @discardableResult
+    func dragMapCard(to y: CGFloat, restingAt position: String) -> Bool {
+        waitForMapCardToStop()
+        mapCardGrabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)),
+                   withVelocity: .slow, thenHoldForDuration: 0.3)
+        return waitForMapCard(at: position)
+    }
+
+    /// Waits for the Map's card to rest at `position`. Its value changes at
+    /// once and the card springs into place after, so this also waits for the
+    /// grabber to stop moving: a tap before then can miss it.
+    func waitForMapCard(at position: String, timeout: TimeInterval = 3) -> Bool {
+        let grabber = mapCardGrabber
+        let deadline = Date().addingTimeInterval(timeout)
+        while grabber.value as? String != position {
+            guard Date() < deadline else { return false }
+            usleep(100_000)
+        }
+        waitForMapCardToStop()
+        return true
+    }
+
+    /// Waits up to 2 seconds for the Map card's grabber to stop moving.
+    private func waitForMapCardToStop() {
+        let grabber = mapCardGrabber
+        var last = grabber.frame
+        for _ in 0..<20 {
+            usleep(100_000)
+            if abs(grabber.frame.minY - last.minY) < 0.5 { break }
+            last = grabber.frame
+        }
     }
 
     /// Scrolls until the element is hittable and clear of the bars that float

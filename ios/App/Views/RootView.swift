@@ -14,12 +14,12 @@ struct RootView: View {
         @Bindable var model = model
         @Bindable var importer = importer
         TabView(selection: $model.selectedTab) {
-            GridView()
-                .tabItem { Label("Pick", systemImage: "square.grid.2x2.fill") }
-                .tag(AppModel.Tab.pick)
             NearbyView()
                 .tabItem { Label("Map", systemImage: "map.fill") }
                 .tag(AppModel.Tab.map)
+            GridView()
+                .tabItem { Label("Pick", systemImage: "square.grid.2x2.fill") }
+                .tag(AppModel.Tab.pick)
             MyCardsView()
                 .tabItem { Label("Cards", systemImage: "creditcard.fill") }
                 .tag(AppModel.Tab.cards)

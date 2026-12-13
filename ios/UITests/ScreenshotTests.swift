@@ -17,7 +17,7 @@ final class ScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         // US units for the US store, whatever the simulator's region settings say.
         app.launchArguments = ["-uiTesting", "-fixtureCards", "-catalogPointValues", "-savedPlaces",
-                               "-AppleMetricUnits", "NO", "-AppleMeasurementUnits", "Inches"] + extra
+                               "-AppleMetricUnits", "NO", "-AppleMeasurementUnits", "Inches", "-startTab", "pick"] + extra
         app.launch()
         return app
     }
@@ -51,7 +51,8 @@ final class ScreenshotTests: XCTestCase {
         try save("02-store-search")
     }
 
-    /// 3. The Map tab: pins around the simulated location and the list under the map.
+    /// 3. The Map tab: pins around the simulated location, and the card over
+    /// the map at half screen with a card for each place.
     func test03Map() throws {
         let app = try launch()
         openMap(app)
@@ -63,23 +64,32 @@ final class ScreenshotTests: XCTestCase {
         let app = try launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         openMap(app)
-        let alerts = app.switches["alertsToggle"]
-        XCTAssertTrue(scrollTo(alerts, in: app))
-        sleep(1)   // a tap while the list still scrolls only stops it
-        let knob = alerts.switches.firstMatch   // tapping the row's label doesn't flip a List toggle
-        (knob.exists ? knob : alerts).tap()
-        let allow = springboard.alerts.buttons["Allow"]   // notifications; simctl can't grant them
-        if allow.waitForExistence(timeout: 3) { allow.tap() }
+        // Full screen, so the saved places and the banner show together.
+        XCTAssertTrue(app.dragMapCard(to: 0.02, restingAt: "Full screen"))
         // Saved places is the last section: scroll to the end, then put its header
-        // just under the map, so the map's edge cuts neither it nor the text above.
+        // at the top of the list, so the search field cuts neither it nor the
+        // text above, and its switch sits well clear of the floating tab bar.
+        let alerts = app.switches["alertsToggle"]
+        XCTAssertTrue(app.scroll(to: alerts))
         app.swipeUp()
         app.swipeUp()
         sleep(1)   // let the list stop scrolling
         let header = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Saved places'")).firstMatch
-        let offset = app.maps.firstMatch.frame.maxY + 12 - header.frame.minY
+        let offset = app.collectionViews.firstMatch.frame.minY + 12 - header.frame.minY
         let list = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
         list.press(forDuration: 0.1, thenDragTo: list.withOffset(CGVector(dx: 0, dy: offset)),
                    withVelocity: .slow, thenHoldForDuration: 0.5)
+        sleep(1)   // a tap while the list still scrolls only stops it
+        let knob = alerts.switches.firstMatch   // tapping the row's label doesn't flip a List toggle
+        (knob.exists ? knob : alerts).tap()
+        // iOS asks for notifications (simctl can't grant them) the first time,
+        // on a new simulator several seconds later; the switch turns on after.
+        let allow = springboard.alerts.buttons["Allow"]
+        let deadline = Date().addingTimeInterval(15)
+        while alerts.value as? String != "1" && Date() < deadline {
+            if allow.exists { allow.tap() }
+            usleep(250_000)
+        }
         XCTAssertEqual(alerts.value as? String, "1", "Test alert does nothing while alerts are off")
         let place = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Trader Joe's: use")).firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 3))
@@ -116,20 +126,13 @@ final class ScreenshotTests: XCTestCase {
         app.tabBars.buttons["Map"].tap()
         let place = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'nearby-'")).firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 30), "no nearby places: is the Mac online and the simulator's location set?")
-        // 73 points is about 100 m on the 450 m map, short of the 120 m that offers "Search this area".
-        let start = app.maps.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8))
-        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 73, dy: 0)),
+        // A sixth of the width is about 100 m on the 600 m map above the
+        // half-screen card on either iPhone, short of the 120 m that offers
+        // "Search this area".
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.3))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: app.frame.width * 0.16, dy: 0)),
                     withVelocity: .slow, thenHoldForDuration: 0.5)
         XCTAssertFalse(app.buttons["searchThisArea"].waitForExistence(timeout: 1))
         sleep(3)   // nothing signals that the map tiles are drawn
-    }
-
-    /// Swipes up until the element is hittable (Lists load rows lazily).
-    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication, swipes: Int = 8) -> Bool {
-        for _ in 0..<swipes {
-            if element.exists && element.isHittable { return true }
-            app.swipeUp()
-        }
-        return element.exists && element.isHittable
     }
 }

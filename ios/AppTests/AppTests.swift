@@ -60,7 +60,7 @@ final class AppTests: XCTestCase {
         data.offlineMode = true
         data.placeCategories = ["shell|1.0|2.0": "gas_ev"]
         let m = fixtureModel(data)
-        XCTAssertEqual(m.selectedTab, .pick)
+        XCTAssertEqual(m.selectedTab, .map, "the app opens on the Map, its first tab")
         XCTAssertFalse(m.showCatalog)
         let saved = m.store.load()
         XCTAssertEqual(saved?.cardsFile.cards.map(\.catalogId), data.cardsFile.cards.map(\.id))
@@ -701,11 +701,135 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(try keptFiles(in: dir).count, 1)
     }
 
-    /// The map gives up height on short screens, so the list under it keeps room.
-    func testMapLeavesTheListRoomOnSmallScreens() {
-        XCTAssertEqual(NearbyView.mapHeight(in: 700), 330, "a regular iPhone keeps the full map")
-        XCTAssertEqual(NearbyView.mapHeight(in: 550), 250, "an iPhone SE leaves the list 300 points")
-        XCTAssertEqual(NearbyView.mapHeight(in: 300), 200, "never smaller than that")
+    /// The Map tab's card on an iPhone 17 Pro Max: status bar 62, tab bar 83.
+    private let proMax = CardLayout(height: 956, safeTop: 62, safeBottom: 83, header: 70)
+
+    /// The card's three positions, on a large and a small iPhone and at the
+    /// largest text sizes. Flightpost's map card uses the same numbers.
+    func testMapCardPositions() {
+        XCTAssertEqual(proMax.expanded, 70, "just under the status bar")
+        XCTAssertEqual(proMax.medium, 478, "half the screen")
+        XCTAssertEqual(proMax.collapsed, 803, "the grabber and search field, above the tab bar")
+        let se = CardLayout(height: 667, safeTop: 20, safeBottom: 49, header: 70)
+        XCTAssertEqual([se.expanded, se.medium, se.collapsed], [28, 334, 548])
+        // A tall header (the largest text) keeps half height 120 points from collapsed.
+        let large = CardLayout(height: 667, safeTop: 20, safeBottom: 49, header: 300)
+        XCTAssertEqual(large.collapsed, 318)
+        XCTAssertEqual(large.medium, large.collapsed - CardLayout.minimumGap)
+        // Taller than the screen: collapsed is never above expanded.
+        let huge = CardLayout(height: 667, safeTop: 20, safeBottom: 49, header: 800)
+        XCTAssertEqual(huge.collapsed, huge.expanded)
+        XCTAssertEqual(huge.medium, huge.expanded)
+    }
+
+    /// Where a release comes to rest, the rubber band past the ends, and the
+    /// settle's starting speed.
+    func testMapCardReleases() {
+        XCTAssertEqual(proMax.detent(releasedAt: 500, velocity: 0), .medium, "the nearest position")
+        XCTAssertEqual(proMax.detent(releasedAt: 700, velocity: 0), .collapsed)
+        XCTAssertEqual(proMax.detent(releasedAt: 300, velocity: 400), .medium, "slower than a flick: where it coasts")
+        XCTAssertEqual(proMax.detent(releasedAt: 480, velocity: CardLayout.flick), .collapsed, "a flick moves on a position")
+        XCTAssertEqual(proMax.detent(releasedAt: 470, velocity: -CardLayout.flick), .expanded)
+        XCTAssertEqual(proMax.detent(releasedAt: 60, velocity: -2000), .expanded, "nothing above expanded")
+
+        XCTAssertEqual(proMax.resisted(400), 400)
+        XCTAssertEqual(CardLayout.rubberBand(0), 0)
+        XCTAssertLessThan(proMax.resisted(proMax.collapsed + 200), proMax.collapsed + 80)
+        XCTAssertGreaterThan(proMax.resisted(proMax.expanded - 200), proMax.expanded - 80)
+
+        XCTAssertEqual(CardLayout.settleVelocity(from: 600, to: 803, velocity: 406), 2, accuracy: 0.001)
+        XCTAssertEqual(CardLayout.settleVelocity(from: 780, to: 803, velocity: 3000), CardLayout.maxSettleVelocity,
+                       "a hard flick just short of a position doesn't swing far past it")
+        XCTAssertEqual(CardLayout.settleVelocity(from: 500, to: 478, velocity: 300), 0, "moving away, it starts at rest")
+        XCTAssertEqual(CardLayout.settleVelocity(from: 478, to: 478, velocity: 300), 0)
+
+        XCTAssertEqual(proMax.mapInset(restingAt: .collapsed), 956 - 803, "Apple Maps' logo just above the card")
+        XCTAssertEqual(proMax.mapInset(restingAt: .medium), 956 - 478)
+        XCTAssertEqual(proMax.mapInset(restingAt: .expanded), 956 - 478, "no higher than half height")
+    }
+
+    /// Catching the card as it settles picks it up where it's drawn.
+    func testMapCardIsPickedUpWhereItIsDrawn() {
+        let spring = CardSettle(start: 10, distance: 300, velocity: 0, reduceMotion: false)
+        XCTAssertEqual(spring.remaining(at: 10), 300, accuracy: 0.5)
+        XCTAssertLessThan(spring.remaining(at: 10.15), 300)
+        XCTAssertGreaterThan(spring.remaining(at: 10.15), 0)
+        XCTAssertEqual(spring.remaining(at: 12), 0, accuracy: 0.5)
+        XCTAssertTrue(spring.isDone(at: 12))
+        let eased = CardSettle(start: 0, distance: -100, velocity: 0, reduceMotion: true)
+        XCTAssertEqual(eased.remaining(at: 0.1), -50, accuracy: 0.5, "halfway through Reduce Motion's ease")
+        XCTAssertTrue(eased.isDone(at: CardSettle.easeDuration))
+
+        let card = MapCardModel()
+        card.layout = proMax
+        card.move(to: .collapsed)
+        let now = CACurrentMediaTime()
+        let drawn = card.drawnTop(at: now + 0.1)
+        XCTAssertGreaterThan(drawn, proMax.medium)
+        XCTAssertLessThan(drawn, proMax.collapsed)
+        XCTAssertEqual(card.drawnTop(at: now + 5), proMax.collapsed)
+        XCTAssertEqual(card.detent, .collapsed)
+        XCTAssertEqual(card.cycle(), .medium, "a tap goes one position up")
+        XCTAssertEqual(card.cycle(), .expanded)
+        XCTAssertEqual(card.cycle(), .medium, "and from full screen back to half")
+    }
+
+    /// The card follows the finger: each step of a drag is measured from where
+    /// it started, not added to where the last step left it.
+    func testMapCardFollowsTheFinger() {
+        let card = MapCardModel()
+        card.layout = proMax
+        for step in [10, 20, 30] as [CGFloat] { card.drag(translation: -step) }
+        XCTAssertEqual(card.top, proMax.medium - 30)
+        card.endDrag(velocity: 0)
+        XCTAssertFalse(card.isDragging)
+        XCTAssertEqual(card.detent, .medium)
+
+        // From the list: the handoff gives the card's top itself.
+        card.drag(toUnresisted: proMax.medium + 40)
+        card.drag(toUnresisted: proMax.medium + 50)
+        XCTAssertEqual(card.top, proMax.medium + 50)
+        card.endDrag(velocity: 0)
+        XCTAssertEqual(card.detent, .medium, "let go near half screen, slowly")
+    }
+
+    /// Search results come from around the map in view and are framed with
+    /// room around them, and the map's first move to you isn't taken for a
+    /// framing it was asked for.
+    func testSearchResultsFitTheMap() {
+        let here = CLLocationCoordinate2D(latitude: 45.5, longitude: -122.6)
+        XCTAssertGreaterThan(MKCoordinateRegion(fitting: [here]).span.latitudeDelta, 0.0035, "one place isn't shown at street level")
+        let two = MKCoordinateRegion(fitting: [here, CLLocationCoordinate2D(latitude: 45.6, longitude: -122.7)])
+        XCTAssertEqual(two.center.latitude, 45.55, accuracy: 1e-9)
+        XCTAssertEqual(two.center.longitude, -122.65, accuracy: 1e-9)
+        XCTAssertEqual(two.span.latitudeDelta, 0.16, accuracy: 1e-9)
+        XCTAssertEqual(two.span.longitudeDelta, 0.13, accuracy: 1e-9)
+        XCTAssertEqual(MKCoordinateRegion(fitting: []).span.latitudeDelta, 0)
+
+        let asked = MKCoordinateRegion(center: here, latitudinalMeters: 600, longitudinalMeters: 600)
+        func visible(_ center: CLLocationCoordinate2D, latitudes: Double, longitudes: Double) -> MKCoordinateRegion {
+            MKCoordinateRegion(center: center, span: MKCoordinateSpan(latitudeDelta: asked.span.latitudeDelta * latitudes,
+                                                                      longitudeDelta: asked.span.longitudeDelta * longitudes))
+        }
+        XCTAssertTrue(NearbyView.isShowing(visible(here, latitudes: 2.5, longitudes: 1), asked), "fitted across a tall map")
+        XCTAssertFalse(NearbyView.isShowing(visible(here, latitudes: 3, longitudes: 3), asked), "zoomed out")
+        let away = CLLocationCoordinate2D(latitude: 45.51, longitude: -122.6)
+        XCTAssertFalse(NearbyView.isShowing(visible(away, latitudes: 1, longitudes: 1), asked), "somewhere else")
+
+        // A search covers the map in view, or about 11 km from a street-level
+        // map, and keeps to that area and as much again around it.
+        let area = NearbySearch.searchArea(asked)
+        XCTAssertEqual(area.span.latitudeDelta, NearbySearch.searchSpan)
+        XCTAssertEqual(area.span.longitudeDelta, NearbySearch.searchSpan)
+        XCTAssertEqual(NearbySearch.searchArea(visible(here, latitudes: 30, longitudes: 30)).span.latitudeDelta,
+                       asked.span.latitudeDelta * 30, accuracy: 1e-9, "a city-wide map is searched as shown")
+        XCTAssertTrue(NearbySearch.isAround(CLLocationCoordinate2D(latitude: 45.53, longitude: -122.6), area), "3 km off")
+        XCTAssertTrue(NearbySearch.isAround(CLLocationCoordinate2D(latitude: 45.5 + area.span.latitudeDelta * 0.9, longitude: -122.6), area))
+        XCTAssertFalse(NearbySearch.isAround(CLLocationCoordinate2D(latitude: 45.5 + area.span.latitudeDelta * 1.1, longitude: -122.6), area))
+        XCTAssertFalse(NearbySearch.isAround(CLLocationCoordinate2D(latitude: 37.33, longitude: -121.89), area), "another state")
+        let fiji = NearbySearch.searchArea(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: -17.8, longitude: 179.95),
+                                                              latitudinalMeters: 600, longitudinalMeters: 600))
+        XCTAssertTrue(NearbySearch.isAround(CLLocationCoordinate2D(latitude: -17.8, longitude: -179.97), fiji), "across 180°")
     }
 
     /// Each Apple Maps failure gets a plain message; "no places found" isn't one.

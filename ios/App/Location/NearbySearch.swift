@@ -93,6 +93,66 @@ enum NearbySearch {
         }
         return Array(places.sorted { $0.distance < $1.distance }.prefix(limit))
     }
+
+    /// Results for the Map tab's search field.
+    static let searchLimit = 15
+
+    /// The least a search covers, top to bottom and side to side: about
+    /// 11 km, so a store a few kilometres off is found from a street-level map.
+    static let searchSpan: CLLocationDegrees = 0.1
+
+    /// Paying places matching what was typed ("Trader Joe's", "coffee"),
+    /// around `mapRegion` (the part of the map in view, or at least `searchSpan`
+    /// around its middle), nearest first. Distances are from `origin`, where
+    /// you are, or else the region's middle.
+    static func search(_ text: String, in mapRegion: MKCoordinateRegion?, from origin: CLLocation?,
+                       limit: Int = searchLimit, offline: Bool) async throws -> [Place] {
+        guard !offline else { throw SearchError.offline }
+        let region = mapRegion.map(searchArea)
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = text
+        request.resultTypes = .pointOfInterest
+        request.pointOfInterestFilter = MKPointOfInterestFilter(including: payingCategories)
+        if let region {
+            request.region = region
+            if #available(iOS 18, *) { request.regionPriority = .required }
+        }
+        let response: MKLocalSearch.Response
+        do {
+            if let code = UITestSetup.mapKitError { throw MKError(code) }
+            response = try await MKLocalSearch(request: request).start()
+        } catch {
+            // MapKit reports "no places match" as an error.
+            if let problem = SearchError(lookupError: error) { throw problem }
+            return []
+        }
+        let from = origin ?? region.map { CLLocation(latitude: $0.center.latitude, longitude: $0.center.longitude) }
+        let places = response.mapItems.compactMap { item -> Place? in
+            guard let name = item.name else { return nil }
+            let c = item.placemark.coordinate
+            // Before iOS 18 the region is only a hint: "coffee" can come back from another state.
+            if let region, !isAround(c, region) { return nil }
+            let d = from?.distance(from: CLLocation(latitude: c.latitude, longitude: c.longitude)) ?? 0
+            return Place(name: name, latitude: c.latitude, longitude: c.longitude, distance: d, poiCategory: item.pointOfInterestCategory)
+        }
+        // Two branches of a chain at one spot (MapKit lists some twice) would be one pin under another.
+        var seen = Set<String>()
+        return Array(places.sorted { $0.distance < $1.distance }.filter { seen.insert($0.key).inserted }.prefix(limit))
+    }
+
+    /// The map in view, widened to `searchSpan` if it shows less.
+    static func searchArea(_ region: MKCoordinateRegion) -> MKCoordinateRegion {
+        MKCoordinateRegion(center: region.center,
+                           span: MKCoordinateSpan(latitudeDelta: max(region.span.latitudeDelta, searchSpan),
+                                                  longitudeDelta: max(region.span.longitudeDelta, searchSpan)))
+    }
+
+    /// In the area searched or just around it: no further from its middle
+    /// than its own height and width (either way across 180°).
+    static func isAround(_ coordinate: CLLocationCoordinate2D, _ region: MKCoordinateRegion) -> Bool {
+        abs(coordinate.latitude - region.center.latitude) <= region.span.latitudeDelta
+            && abs(remainder(coordinate.longitude - region.center.longitude, 360)) <= region.span.longitudeDelta
+    }
 }
 
 extension AppData {

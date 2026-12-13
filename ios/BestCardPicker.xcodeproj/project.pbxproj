@@ -41,7 +41,9 @@
 		AF092C410A8B51F51E151283 /* CardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9413E84136991F85C2DB7A9 /* CardFace.swift */; };
 		BC37B505F0976F22D5A065BF /* BestCardWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94678ED3EB049C7D2181EBBD /* BestCardWidget.swift */; };
 		C02162B3F44D0192BF58C7E9 /* OpenHereIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7082F6ADD77665FB8B0D81AE /* OpenHereIntent.swift */; };
+		C1120A6EC293AF671A68CE79 /* MapCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB3CFD48C21504F256F1B530 /* MapCard.swift */; };
 		C73872E336838124F0E930BF /* UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7364A851687AC9EFCC7D5817 /* UITests.swift */; };
+		C7641A3F4EA50B922B175E89 /* MapCardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2ABE3C994AFBB59E3F0AC5D /* MapCardUITests.swift */; };
 		C7D8D7DE5A361BF16ED3ADD5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 098CED578E351B00455DAFF7 /* PrivacyInfo.xcprivacy */; };
 		CBA45E03F7DECD58221D5360 /* PlaceMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B1BAA9CD005009DAF64E0F /* PlaceMonitor.swift */; };
 		D3FFBA989358990E4A792DA5 /* SavedPlacesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9FC8F1E261ADDA7DFBEB70 /* SavedPlacesView.swift */; };
@@ -120,7 +122,9 @@
 		BA946807683C6A2C2F51493E /* AppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTests.swift; sourceTree = "<group>"; };
 		C23148C4EC06645032AB9058 /* BestCardWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = BestCardWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C9A374602F9906713F574BA3 /* CardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsView.swift; sourceTree = "<group>"; };
+		CB3CFD48C21504F256F1B530 /* MapCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapCard.swift; sourceTree = "<group>"; };
 		CF466A38B137B86BFB164DE4 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
+		D2ABE3C994AFBB59E3F0AC5D /* MapCardUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapCardUITests.swift; sourceTree = "<group>"; };
 		D444DCD929D8646557CFC082 /* BestCardPickerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BestCardPickerApp.swift; sourceTree = "<group>"; };
 		DECADA78912DAEE90A8D9CC1 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		DF608E7F855FB9AA108ECA72 /* NearbySearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbySearch.swift; sourceTree = "<group>"; };
@@ -187,6 +191,7 @@
 				57B4BF16C42106352AF0E9AB /* Design.swift */,
 				714AB7D514C20C3DBB566090 /* GridView.swift */,
 				544D25DF0E2DFF566D448053 /* KeyboardDone.swift */,
+				CB3CFD48C21504F256F1B530 /* MapCard.swift */,
 				4991D14E1C127F26B828801E /* NearbyView.swift */,
 				6165665FD834314EDA45A227 /* RootView.swift */,
 				EB9FC8F1E261ADDA7DFBEB70 /* SavedPlacesView.swift */,
@@ -217,6 +222,7 @@
 			children = (
 				4CCFC60F8955C84ADFA5B73F /* AuditTests.swift */,
 				36C65088EB8DF2FA26A24E13 /* FlowTests.swift */,
+				D2ABE3C994AFBB59E3F0AC5D /* MapCardUITests.swift */,
 				6BFAFF78DCFBA57C860C20B1 /* ScreenshotTests.swift */,
 				7364A851687AC9EFCC7D5817 /* UITests.swift */,
 			);
@@ -512,6 +518,7 @@
 				50B77474F281FB4FA21A4B04 /* HereResolver.swift in Sources */,
 				5C838DD73FE8676A3CE494F1 /* KeyboardDone.swift in Sources */,
 				3CBCA0F657A1D653216AFFE0 /* LocationService.swift in Sources */,
+				C1120A6EC293AF671A68CE79 /* MapCard.swift in Sources */,
 				3C665FBE879077F9D9205A17 /* NearbySearch.swift in Sources */,
 				19A5A411A7767819CE33B7BF /* NearbyView.swift in Sources */,
 				54ABF2E8F6164B82974675D2 /* Notifications.swift in Sources */,
@@ -531,6 +538,7 @@
 			files = (
 				9AEB7CBB70420630B3BAC175 /* AuditTests.swift in Sources */,
 				0E1BECB48C2681B372C895A0 /* FlowTests.swift in Sources */,
+				C7641A3F4EA50B922B175E89 /* MapCardUITests.swift in Sources */,
 				13D4AC5FC00D1C07BD02FFF7 /* ScreenshotTests.swift in Sources */,
 				C73872E336838124F0E930BF /* UITests.swift in Sources */,
 			);
@@ -610,7 +618,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -756,7 +764,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

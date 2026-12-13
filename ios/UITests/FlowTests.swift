@@ -65,7 +65,8 @@ final class FlowTests: XCTestCase {
         endSearch(app)
     }
 
-    /// The map and its list (stores need the network), a place, saved places.
+    /// The map and its card (stores need the network): a place, the list,
+    /// the card dragged to each position, and a search.
     private func map(_ app: XCUIApplication) {
         app.tabBars.buttons["Map"].tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
@@ -79,8 +80,16 @@ final class FlowTests: XCTestCase {
         let list = app.collectionViews.firstMatch
         for _ in 0..<3 { list.swipeUp() }
         for _ in 0..<3 { list.swipeDown() }
+        // Collapsed, full screen, then back to half screen, where Refresh shows.
+        app.dragMapCard(to: 0.97, restingAt: "Collapsed")
+        app.dragMapCard(to: 0.02, restingAt: "Full screen")
+        app.dragMapCard(to: 0.5, restingAt: "Half screen")
         app.buttons["refreshNearby"].tap()
         sleep(2)
+        app.textFields["mapSearchField"].tap()
+        app.typeText("Coffee")
+        sleep(2)
+        app.buttons["cancelSearch"].tap()
     }
 
     /// A long My cards list, a card, the catalog and its search.

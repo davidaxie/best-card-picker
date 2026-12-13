@@ -131,7 +131,9 @@ final class AuditTests: XCTestCase {
         settle()
         shot("03-saved-places")
         // Refreshing while scrolled down: the list once went blank here.
+        // Refresh shows above the card up to half screen.
         mark("refresh scrolled")
+        XCTAssertTrue(app.dragMapCard(to: 0.5, restingAt: "Half screen"))
         app.buttons["refreshNearby"].tap()
         sleep(3)
         shot("03-refresh-scrolled")
@@ -158,14 +160,13 @@ final class AuditTests: XCTestCase {
         audit("save this spot", app)
         app.buttons["Cancel"].firstMatch.tap()
         settle()
-        app.swipeDown()
-        app.swipeDown()
-        app.swipeDown()
-        // Low on the right: at the largest text size "Search this area" covers
-        // the top half of the map, and a drag that starts on it taps it.
-        let start = app.maps.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.88))
+        // Low on the left of the map above the half-screen card: at the largest
+        // text size "Search this area" covers the top of the map, and a drag
+        // that starts on it taps it; Refresh and Show my location are on the right.
+        XCTAssertTrue(app.dragMapCard(to: 0.5, restingAt: "Half screen"))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.4))
         mark("drag map")
-        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: -250, dy: 0)),
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 250, dy: 0)),
                     withVelocity: .fast, thenHoldForDuration: 0.3)
         settle()
         shot("03-search-this-area")

@@ -1,6 +1,6 @@
 # App Store release: Best Card Picker 1.0
 
-Everything needed to take the iPhone app from build 3 to "Submit for Review", and every App Store
+Everything needed to take the iPhone app from build 5 to "Submit for Review", and every App Store
 Connect field ready to paste. Written on 2026-12-11, the day David decided to publish the iPhone app
 on the App Store (the Chrome extension stays unpublished). For signing, uploading and TestFlight,
 see [TESTFLIGHT.md](TESTFLIGHT.md).
@@ -40,7 +40,7 @@ browser, and the six screenshots are at hand (section 3).
 | 11 | App Privacy | Data collection | **No, we do not collect data from this app**, then **Publish**. The label reads "Data Not Collected" |
 | 12 | iOS App > 1.0 | iPhone 6.9" Display | `01-pick.png` to `06-settings.png`, in order. No other sizes are needed |
 | 13 | iOS App > 1.0 | Promotional Text | Section 2 block, 154 characters |
-| 14 | iOS App > 1.0 | Description | Section 2 block, 2,752 characters |
+| 14 | iOS App > 1.0 | Description | Section 2 block, 2,819 characters |
 | 15 | iOS App > 1.0 | Keywords | `rewards,points,miles,cashback,cash,bonus,category,optimizer,grocery,gas,dining,travel,nearby,widget` |
 | 16 | iOS App > 1.0 | Support URL | `https://davidaxie.github.io/apps/best-card-picker/support/` |
 | 17 | iOS App > 1.0 | Marketing URL | Leave empty |
@@ -89,10 +89,14 @@ browser, and the six screenshots are at hand (section 3).
 
 ### Device test (real iPhone, fresh install)
 
-6. Delete any older Card Picker build, then install build 3 from Xcode or TestFlight.
+6. Delete any older Card Picker build, then install build 5 from Xcode or TestFlight.
    - The app starts with no cards. Add three from Cards > Add a card.
-   - The Map tab asks for While Using only. No Always prompt at launch or from just opening the
-     Map tab.
+   - The first launch opens on Cards with Add a card; every later launch opens on the Map tab. The
+     Map asks for While Using only: no Always prompt at launch or from just opening the Map tab.
+   - Map tab: drag the card down for the whole map and up for the full list. The map holds still,
+     Apple's logo and Legal link sit just above the card, and the tab bar stays tappable. Tap the
+     search field with the card down: it opens to full screen with the keyboard, and Cancel puts it
+     back.
    - Map tab > Saved places > turn on Saved place alerts: iOS asks for notifications and to change
      location to Always. If you choose "Keep Only While Using", the switch shows "Arrival alerts need
      "Always" location to work while Card Picker is closed." with Open Settings; it should open Card
@@ -115,7 +119,7 @@ browser, and the six screenshots are at hand (section 3).
 7. Archive and upload build 1.0 (3) as in [TESTFLIGHT.md](TESTFLIGHT.md) step 3. With automatic
    signing, the Time Sensitive Notifications capability is added to the App ID from the
    entitlement; check it shows under the App ID at developer.apple.com if Validate complains.
-8. When processing finishes, install build 3 through TestFlight (internal group) and repeat a short
+8. When processing finishes, install build 5 through TestFlight (internal group) and repeat a short
    smoke test: add a card, tap a category, open the map, Test alert.
 
 ### App Store Connect
@@ -124,7 +128,7 @@ browser, and the six screenshots are at hand (section 3).
 10. Pricing and Availability: Free, United States only, Mac and Apple Vision Pro off.
 11. App Privacy: privacy policy URL and "Data Not Collected" (section 2).
 12. iOS App > Version 1.0: screenshots (section 3), promotional text, description, keywords,
-    support URL, copyright, build 3, App Review Information, and "Manually release this version".
+    support URL, copyright, build 5, App Review Information, and "Manually release this version".
 13. **Add for Review**, then **Submit for Review**. Apple emails each status change. After approval,
     release it by hand from the version page.
 
@@ -243,7 +247,7 @@ Promotional text [170], 154 characters (can be changed later without a new build
 Which of your cards earns the most here? Tap a category, search a store or check the map. No account, no ads, no tracking. Your cards stay on your iPhone.
 ```
 
-Description [4000], 2,752 characters:
+Description [4000], 2,819 characters:
 
 ```
 Best Card Picker tells you which of your own credit cards earns the most on a purchase.
@@ -252,7 +256,7 @@ Add the cards you carry from a built-in list of 56 US personal credit cards, or 
 
 - Tap what you're buying, such as Grocery, Gas, Restaurant or Drugstore. You see the best card, its rate, about how many cents per dollar it earns, and a runner-up.
 - Search for a store by name. About 3,000 US store chains are built in, and no location is needed.
-- Open the Map to see places near you with the best card for each. Tap the place you're at.
+- The Map shows places near you with the best card for each. Drag the card down to see the whole map, or search for a store or place. Tap the place you're at.
 - Save up to 20 stores. When you arrive at one, a notification names the card to use.
 - Ask Siri "Which card here in Card Picker", or glance at the Lock Screen widget.
 
@@ -318,15 +322,15 @@ Version release: **Manually release this version**.
 - Contact: first name, last name, phone and email, typed into App Store Connect only.
 - Attachment: optional. A short screen recording of step 4 and 5 below can save a round trip.
 
-Notes [4000], 2,261 characters:
+Notes [4000], 2,347 characters:
 
 ```
 No account and no sign-in. A fresh install has no cards, so start with step 1.
 
 1. A fresh install opens on the Cards tab with Add a card showing. Tap any card > Add to My cards > Done. Add two or three cards (the + button on the Cards tab) so each answer has a runner-up.
 2. Pick tab > tap a category such as Grocery. The best card, its rate and the reason appear above the grid. You can also type a store name in the search field.
-3. Map tab > allow location "While Using". Nearby places appear as pins and in the list under the map. Tap one to see its card (if the app asks what kind of place it is, pick one and tap it again), then tap "Save this place for arrival alerts". If no places show up where you are, tap + (Save this spot), type any name and tap Save.
-4. Map tab, Saved places section > turn on "Saved place alerts". Only this switch asks for "Always" location (and for notifications). Arrival alerts must work while the app is closed, so they need Always; the map and every other feature use While Using only. Declining Always keeps everything else working. Alerts are Time Sensitive so they show through Focus at the register.
+3. Map tab (the first tab) > allow location "While Using". Nearby places appear as pins and in the card over the map; drag the card down to see the whole map. Tap one to see its card (if the app asks what kind of place it is, pick one and tap it again), then tap "Save this place for arrival alerts". If no places show up where you are, tap + (Save this spot), type any name and tap Save.
+4. Map tab, Saved places section at the end of the card's list > turn on "Saved place alerts". Only this switch asks for "Always" location (and for notifications). Arrival alerts must work while the app is closed, so they need Always; the map and every other feature use While Using only. Declining Always keeps everything else working. Alerts are Time Sensitive so they show through Focus at the register.
 5. To see an arrival alert without traveling: with Saved place alerts on, swipe a saved place left > Test alert. It runs the same code as a real arrival, and the same notification appears as a banner, even with the app open.
 6. Settings > Offline mode stops every Apple MapKit request. The Map tab then shows a notice instead of the map; the category grid, store search, saved places and alerts keep working.
 7. Widget: add the "Which card here?" widget from Card Picker to the Lock Screen or Home Screen. It shows the last place answer for 2 hours.
@@ -344,6 +348,9 @@ simulator). Apple scales it for smaller iPhones. Make the set with:
 ios/scripts/screenshots.sh
 ```
 
+`ios/scripts/screenshots.sh 6.3` makes the same six at 1206 x 2622 (iPhone 17 Pro simulator, in
+`ios/build/screenshots-6.3/`) if a 6.3-inch set is wanted too.
+
 It saves `01-pick.png` to `06-settings.png` in `ios/build/screenshots/` (gitignored) and checks
 each size. It uses an iPhone 17 Pro Max simulator named "BCP shots 6.9" (created the first time),
 sets a 9:41 status bar, light mode and the default text size, puts the simulator in Portland's
@@ -359,8 +366,8 @@ every image before you upload it. Upload in this order:
 |---|---|---|---|---|
 | 1 | `01-pick.png` | Pick tab | Grocery tapped: the answer card (badge, card name, rate, cents per dollar, reason, runner-up) above the grid. | The best card for what you're buying |
 | 2 | `02-store-search.png` | Pick tab, store search | "Wal" typed and Walgreens tapped: its answer above the matching stores, each with its card badge and rate. | Search about 3,000 US store chains |
-| 3 | `03-map.png` | Map tab | Pins around a shopping street and the "Where are you?" list with a card per place. | Nearby places, each with its best card |
-| 4 | `04-arrival-alert.png` | Map tab, Saved places | The three saved places and the arrival banner from Test alert at the top. | An alert when you arrive at a saved store |
+| 3 | `03-map.png` | Map tab | Pins around a shopping street above the half-screen card, whose "Where are you?" list has a card per place. | Nearby places, each with its best card |
+| 4 | `04-arrival-alert.png` | Map tab, card at full screen | The three saved places and the arrival banner from Test alert at the top. | An alert when you arrive at a saved store |
 | 5 | `05-my-cards.png` | Cards tab | My cards with six drawn card faces and their earn lines. | Add your cards from 56 US cards |
 | 6 | `06-settings.png` | Settings | Offline mode on, Cash back wins ties and the point values. The Lock Screen widget can't be placed reliably in the simulator, so Settings stands in for it. | No account. No ads. No tracking. |
 

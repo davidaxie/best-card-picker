@@ -30,8 +30,9 @@ final class AppModel {
     private var keepsSnapshot = false
     var showHere = false
 
-    enum Tab: Hashable { case pick, map, cards, settings }
-    var selectedTab: Tab = .pick
+    enum Tab: String, Hashable { case map, pick, cards, settings }
+    /// The app opens on the Map, its first tab.
+    var selectedTab: Tab = .map
     /// The catalog search sheet (Cards > Add a card).
     var showCatalog = false
     /// The bundled data/catalog.json.
@@ -71,7 +72,10 @@ final class AppModel {
         dataNotice = loaded.notice
         saveError = loaded.problem
         keepsSnapshot = loaded.keepsSnapshot
-        if testing { UITestSetup.apply(arguments, to: &data) }
+        if testing {
+            UITestSetup.apply(arguments, to: &data)
+            if let tab = UITestSetup.startTab { selectedTab = tab }
+        }
         let migrated = data.migrate(catalog: self.catalog)
         let rolled = Self.rollCapPeriods(in: &data)
         if readOnly {
@@ -414,6 +418,10 @@ enum UITestSetup {
     /// -store NAME: one data folder across launches, so a test can kill the
     /// app and launch it again on the same data.
     static let storeName = value("-store")
+    /// -startTab pick|map|cards|settings: opens on that tab instead of the
+    /// Map, so tests of other tabs start there without the Map's location
+    /// prompt. A fresh install still opens on Cards.
+    static let startTab = value("-startTab").flatMap(AppModel.Tab.init(rawValue:))
 
     private static var testArguments: [String]? {
         let arguments = ProcessInfo.processInfo.arguments

@@ -1,11 +1,13 @@
 #!/bin/sh
-# App Store screenshots: the six 6.9-inch shots (1320 x 2868) planned in
-# ios/APPSTORE.md section 3, saved as ios/build/screenshots/01-pick.png and so on.
+# App Store screenshots: the six shots planned in ios/APPSTORE.md section 3,
+# 6.9-inch (1320 x 2868) in ios/build/screenshots/01-pick.png and so on, or
+# 6.3-inch (1206 x 2622) in ios/build/screenshots-6.3/.
 #
-#   ios/scripts/screenshots.sh
+#   ios/scripts/screenshots.sh          # 6.9-inch
+#   ios/scripts/screenshots.sh 6.3      # 6.3-inch
 #
-# Uses an iPhone 17 Pro Max simulator named "BCP shots 6.9" (created the first
-# time), with a 9:41 status bar, light mode, the default text size and its
+# Uses an iPhone 17 Pro Max simulator named "BCP shots 6.9" (or an iPhone 17 Pro
+# named "BCP shots 6.3"), created the first time, with a 9:41 status bar, light mode, the default text size and its
 # location in Portland's Hollywood District, a public shopping area (the saved
 # places in the shots are stores there). It grants Always location,
 # runs only ScreenshotTests, which taps Allow on the notifications prompt
@@ -14,11 +16,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-NAME="BCP shots 6.9"
-TYPE="iPhone 17 Pro Max"
+case "${1:-6.9}" in
+  6.9) NAME="BCP shots 6.9"; TYPE="iPhone 17 Pro Max"; PIXELS="1320 2868 "; OUT="$PWD/build/screenshots" ;;
+  6.3) NAME="BCP shots 6.3"; TYPE="iPhone 17 Pro"; PIXELS="1206 2622 "; OUT="$PWD/build/screenshots-6.3" ;;
+  *) echo "usage: $0 [6.9|6.3]" >&2; exit 2 ;;
+esac
 BUNDLE=com.davidxie.bestcardpicker
 LOCATION=45.53437,-122.62074
-OUT="$PWD/build/screenshots"
 DD="$PWD/build/dd"
 
 UDID=$(xcrun simctl list devices available | grep -F "$NAME (" | grep -oE '[0-9A-F-]{36}' | head -1 || true)
@@ -49,8 +53,8 @@ COUNT=0
 for PNG in "$OUT"/*.png; do
   [ -e "$PNG" ] || continue
   SIZE=$(sips -g pixelWidth -g pixelHeight "$PNG" | awk '/pixel/ { printf "%s ", $2 }')
-  [ "$SIZE" = "1320 2868 " ] || { echo "screenshots: $PNG is $SIZE, not 1320 x 2868" >&2; exit 1; }
+  [ "$SIZE" = "$PIXELS" ] || { echo "screenshots: $PNG is $SIZE, not $PIXELS" >&2; exit 1; }
   COUNT=$((COUNT + 1))
 done
 [ "$COUNT" -eq 6 ] || { echo "screenshots: expected 6 PNGs in $OUT, found $COUNT" >&2; exit 1; }
-echo "6 screenshots, 1320 x 2868, in $OUT"
+echo "6 screenshots, ${PIXELS% }, in $OUT"
