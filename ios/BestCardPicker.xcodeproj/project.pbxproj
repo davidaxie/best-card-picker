@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0BAA4417A02C638A604BCF31 /* OpenHereIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7082F6ADD77665FB8B0D81AE /* OpenHereIntent.swift */; };
+		0E1BECB48C2681B372C895A0 /* FlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C65088EB8DF2FA26A24E13 /* FlowTests.swift */; };
 		0E32AD419487EA8B9417FB27 /* BestCardWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C23148C4EC06645032AB9058 /* BestCardWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		13D4AC5FC00D1C07BD02FFF7 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BFAFF78DCFBA57C860C20B1 /* ScreenshotTests.swift */; };
 		195041CC83E4F05BB85FA6F7 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6165665FD834314EDA45A227 /* RootView.swift */; };
@@ -91,6 +92,7 @@
 		244CCA678C1087446F401E6F /* BestCardPicker.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BestCardPicker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2F5E649BDB75ECC9139CC5EB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		2FB825B46C60BDF3EC9694BE /* BestCardWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BestCardWidget.entitlements; sourceTree = "<group>"; };
+		36C65088EB8DF2FA26A24E13 /* FlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTests.swift; sourceTree = "<group>"; };
 		3916C8471950A140B76A2DB0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3F1A290AF562BE314A83D22B /* BestCardPickerUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BestCardPickerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3F48167AB1A155393006329A /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -214,6 +216,7 @@
 			isa = PBXGroup;
 			children = (
 				4CCFC60F8955C84ADFA5B73F /* AuditTests.swift */,
+				36C65088EB8DF2FA26A24E13 /* FlowTests.swift */,
 				6BFAFF78DCFBA57C860C20B1 /* ScreenshotTests.swift */,
 				7364A851687AC9EFCC7D5817 /* UITests.swift */,
 			);
@@ -527,6 +530,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9AEB7CBB70420630B3BAC175 /* AuditTests.swift in Sources */,
+				0E1BECB48C2681B372C895A0 /* FlowTests.swift in Sources */,
 				13D4AC5FC00D1C07BD02FFF7 /* ScreenshotTests.swift in Sources */,
 				C73872E336838124F0E930BF /* UITests.swift in Sources */,
 			);

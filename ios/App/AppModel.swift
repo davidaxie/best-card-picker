@@ -1,4 +1,5 @@
 import Foundation
+import MapKit
 import Observation
 import UIKit
 import WidgetKit
@@ -21,6 +22,12 @@ final class AppModel {
     private(set) var readOnly = false
     private(set) var lastAnswer: LastAnswer?
     var saveError: String?
+    /// Said once when the Documents file was found damaged and the
+    /// snapshot's copy took its place (or nothing could).
+    var dataNotice: String?
+    /// The saved data is in a form this build can't read, such as a newer
+    /// version's: the snapshot is left as it is too, for that version.
+    private var keepsSnapshot = false
     var showHere = false
 
     enum Tab: Hashable { case pick, map, cards, settings }
@@ -45,7 +52,8 @@ final class AppModel {
         let arguments = ProcessInfo.processInfo.arguments
         let testing = arguments.contains("-uiTesting")
         if testing {
-            let dir = FileManager.default.temporaryDirectory.appendingPathComponent("uitest-\(UUID().uuidString)")
+            let folder = UITestSetup.storeName.map { "uitest-store-\($0)" } ?? "uitest-\(UUID().uuidString)"
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent(folder)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             self.store = store ?? DocumentStore(directory: dir)
             self.snapshots = snapshots ?? SnapshotStore(directory: dir)
@@ -57,7 +65,12 @@ final class AppModel {
         let snapshot = self.snapshots.load()
         lastAnswer = snapshot?.lastAnswer
         let firstLaunch = !FileManager.default.fileExists(atPath: self.store.url.path)
-        (data, readOnly) = Self.loadInitial(store: self.store, snapshot: snapshot)
+        let loaded = Self.loadInitial(store: self.store, snapshots: self.snapshots, copy: snapshot?.appData)
+        data = loaded.data
+        readOnly = loaded.readOnly
+        dataNotice = loaded.notice
+        saveError = loaded.problem
+        keepsSnapshot = loaded.keepsSnapshot
         if testing { UITestSetup.apply(arguments, to: &data) }
         let migrated = data.migrate(catalog: self.catalog)
         let rolled = Self.rollCapPeriods(in: &data)
@@ -67,8 +80,9 @@ final class AppModel {
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.reloadAfterUnlock() }
             }
-        } else if firstLaunch || migrated || rolled {
-            persist()   // first launch writes the empty defaults; later ones save the catalog links
+        } else if firstLaunch || migrated || rolled || loaded.restored {
+            // First launch writes the empty defaults, a restore its copy; later ones save the catalog links.
+            persist()
         }
         // A fresh install starts empty with the catalog search open (PRD Q2).
         if firstLaunch, data.cardsFile.cards.isEmpty {
@@ -77,20 +91,94 @@ final class AppModel {
         }
     }
 
-    static func loadInitial(store: DocumentStore, snapshot: SharedSnapshot?) -> (AppData, Bool) {
-        if FileManager.default.fileExists(atPath: store.url.path) {
-            if let d = store.load() { return (d, false) }
-            return (snapshot?.appData ?? .defaults(), true)
+    struct Loaded {
+        var data: AppData
+        /// The Documents file isn't saved over: it can't be read now, or can't be replaced.
+        var readOnly = false
+        /// A damaged file was moved aside and `data` replaces it: save it.
+        var restored = false
+        /// What the user is told while nothing is saved.
+        var problem: String?
+        var keepsSnapshot = false
+        var notice: String?
+    }
+
+    static let restoredNotice = "Card Picker's saved data was damaged, so it restored the copy it keeps for the widget. If anything is missing, import your cards.json in Settings."
+    static let restartedNotice = "Card Picker's saved data was damaged and there was no copy to restore, so it started empty. Add your cards again, or import your cards.json in Settings."
+    static let cantRead = "Card Picker can't read its saved data, so changes aren't saved. Export your cards.json, then use Clear all data."
+    static let cantReadNewer = "Card Picker can't read its saved data, which may be from a newer version, so changes aren't saved. Update Card Picker in the App Store."
+
+    /// `copy` is the snapshot's, the one written with every save.
+    static func loadInitial(store: DocumentStore, snapshots: SnapshotStore, copy: AppData?) -> Loaded {
+        do {
+            return Loaded(data: try store.read() ?? .defaults())
+        } catch DocumentStore.LoadError.damaged {
+            return replaceDamaged(store: store, snapshots: snapshots, copy: copy)
+        } catch DocumentStore.LoadError.unsupported {
+            return Loaded(data: copy ?? .defaults(), readOnly: true, problem: cantReadNewer, keepsSnapshot: true)
+        } catch {
+            // Locked: a background relaunch for an arrival. Read after unlock.
+            return Loaded(data: copy ?? .defaults(), readOnly: true)
         }
-        return (.defaults(), false)
+    }
+
+    /// A damaged file is moved aside, never deleted, and the snapshot's copy
+    /// takes its place. A snapshot that won't load is damaged too (the
+    /// Documents file was readable, so the phone isn't locked): it is moved
+    /// aside before starting empty. Whatever can't be moved is left alone and
+    /// nothing is saved over it.
+    private static func replaceDamaged(store: DocumentStore, snapshots: SnapshotStore, copy: AppData?) -> Loaded {
+        // A newer version's copy would be saved without what that version added.
+        let copy = copy.flatMap { $0.schema <= AppData.currentSchema ? $0 : nil }
+        if copy == nil, snapshots.exists, (try? snapshots.setAside()) == nil {
+            return Loaded(data: .defaults(), readOnly: true, problem: cantRead, keepsSnapshot: true)
+        }
+        guard (try? store.setAside()) != nil else {
+            return Loaded(data: copy ?? .defaults(), readOnly: true, problem: cantRead)
+        }
+        return Loaded(data: copy ?? .defaults(), restored: true, notice: copy == nil ? restartedNotice : restoredNotice)
+    }
+
+    /// The app is in front, so the phone is unlocked: read a file that was
+    /// unreadable at launch (the unlock notice may have come before the
+    /// observer was added). Still unreadable means something else is wrong.
+    func reloadIfReadable() {
+        reloadAfterUnlock()
+        if readOnly, saveError == nil, UIApplication.shared.isProtectedDataAvailable {
+            saveError = Self.cantRead
+        }
     }
 
     private func reloadAfterUnlock() {
-        guard readOnly, var d = store.load() else { return }
+        guard readOnly else { return }
+        var d: AppData
+        do {
+            guard let read = try store.read() else { return }
+            d = read
+        } catch DocumentStore.LoadError.damaged {
+            // Unreadable at launch because the phone was locked; damaged now
+            // that it isn't. The snapshot holds this session's changes too.
+            let loaded = Self.replaceDamaged(store: store, snapshots: snapshots, copy: snapshots.load()?.appData)
+            saveError = loaded.problem
+            keepsSnapshot = loaded.keepsSnapshot
+            guard loaded.restored else { return }
+            data = loaded.data
+            dataNotice = loaded.notice
+            readOnly = false
+            persist()
+            return
+        } catch DocumentStore.LoadError.unsupported {
+            saveError = Self.cantReadNewer
+            keepsSnapshot = true
+            return
+        } catch {
+            return   // still locked
+        }
         let migrated = d.migrate(catalog: catalog)
         let changed = Self.rollCapPeriods(in: &d) || migrated
         data = d
         readOnly = false
+        saveError = nil
         if changed {
             persist()
         } else {
@@ -140,6 +228,7 @@ final class AppModel {
     }
 
     private func writeSnapshot() {
+        guard !keepsSnapshot else { return }
         try? snapshots.save(SharedSnapshot(appData: data, lastAnswer: lastAnswer))
     }
 
@@ -256,11 +345,15 @@ final class AppModel {
     /// per-place categories, cap toggles and pending notifications.
     func clearAllData() {
         store.delete()
+        store.deleteKept()
         snapshots.delete()
+        snapshots.deleteKept()
         lastAnswer = nil
         undoOffer = nil
         data = .defaults()
         readOnly = false
+        keepsSnapshot = false
+        dataNotice = nil
         persist()
         Notifications.removeAll()
     }
@@ -308,6 +401,33 @@ enum UITestSetup {
         SavedPlace(name: "76", latitude: 45.53404, longitude: -122.62013, category: "gas"),
         SavedPlace(name: "Lecare Pharmacy", latitude: 45.53481, longitude: -122.62058, category: "drugstore"),
     ]
+
+    // Failures to test, read only with -uiTesting.
+
+    /// -approximateLocation: Precise Location reads as off.
+    static let approximateLocation = flag("-approximateLocation")
+    /// -mapKitError N: every Apple Maps lookup fails with MKError code N
+    /// (4 is how MapKit says it found no places).
+    static let mapKitError = value("-mapKitError").flatMap { UInt($0) }.flatMap(MKError.Code.init(rawValue:))
+    /// -notificationsDenied: notifications read as turned off.
+    static let notificationsDenied = flag("-notificationsDenied")
+    /// -store NAME: one data folder across launches, so a test can kill the
+    /// app and launch it again on the same data.
+    static let storeName = value("-store")
+
+    private static var testArguments: [String]? {
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("-uiTesting") ? arguments : nil
+    }
+
+    private static func flag(_ name: String) -> Bool {
+        testArguments?.contains(name) ?? false
+    }
+
+    private static func value(_ name: String) -> String? {
+        guard let arguments = testArguments, let i = arguments.firstIndex(of: name), arguments.indices.contains(i + 1) else { return nil }
+        return arguments[i + 1]
+    }
 
     /// -catalogBump <catalogId>: a test catalog where that card has a newer
     /// revision paying 1 more on its first rule, for the Update flow.

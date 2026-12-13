@@ -39,6 +39,7 @@ struct BestCardPickerApp: App {
                 }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
+                        model.reloadIfReadable()
                         model.rollCapPeriods()   // a new quarter or month clears its cap switches
                         if Shared.defaults.bool(forKey: Shared.pendingHereKey) {
                             Shared.defaults.set(false, forKey: Shared.pendingHereKey)
@@ -64,9 +65,19 @@ final class ImportController {
     var pending: CardsFile?
     var error: String?
 
+    /// A cards.json with every catalog card is about 100 KB, so anything over
+    /// this is the wrong file. Checked before reading it into memory.
+    static let maxBytes = 2_000_000
+    static let tooBig = "That file is too big to be a cards.json. Choose the file Export cards.json made."
+
     func load(from url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > Self.maxBytes {
+            pending = nil
+            error = Self.tooBig
+            return
+        }
         do {
             let data = try Data(contentsOf: url)
             pending = try CardsValidator.decode(data)

@@ -44,7 +44,11 @@ let package = Package(
         .testTarget(
             name: "CardPickerCoreTests",
             dependencies: ["CardPickerCore"],
-            resources: [.copy("Resources/ts_app.json"), .copy("Resources/cards_main.json")],
+            // build3_*: what build 3's storage code saved (the upgrade test).
+            resources: [
+                .copy("Resources/ts_app.json"), .copy("Resources/cards_main.json"),
+                .copy("Resources/build3_best-card-picker.json"), .copy("Resources/build3_snapshot.json"),
+            ],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
     ]

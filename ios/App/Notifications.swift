@@ -5,11 +5,13 @@ import CardPickerCore
 enum Notifications {
     @discardableResult
     static func requestAuthorization() async -> Bool {
-        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+        if UITestSetup.notificationsDenied { return false }
+        return (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
     static func authorizationStatus() async -> UNAuthorizationStatus {
-        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        if UITestSetup.notificationsDenied { return .denied }
+        return await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
     /// "Trader Joe's: use Amex Gold (4x)"

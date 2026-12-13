@@ -17,6 +17,7 @@ See `../PRD.md`, `../docs/ENGINE_SPEC.md` and the catalog PRD.
 | `scripts/sync-shared-data.sh` | Copies `../data/{cards,merchants,categories,catalog,golden_tests,catalog_tests}.json` into the package, and `../tests/fixtures/cards-main.json` (the card file builds before the catalog stored) into the `CardPickerCore` tests. It also runs as an Xcode build phase. It never edits `data/`. |
 | `scripts/build-brands.py` | Builds the bundled store list `CardPickerCore/Resources/brands.json` (about 3,900 US chains) from the name-suggestion-index. Rerun it to refresh the list; see the header of the script. |
 | `scripts/preflight.sh` | TestFlight pre-flight check, read-only, needs no Xcode: plists parse, build numbers follow `project.yml`, privacy manifests, bundle IDs and App Group, iPhone only, no team ID committed. See [TESTFLIGHT.md](TESTFLIGHT.md). |
+| `scripts/sanitizers.sh`, `scripts/profile.sh` | The whole suite under a sanitizer, and the main flows under Instruments. See Tests. |
 | `scripts/swift-test.sh` | Runs the Swift package tests, adding the framework paths the Command Line Tools need when Xcode isn't installed. |
 | `scripts/ts-parity.sh` | Runs the TypeScript side on every golden case (`ts_parity.json`), on 400 seeded random purchases (`ts_random_parity.json`), on tricky card endings (`ts_last_digits.json`), on every catalog entry and option (`ts_catalog.json`) and on the My cards text and card faces (`ts_app.json`), then runs the Swift tests, which check the two sides agree word for word. |
 | `project.yml` | XcodeGen spec. The generated `BestCardPicker.xcodeproj` is committed. |
@@ -62,8 +63,50 @@ running Apple's accessibility audit on each screen. Results go to
 `ios/build/audit/<look>/`: a screenshot per step, `accessibility.txt`,
 `marks.txt` and `video.mp4`; `audit-frames.py` cuts the video into frame
 strips around each transition (it needs ffmpeg and Pillow). `LOOKS`, `ONLY`
-and `OUT` narrow a run (see the script's header). Like the screenshots, it
-needs the Mac online.
+and `OUT` narrow a run, and `NAME` and `TYPE` pick the simulator, such as the
+smallest screen (see the script's header). It puts the simulator back to the
+default look when it ends. Like the screenshots, it needs the Mac online.
+
+```bash
+ios/scripts/sanitizers.sh address "iPhone 17"
+ios/scripts/sanitizers.sh thread "iPhone 17"
+```
+
+Runs the whole suite under Address Sanitizer (with Undefined Behavior
+Sanitizer) or Thread Sanitizer, with the Main Thread Checker on as always. It
+fails on a failed test, on a sanitizer report from the tests or the app (the
+UI tests pass the app a log folder), and on any runtime warning, such as
+Core Location or MapKit asking for the main thread. Results go to
+`ios/build/sanitizers/<kind>/`. Run both before a release.
+
+```bash
+ios/scripts/profile.sh time "iPhone 17"
+ios/scripts/profile.sh leaks "iPhone 17"
+```
+
+Runs the main flows (`FlowTests`: every Pick tile and the store search,
+the Map and its list, a long My cards list, a card, the catalog and its
+search, Settings, each twice) in a Release build. `time` records them with
+Instruments' Time Profiler, which includes Hangs; `leaks` checks the app with
+the `leaks` tool before them and once they're done, with the app still open.
+Everything goes
+to `ios/build/profile/`: the trace and a summary listing each hang with the
+code the main thread was in, or the two leaks reports. `time` fails on a Hang
+(over 500 ms); a hang that is XCTest's own element query (it runs on the app's
+main thread) is labelled and not counted, and the keyboard opens once before
+the recording (the first in a process loads iOS's keyboard, close to a second
+on the simulator). `leaks` fails if the flows leave more leaked blocks than
+there were before them, leaving out what the Objective-C runtime allocates as
+iOS loads a library. A simulator can't show how a real iPhone performs, so
+check scrolling on a device too.
+
+Arguments the UI tests launch the app with (only with `-uiTesting`, which
+also keeps its data apart from yours): `-fixtureCards`, `-manyCards`,
+`-savedPlaces`, `-offline` and the others in `AppModel.swift`; for failure
+paths, `-approximateLocation` (Precise Location off), `-mapKitError <code>`
+(Apple Maps fails with that `MKError` code), `-notificationsDenied`, and
+`-store <name>`, which keeps the data between launches (a fresh store
+otherwise).
 
 After the extension side changes `data/` or `src/engine`, run
 `ios/scripts/ts-parity.sh`.

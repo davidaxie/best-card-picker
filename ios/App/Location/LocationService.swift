@@ -17,15 +17,25 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     /// Kept up to date by the delegate, so views change when the user answers
     /// a prompt or changes the setting in the Settings app.
     private(set) var status: CLAuthorizationStatus = .notDetermined
+    /// False when Precise Location is off for the app: a fix is then a few
+    /// kilometres wide, too rough to tell which store you're in, and iOS
+    /// doesn't run saved place alerts.
+    private(set) var precise = true
+    /// UI tests launched with -approximateLocation see Precise Location off.
+    private let forceApproximate = UITestSetup.approximateLocation
 
     override init() {
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
         status = manager.authorizationStatus
+        precise = !forceApproximate && manager.accuracyAuthorization == .fullAccuracy
     }
 
     var canLocate: Bool { status == .authorizedWhenInUse || status == .authorizedAlways }
+
+    /// The note a screen shows when it can't find you well enough.
+    var note: LocationAccess.Note? { LocationAccess.note(status, precise: precise) }
 
     @discardableResult
     func requestWhenInUse() async -> CLAuthorizationStatus {
@@ -47,8 +57,10 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let s = manager.authorizationStatus
+        let full = manager.accuracyAuthorization == .fullAccuracy
         Task { @MainActor in
             self.status = s
+            self.precise = full && !self.forceApproximate
             if s != .notDetermined { self.resumeWaiters(s) }
         }
     }
@@ -60,10 +72,11 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     }
 
     enum LocationError: LocalizedError {
-        case notAuthorized, timedOut
+        case notAuthorized, approximate, timedOut
         var errorDescription: String? {
             switch self {
             case .notAuthorized: return "Location is off for Card Picker. Turn it on in Settings, or use the category grid."
+            case .approximate: return "Precise Location is off for Card Picker, so it can't tell which store you're in. Turn it on in Settings, or use the category grid."
             case .timedOut: return "Couldn't get your location. Try again, or use the category grid."
             }
         }
@@ -73,6 +86,8 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     func currentLocation(timeout: Duration = .seconds(10)) async throws -> CLLocation {
         if status == .notDetermined { await requestWhenInUse() }
         guard canLocate else { throw LocationError.notAuthorized }
+        // An approximate fix never gets under 200 m: say why now instead of timing out.
+        guard precise else { throw LocationError.approximate }
         return try await withThrowingTaskGroup(of: CLLocation?.self) { group in
             group.addTask {
                 for try await update in CLLocationUpdate.liveUpdates() {
@@ -109,9 +124,31 @@ enum LocationAccess {
         case restricted
     }
 
-    /// The Map tab sends you to Settings only when it can't find you at all.
-    static func mapNeedsSettings(_ status: CLAuthorizationStatus) -> Bool {
-        status == .denied || status == .restricted
+    /// Why the app can't find you well enough to name the store you're in.
+    /// "While Using" is enough: only saved place alerts need "Always".
+    enum Note: Equatable {
+        /// Turned down: only the app's page in the Settings app turns it back on.
+        case off
+        /// Screen Time or device management limits it; Settings can't change it.
+        case restricted
+        /// Allowed, but with Precise Location off.
+        case approximate
+
+        var opensSettings: Bool { self != .restricted }
+    }
+
+    static func note(_ status: CLAuthorizationStatus, precise: Bool) -> Note? {
+        switch status {
+        case .denied: return .off
+        case .restricted: return .restricted
+        case .authorizedAlways, .authorizedWhenInUse: return precise ? nil : .approximate
+        default: return nil
+        }
+    }
+
+    /// Saved place alerts are on, but Precise Location is off, so iOS won't run them.
+    static func alertsNeedPrecise(_ status: CLAuthorizationStatus, precise: Bool, alertsOn: Bool) -> Bool {
+        alertsOn && note(status, precise: precise) == .approximate
     }
 
     /// Saved place alerts are on, but iOS won't run them with the app closed.

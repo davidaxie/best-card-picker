@@ -89,6 +89,90 @@ struct CoreTests {
         #expect(snap.load() == s)
     }
 
+    /// No data lost upgrading from build 3: these are the files build 3's
+    /// storage code saved (made at 7fc833f with every field set). Today's
+    /// code reads every field and writes the file back byte for byte.
+    @Test func readsEverythingBuild3Saved() throws {
+        let fileURL = try #require(Bundle.module.url(forResource: "build3_best-card-picker", withExtension: "json"))
+        let bytes = try Data(contentsOf: fileURL)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try bytes.write(to: dir.appendingPathComponent(DocumentStore.fileName))
+        let saved = try #require(try DocumentStore(directory: dir).read())
+
+        #expect(saved.cardsFile.cards.count == 6)
+        #expect(saved.cardsFile.cards.allSatisfy { $0.catalogId != nil })
+        #expect(saved.cardsFile.cards[0].name == "Gold")
+        #expect(saved.cardsFile.cards[0].last4 == "1005")
+        #expect(!saved.cardsFile.cards[1].isEnabled)
+        #expect(saved.capReached(cardId: "amex-gold", category: "restaurant"))
+        #expect(saved.capState["amex-blue-cash-everyday"]?["us_supermarket"]?.period == "2026-Q4")
+        #expect(!saved.preferCashOnTie)
+        #expect(saved.offlineMode)
+        #expect(saved.savedPlaceAlerts)
+        #expect(saved.savedPlaces.map(\.name) == ["Trader Joe's", "76"])
+        #expect(saved.savedPlaces[0].merchant == "Trader Joe's")
+        #expect(saved.placeCategories.count == 2)
+        #expect(saved.pendingReview == ["amex-blue-cash-everyday"])
+        #expect(try JSONCoding.encoder.encode(saved) == bytes, "nothing dropped or renamed")
+
+        let snapshotURL = try #require(Bundle.module.url(forResource: "build3_snapshot", withExtension: "json"))
+        let snapshotBytes = try Data(contentsOf: snapshotURL)
+        let snapshot = try JSONCoding.decoder.decode(SharedSnapshot.self, from: snapshotBytes)
+        #expect(snapshot.appData == saved)
+        #expect(snapshot.liveAnswer?.cardName == "Gold", "the widget keeps showing the last answer")
+        #expect(try JSONCoding.encoder.encode(snapshot) == snapshotBytes)
+    }
+
+    /// Only bytes that aren't JSON are damaged (set aside and replaced). JSON
+    /// this build can't read, such as a newer version's, must be left alone.
+    @Test func tellsDamagedFromUnsupported() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = DocumentStore(directory: dir)
+        func outcome(_ bytes: Data) throws -> String {
+            try bytes.write(to: store.url)
+            do {
+                _ = try store.read()
+                return "read"
+            } catch DocumentStore.LoadError.damaged {
+                return "damaged"
+            } catch DocumentStore.LoadError.unsupported {
+                return "unsupported"
+            }
+        }
+        var newer = AppData.fixture()
+        newer.schema = AppData.currentSchema + 1
+        #expect(try outcome(Data()) == "damaged")
+        #expect(try outcome(Data([0xFF, 0x00, 0x13])) == "damaged")
+        #expect(try outcome(Data(#"{"schema": 1, "cardsFile": {"cards": ["#.utf8)) == "damaged", "cut short")
+        #expect(try outcome(Data(#"{"schema": 1}"#.utf8)) == "unsupported")
+        #expect(try outcome(JSONCoding.encoder.encode(newer)) == "unsupported", "a newer schema would lose its fields")
+        #expect(try outcome(JSONCoding.encoder.encode(AppData.fixture())) == "read")
+    }
+
+    /// Two damaged files set aside in the same second are both kept.
+    @Test func keepsEveryDamagedFile() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = DocumentStore(directory: dir)
+        let now = Date(timeIntervalSince1970: 1_797_070_500)
+        try Data("first".utf8).write(to: store.url)
+        let first = try store.setAside(now: now)
+        try Data("second".utf8).write(to: store.url)
+        let second = try store.setAside(now: now)
+        #expect(first.lastPathComponent == "best-card-picker.damaged-2026-12-12T101500.json")
+        #expect(second.lastPathComponent == "best-card-picker.damaged-2026-12-12T101500-2.json")
+        #expect(try String(contentsOf: first, encoding: .utf8) == "first")
+        #expect(try String(contentsOf: second, encoding: .utf8) == "second")
+        #expect(!FileManager.default.fileExists(atPath: store.url.path))
+        store.deleteKept()
+        #expect(try FileManager.default.contentsOfDirectory(atPath: dir.path).isEmpty)
+    }
+
     /// The widget never shows a card that was removed or turned off, and shows
     /// a renamed card by its new name.
     @Test func widgetAnswerFollowsTheCard() throws {

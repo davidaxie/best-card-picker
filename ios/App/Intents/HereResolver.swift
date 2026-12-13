@@ -60,7 +60,7 @@ enum HereResolver {
             model.record(answer, placeName: nearest.name)
             return Result(placeName: nearest.name, answer: answer, message: answer.headline, source: .nearby)
         } catch {
-            return Result(message: "Couldn't look up nearby places: \(error.localizedDescription)", source: .none)
+            return Result(message: error.localizedDescription, source: .none)
         }
     }
 }

@@ -65,6 +65,11 @@ struct RootView: View {
         } message: {
             Text(importer.error ?? "")
         }
+        .alert("Saved data was damaged", isPresented: Binding(get: { model.dataNotice != nil }, set: { if !$0 { model.dataNotice = nil } })) {
+            Button("OK", role: .cancel) { model.dataNotice = nil }
+        } message: {
+            Text(model.dataNotice ?? "")
+        }
     }
 }
 
@@ -266,8 +271,8 @@ struct HereSheet: View {
                             } description: {
                                 Text(result.message)
                             } actions: {
-                                // Only the Settings app can turn location back on after "Don't Allow".
-                                if LocationService.shared.status == .denied,
+                                // Only the Settings app can turn location (or Precise Location) back on.
+                                if LocationService.shared.note?.opensSettings == true,
                                    let url = URL(string: UIApplication.openSettingsURLString) {
                                     Button("Open Settings") { openURL(url) }
                                         .buttonStyle(.borderedProminent).controlSize(.large)

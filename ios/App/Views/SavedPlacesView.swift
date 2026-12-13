@@ -91,6 +91,12 @@ struct AlertsToggle: View {
                     }
                 }
             }
+            if LocationAccess.alertsNeedPrecise(LocationService.shared.status, precise: LocationService.shared.precise, alertsOn: alertsOn) {
+                note("Arrival alerts need Precise Location, which is off for Card Picker.",
+                     button: "Open Settings", id: "alertsPreciseFix") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            }
             if let notifications, let fix = LocationAccess.notificationsFix(notifications, alertsOn: alertsOn) {
                 note("Notifications are off for Card Picker, so arrival alerts can't show.",
                      button: fix == .ask ? "Allow notifications" : "Notification Settings", id: "alertsNotificationsFix") {

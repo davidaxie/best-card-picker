@@ -39,7 +39,9 @@ final class AuditTests: XCTestCase {
         shot("01-just-got-it")
         audit("just got it", app)
         mark("keyboard up")
-        app.textFields["justGotDigits"].tap()
+        let digits = app.textFields["justGotDigits"]
+        app.scroll(to: digits)   // below the fold on the smallest iPhone
+        digits.tap()
         settle()
         shot("01-just-got-it-keyboard")
         mark("keyboard done")
@@ -66,11 +68,13 @@ final class AuditTests: XCTestCase {
         shot("02-pick-grocery")
         audit("pick answer", app)
         mark("tap gas")
-        app.buttons["tile-gas"].tap()
+        let gas = app.buttons["tile-gas"]
+        app.scroll(to: gas)   // below the fold at the largest text size
+        gas.tap()
         settle()
         shot("02-pick-gas")
         let foreign = app.switches["foreignToggle"]
-        scrollTo(foreign, in: app)
+        app.scroll(to: foreign)
         mark("abroad on")
         flip(foreign)
         settle()
@@ -122,7 +126,7 @@ final class AuditTests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
         settle()
         let alerts = app.switches["alertsToggle"]
-        scrollTo(alerts, in: app)
+        app.scroll(to: alerts)
         app.swipeUp()
         settle()
         shot("03-saved-places")
@@ -131,15 +135,16 @@ final class AuditTests: XCTestCase {
         app.buttons["refreshNearby"].tap()
         sleep(3)
         shot("03-refresh-scrolled")
-        scrollTo(alerts, in: app)
+        app.scroll(to: alerts)
         app.swipeUp()
         settle()
         audit("saved places", app)
         // The audit's text size changes give a fresh list, back at the top.
-        scrollTo(alerts, in: app)
+        app.scroll(to: alerts)
         app.swipeUp()
         settle()
         let saved = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'saved-'")).firstMatch
+        app.scroll(to: saved)
         mark("saved swipe")
         saved.swipeLeft()
         settle()
@@ -156,9 +161,11 @@ final class AuditTests: XCTestCase {
         app.swipeDown()
         app.swipeDown()
         app.swipeDown()
-        let start = app.maps.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5))
+        // Low on the right: at the largest text size "Search this area" covers
+        // the top half of the map, and a drag that starts on it taps it.
+        let start = app.maps.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.88))
         mark("drag map")
-        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 250, dy: 0)),
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: -250, dy: 0)),
                     withVelocity: .fast, thenHoldForDuration: 0.3)
         settle()
         shot("03-search-this-area")
@@ -194,7 +201,7 @@ final class AuditTests: XCTestCase {
         settle()
         shot("05-card-detail-2")
         let edit = app.buttons["editRules"]
-        scrollTo(edit, in: app)
+        app.scroll(to: edit)
         shot("05-card-detail-3")
         mark("edit rules")
         edit.tap()
@@ -269,7 +276,7 @@ final class AuditTests: XCTestCase {
         settle()
         shot("07-settings-2")
         let about = app.buttons["aboutLink"]
-        scrollTo(about, in: app)
+        app.scroll(to: about)
         shot("07-settings-3")
         mark("open about")
         about.tap()
@@ -282,7 +289,7 @@ final class AuditTests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         settle()
         let removeAll = app.buttons["removeAllCards"]
-        scrollTo(removeAll, in: app)
+        app.scroll(to: removeAll)
         mark("remove all dialog")
         removeAll.tap()
         settle()
@@ -302,7 +309,7 @@ final class AuditTests: XCTestCase {
         shot("08-long-card-detail")
         app.tabBars.buttons["Map"].tap()
         let alerts = app.switches["alertsToggle"]
-        scrollTo(alerts, in: app)
+        app.scroll(to: alerts)
         app.swipeUp()
         settle()
         shot("08-long-saved-places")
@@ -340,8 +347,7 @@ final class AuditTests: XCTestCase {
 
     func test11LocationDenied() throws {
         try XCTSkipIf(Self.directory == nil, "Only for the UI audit: run ios/scripts/audit.sh.")
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting"] + Self.cards
+        let app = XCUIApplication.cardPicker(["-uiTesting"] + Self.cards)
         app.resetAuthorizationStatus(for: .location)
         app.launch()
         app.tabBars.buttons["Map"].tap()
@@ -349,6 +355,8 @@ final class AuditTests: XCTestCase {
         let deny = springboard.alerts.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
         if deny.waitForExistence(timeout: 5) {
             shot("11-location-prompt")
+            // At the largest text size iOS's alert scrolls, this button below the fold.
+            for _ in 0..<3 where !deny.isHittable { springboard.alerts.firstMatch.swipeUp() }
             deny.tap()
         }
         settle()
@@ -364,8 +372,7 @@ final class AuditTests: XCTestCase {
 
     private func launch(_ arguments: [String]) throws -> XCUIApplication {
         try XCTSkipIf(Self.directory == nil, "Only for the UI audit: run ios/scripts/audit.sh.")
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting"] + arguments
+        let app = XCUIApplication.cardPicker(["-uiTesting"] + arguments)
         app.launch()
         return app
     }
@@ -428,12 +435,5 @@ final class AuditTests: XCTestCase {
     private func flip(_ toggle: XCUIElement) {
         let knob = toggle.switches.firstMatch
         (knob.exists ? knob : toggle).tap()
-    }
-
-    /// Swipes up until the element is hittable (lists load rows lazily).
-    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication, swipes: Int = 8) {
-        for _ in 0..<swipes where !(element.exists && element.isHittable) {
-            app.swipeUp()
-        }
     }
 }

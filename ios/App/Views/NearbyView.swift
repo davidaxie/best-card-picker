@@ -19,7 +19,10 @@ struct NearbyView: View {
     @State private var detail: NearbySearch.Place?
     /// A place whose category was just picked: its card opens once the picker closes.
     @State private var categorized: NearbySearch.Place?
-    @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
+    /// On you only when location is allowed: following you without it, MapKit
+    /// checks location services on the main thread (a runtime warning). Once
+    /// allowed, the first lookup moves the map to you.
+    @State private var camera: MapCameraPosition = LocationService.shared.canLocate ? .userLocation(fallback: .automatic) : .automatic
     @State private var pinned: String?
     @State private var searchedCenter: CLLocationCoordinate2D?
     @State private var visibleCenter: CLLocationCoordinate2D?
@@ -28,43 +31,51 @@ struct NearbyView: View {
     @State private var visibleSpan: CLLocationDegrees = 0
     @State private var adding = false
 
+    /// The map's height: 330 points, less on short screens so the list keeps
+    /// room for a few rows (on an iPhone SE, a 330 point map left one).
+    static func mapHeight(in height: CGFloat) -> CGFloat {
+        min(330, max(200, height - 300))
+    }
+
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                if !model.data.offlineMode {
-                    map.frame(height: 330)
-                }
-                List {
-                    if model.data.offlineMode {
-                        // In the list, so at large text sizes it scrolls instead of being cut short.
-                        Section {
-                            Label("Offline mode is on, so the map and nearby lookups are off. Use the Pick tab or a saved place.", systemImage: "wifi.slash")
-                                .accessibilityIdentifier("offlineNotice")
-                        }
-                    } else {
-                        if LocationAccess.mapNeedsSettings(LocationService.shared.status) {
-                            Section { LocationOffBanner(restricted: LocationService.shared.status == .restricted) }
-                        }
-                        if let status {
-                            Section { Text(status).foregroundStyle(.secondary) }
-                        }
-                        if !places.isEmpty {
+            GeometryReader { proxy in
+                VStack(spacing: 0) {
+                    if !model.data.offlineMode {
+                        map.frame(height: Self.mapHeight(in: proxy.size.height))
+                    }
+                    List {
+                        if model.data.offlineMode {
+                            // In the list, so at large text sizes it scrolls instead of being cut short.
                             Section {
-                                ForEach(places) { place in row(place) }
-                            } header: {
-                                Text("Where are you?")
-                            } footer: {
-                                Text("Categories come from the store list or Apple Maps; the bank's merchant code can differ.")
+                                Label("Offline mode is on, so the map and nearby lookups are off. Use the Pick tab or a saved place.", systemImage: "wifi.slash")
+                                    .accessibilityIdentifier("offlineNotice")
+                            }
+                        } else {
+                            if let note = LocationService.shared.note {
+                                Section { LocationOffBanner(note: note) }
+                            }
+                            if let status {
+                                Section { Text(status).foregroundStyle(.secondary) }
+                            }
+                            if !places.isEmpty {
+                                Section {
+                                    ForEach(places) { place in row(place) }
+                                } header: {
+                                    Text("Where are you?")
+                                } footer: {
+                                    Text("Categories come from the store list or Apple Maps; the bank's merchant code can differ.")
+                                }
                             }
                         }
+                        SavedPlacesSection()
                     }
-                    SavedPlacesSection()
+                    // Pull down to look again, as in any iOS list (the toolbar button stays).
+                    .refreshable { if !model.data.offlineMode { await refresh() } }
+                    // A new list when the text size changes: the old one kept its
+                    // scroll offset and row heights and showed nothing until relaunch.
+                    .id(typeSize)
                 }
-                // Pull down to look again, as in any iOS list (the toolbar button stays).
-                .refreshable { if !model.data.offlineMode { await refresh() } }
-                // A new list when the text size changes: the old one kept its
-                // scroll offset and row heights and showed nothing until relaunch.
-                .id(typeSize)
             }
             .navigationTitle("Map")
             .navigationBarTitleDisplayMode(.inline)
@@ -80,9 +91,9 @@ struct NearbyView: View {
                         .accessibilityIdentifier("addPlaceHere")
                 }
             }
-            .task(id: [model.data.offlineMode, LocationAccess.mapNeedsSettings(LocationService.shared.status)]) {
-                // The first lookup asks for "While Using" if it hasn't been
-                // asked. It runs again when location is turned back on in Settings.
+            .task(id: LookupTrigger(offline: model.data.offlineMode, note: LocationService.shared.note)) {
+                // The first lookup asks for "While Using" if it hasn't been asked.
+                // It runs again when location or Precise Location is turned back on in Settings.
                 await refresh()
             }
             .onChange(of: pinned) { _, key in
@@ -107,7 +118,10 @@ struct NearbyView: View {
 
     private var map: some View {
         Map(position: $camera, selection: $pinned) {
-            UserAnnotation()
+            // Only when allowed, for the same reason as the camera.
+            if LocationService.shared.canLocate {
+                UserAnnotation()
+            }
             ForEach(places) { place in
                 let category = model.data.resolve(place).category
                 Marker(place.name, systemImage: Self.symbol(category),
@@ -124,7 +138,9 @@ struct NearbyView: View {
             }
         }
         .mapControls {
-            MapUserLocationButton()
+            if LocationService.shared.canLocate {
+                MapUserLocationButton()
+            }
             MapCompass()
         }
         .onMapCameraChange(frequency: .onEnd) {
@@ -223,7 +239,7 @@ struct NearbyView: View {
             searchedCenter = loc.coordinate
             visibleCenter = loc.coordinate
             status = places.isEmpty ? "No stores found here. Drag the map and tap Search this area." : nil
-        } catch LocationService.LocationError.notAuthorized {
+        } catch LocationService.LocationError.notAuthorized, LocationService.LocationError.approximate {
             status = nil   // LocationOffBanner says so
         } catch {
             status = error.localizedDescription
@@ -244,19 +260,29 @@ struct NearbyView: View {
     }
 }
 
-/// Shown only when location is off for the app: iOS asks once, so after a
-/// "Don't Allow" only the Settings app can turn it back on.
+/// What re-runs the nearby lookup.
+private struct LookupTrigger: Equatable {
+    var offline: Bool
+    var note: LocationAccess.Note?
+}
+
+/// Shown when the app can't find you well enough: iOS asks once, so after a
+/// "Don't Allow" only the Settings app can turn location (or Precise
+/// Location) back on.
 struct LocationOffBanner: View {
     @Environment(\.openURL) private var openURL
-    /// Screen Time or device management limits location, which the app's page
-    /// in the Settings app can't change, so there is no button.
-    var restricted = false
+    /// For `.restricted`, Screen Time or device management limits location,
+    /// which the app's page in the Settings app can't change: no button.
+    var note: LocationAccess.Note
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(restricted ? "Location is restricted on this iPhone." : "Location is off for Card Picker.")
-                .font(.subheadline.weight(.semibold))
-            if restricted {
+            switch note {
+            case .off: Text("Location is off for Card Picker.").font(.subheadline.weight(.semibold))
+            case .restricted: Text("Location is restricted on this iPhone.").font(.subheadline.weight(.semibold))
+            case .approximate: Text("Precise Location is off for Card Picker.").font(.subheadline.weight(.semibold))
+            }
+            if note == .restricted {
                 Text("Screen Time or device management limits it. Drag the map and tap Search this area to see stores.")
                     .font(.footnote).foregroundStyle(.secondary)
             } else {

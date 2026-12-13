@@ -12,9 +12,54 @@ public struct DocumentStore: Sendable {
         url = dir.appendingPathComponent(Self.fileName)
     }
 
+    /// Why the file couldn't be loaded.
+    public enum LoadError: Error {
+        /// Its bytes couldn't be read: the phone is locked (complete file
+        /// protection) or the disk failed. The file may be fine.
+        case unreadable(Error)
+        /// Its bytes aren't JSON at all (cut short, empty, garbage): damaged.
+        case damaged(Error)
+        /// JSON this build can't read, such as a newer version's data after a
+        /// downgrade. It may be fine, so it must be left exactly as it is.
+        case unsupported(Error?)
+    }
+
+    /// The saved data, or nil when nothing has been saved yet.
+    public func read() throws -> AppData? {
+        let bytes: Data
+        do {
+            bytes = try Data(contentsOf: url)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch {
+            throw LoadError.unreadable(error)
+        }
+        let appData: AppData
+        do {
+            appData = try JSONCoding.decoder.decode(AppData.self, from: bytes)
+        } catch {
+            guard (try? JSONSerialization.jsonObject(with: bytes)) != nil else { throw LoadError.damaged(error) }
+            throw LoadError.unsupported(error)
+        }
+        // Saving it would drop whatever the newer schema added.
+        guard appData.schema <= AppData.currentSchema else { throw LoadError.unsupported(nil) }
+        return appData
+    }
+
     public func load() -> AppData? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONCoding.decoder.decode(AppData.self, from: data)
+        try? read()
+    }
+
+    /// Moves a damaged file aside instead of letting a save replace it:
+    /// nothing the app can't read is ever deleted (until Clear all data).
+    @discardableResult
+    public func setAside(now: Date = Date()) throws -> URL {
+        try KeptFiles.setAside(url, now: now)
+    }
+
+    /// Damaged files set aside, as Clear all data deletes them.
+    public func deleteKept() {
+        KeptFiles.delete(besides: url)
     }
 
     public func save(_ appData: AppData) throws {
@@ -101,6 +146,22 @@ public struct SnapshotStore: Sendable {
         return try? JSONCoding.decoder.decode(SharedSnapshot.self, from: data)
     }
 
+    /// Whether there is a file, readable or not.
+    public var exists: Bool {
+        url.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+    }
+
+    /// Moves an unreadable snapshot aside, as `DocumentStore.setAside` does.
+    public func setAside(now: Date = Date()) throws {
+        guard let url else { return }
+        _ = try KeptFiles.setAside(url, now: now)
+    }
+
+    public func deleteKept() {
+        guard let url else { return }
+        KeptFiles.delete(besides: url)
+    }
+
     public func save(_ snapshot: SharedSnapshot) throws {
         guard let url else { return }
         let data = try JSONCoding.encoder.encode(snapshot)
@@ -114,6 +175,34 @@ public struct SnapshotStore: Sendable {
     public func delete() {
         guard let url else { return }
         try? FileManager.default.removeItem(at: url)
+    }
+}
+
+/// Damaged files kept beside the file they were: "snapshot.json" becomes
+/// "snapshot.damaged-2026-12-12T101500.json" (UTC), then "...T101500-2.json"
+/// for a second one that second.
+enum KeptFiles {
+    static func setAside(_ url: URL, now: Date) throws -> URL {
+        let stamp = now.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false).timeSeparator(.omitted))
+        let base = "\(url.deletingPathExtension().lastPathComponent).damaged-\(stamp)"
+        let dir = url.deletingLastPathComponent()
+        var kept = dir.appendingPathComponent("\(base).json")
+        var count = 1
+        while FileManager.default.fileExists(atPath: kept.path) {
+            count += 1
+            kept = dir.appendingPathComponent("\(base)-\(count).json")
+        }
+        try FileManager.default.moveItem(at: url, to: kept)
+        return kept
+    }
+
+    static func delete(besides url: URL) {
+        let dir = url.deletingLastPathComponent()
+        let prefix = url.deletingPathExtension().lastPathComponent + ".damaged-"
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+        for name in names where name.hasPrefix(prefix) {
+            try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+        }
     }
 }
 

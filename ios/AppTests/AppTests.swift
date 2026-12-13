@@ -1,4 +1,5 @@
 import CoreLocation
+import MapKit
 import UserNotifications
 import SwiftUI
 import XCTest
@@ -124,11 +125,11 @@ final class AppTests: XCTestCase {
     }
 
     /// App Review 5.1.1 and 5.1.5: only saved place alerts need "Always". The
-    /// Map tab sends you to Settings only when location is off; Saved places
-    /// shows a note only while alerts are on without "Always".
+    /// Map tab sends you to Settings only when location is off (or not
+    /// precise); Saved places shows a note only while alerts are on without "Always".
     func testOnlySavedPlaceAlertsNeedAlways() {
         let all: [CLAuthorizationStatus] = [.notDetermined, .restricted, .denied, .authorizedWhenInUse, .authorizedAlways]
-        XCTAssertEqual(all.filter(LocationAccess.mapNeedsSettings), [.restricted, .denied])
+        XCTAssertEqual(all.map { LocationAccess.note($0, precise: true) }, [nil, .restricted, .off, nil, nil])
         for status in all {
             XCTAssertNil(LocationAccess.alertsFix(status, alertsOn: false), "status \(status.rawValue)")
         }
@@ -190,7 +191,7 @@ final class AppTests: XCTestCase {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let store = DocumentStore(directory: dir)
-        try Data("unreadable".utf8).write(to: store.url)   // as while locked: there, but no data
+        try lock(store)
         let m = AppModel(store: store, snapshots: SnapshotStore(directory: dir))
         XCTAssertTrue(m.readOnly)
         XCTAssertFalse(m.data.savedPlaceAlerts)
@@ -205,6 +206,7 @@ final class AppTests: XCTestCase {
         _ = data.migrate(catalog: m.catalog)   // nothing left for the reload to migrate, so it saves nothing
         data.savedPlaceAlerts = true
         data.savedPlaces = [SavedPlace(name: "Trader Joe's", latitude: 37.3349, longitude: -122.0090, category: "us_supermarket")]
+        try unlock(store)   // an atomic save keeps the old file's permissions
         try store.save(data)
         NotificationCenter.default.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
         await fulfillment(of: [synced], timeout: 2)
@@ -486,5 +488,299 @@ final class AppTests: XCTestCase {
         }
         XCTAssertEqual(Color.badgeText(onHex: nil), .white, "no colour: the accent badge")
         XCTAssertNil(Color(hex: "#12345"))
+    }
+
+    // MARK: Failures
+
+    private func tempDirectory() throws -> URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        return dir
+    }
+
+    /// As while the phone is locked: the file is there but can't be read
+    /// (complete file protection refuses it like a permission).
+    private func lock(_ store: DocumentStore) throws {
+        if !FileManager.default.fileExists(atPath: store.url.path) { try store.save(.defaults()) }
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: store.url.path)
+    }
+
+    private func unlock(_ store: DocumentStore) throws {
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: store.url.path)
+    }
+
+    private func keptFiles(in dir: URL, of name: String = "best-card-picker") throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("\(name).damaged-") }
+    }
+
+    /// A damaged data file is never saved over: it's kept beside the new one,
+    /// and the copy in the snapshot (written with every save) takes its place.
+    func testDamagedFileIsKeptAndTheSnapshotsCopyRestored() throws {
+        let dir = try tempDirectory()
+        let store = DocumentStore(directory: dir), snapshots = SnapshotStore(directory: dir)
+        var saved = AppData.fixture()
+        saved.offlineMode = true
+        try snapshots.save(SharedSnapshot(appData: saved))
+        let damaged = Data(#"{"schema": 1, "cardsFile": {"cards": ["#.utf8)   // cut short
+        try damaged.write(to: store.url)
+
+        let m = AppModel(store: store, snapshots: snapshots)
+        XCTAssertFalse(m.readOnly)
+        XCTAssertEqual(m.dataNotice, AppModel.restoredNotice)
+        XCTAssertEqual(m.data.cardsFile.cards.map(\.id), saved.cardsFile.cards.map(\.id))
+        XCTAssertTrue(m.data.offlineMode)
+        XCTAssertEqual(store.load()?.cardsFile.cards.count, 6, "the restored copy is saved")
+        let kept = try keptFiles(in: dir)
+        XCTAssertEqual(kept.count, 1)
+        XCTAssertEqual(try Data(contentsOf: kept[0]), damaged, "the damaged file is kept as it was")
+        m.update { $0.preferCashOnTie = false }
+        XCTAssertEqual(store.load()?.preferCashOnTie, false, "changes save again")
+    }
+
+    func testDamagedFileWithNoCopyStartsEmptyAndKeepsIt() throws {
+        let dir = try tempDirectory()
+        let store = DocumentStore(directory: dir)
+        try Data([0x00, 0xFF, 0x13]).write(to: store.url)
+        let m = AppModel(store: store, snapshots: SnapshotStore(directory: dir))
+        XCTAssertFalse(m.readOnly)
+        XCTAssertEqual(m.dataNotice, AppModel.restartedNotice)
+        XCTAssertTrue(m.data.cardsFile.cards.isEmpty)
+        XCTAssertNotNil(store.load())
+        XCTAssertEqual(try keptFiles(in: dir).count, 1)
+    }
+
+    /// While the phone is locked nothing is saved over the file, and it loads
+    /// when the app next comes to the front.
+    func testLockedFileIsLeftAloneUntilItCanBeRead() throws {
+        let dir = try tempDirectory()
+        let store = DocumentStore(directory: dir), snapshots = SnapshotStore(directory: dir)
+        var onDisk = AppData.fixture()
+        _ = onDisk.migrate(catalog: CatalogFile.bundled ?? CatalogFile())
+        try store.save(onDisk)
+        let bytes = try Data(contentsOf: store.url)
+        try snapshots.save(SharedSnapshot(appData: .defaults()))
+        try lock(store)
+
+        let m = AppModel(store: store, snapshots: snapshots)
+        XCTAssertTrue(m.readOnly)
+        XCTAssertNil(m.dataNotice)
+        m.update { $0.offlineMode = true }
+        try unlock(store)
+        XCTAssertEqual(try Data(contentsOf: store.url), bytes, "nothing saved over it")
+        XCTAssertTrue(try keptFiles(in: dir).isEmpty)
+
+        m.reloadIfReadable()
+        XCTAssertFalse(m.readOnly)
+        XCTAssertEqual(m.data.cardsFile.cards.count, 6)
+        XCTAssertFalse(m.data.offlineMode)
+    }
+
+    /// Data this build can't read but that isn't damaged (a newer version's,
+    /// after a downgrade) is never written over, nor its snapshot.
+    func testDataFromANewerVersionIsNeverWrittenOver() throws {
+        var newer = AppData.fixture()
+        newer.schema = AppData.currentSchema + 1
+        let unknownShape = Data(#"{"schema": 1, "cardsFile": {"version": 2, "wallets": []}}"#.utf8)
+        for document in [try JSONCoding.encoder.encode(newer), unknownShape] {
+            let dir = try tempDirectory()
+            let store = DocumentStore(directory: dir), snapshots = SnapshotStore(directory: dir)
+            try document.write(to: store.url)
+            try snapshots.save(SharedSnapshot(appData: newer))
+            let snapshot = try Data(contentsOf: try XCTUnwrap(snapshots.url))
+
+            let m = AppModel(store: store, snapshots: snapshots)
+            XCTAssertTrue(m.readOnly)
+            XCTAssertEqual(m.saveError, AppModel.cantReadNewer)
+            XCTAssertNil(m.dataNotice)
+            m.update { $0.offlineMode.toggle() }
+            m.reloadIfReadable()
+            XCTAssertEqual(m.saveError, AppModel.cantReadNewer)
+            XCTAssertEqual(try Data(contentsOf: store.url), document, "the file is left as it was")
+            XCTAssertEqual(try Data(contentsOf: try XCTUnwrap(snapshots.url)), snapshot, "and so is the snapshot")
+            XCTAssertTrue(try keptFiles(in: dir).isEmpty)
+        }
+    }
+
+    /// A damaged snapshot can't restore anything: it's kept too, the app
+    /// starts empty, and Clear all data deletes what was kept.
+    func testDamagedFileAndSnapshotAreBothKeptUntilClearAllData() throws {
+        let dir = try tempDirectory()
+        let store = DocumentStore(directory: dir), snapshots = SnapshotStore(directory: dir)
+        try Data("not json".utf8).write(to: store.url)
+        try Data("not json either".utf8).write(to: try XCTUnwrap(snapshots.url))
+
+        let m = AppModel(store: store, snapshots: snapshots)
+        XCTAssertFalse(m.readOnly)
+        XCTAssertNil(m.saveError)
+        XCTAssertEqual(m.dataNotice, AppModel.restartedNotice)
+        XCTAssertEqual(try keptFiles(in: dir).count, 1)
+        XCTAssertEqual(try keptFiles(in: dir, of: "snapshot").count, 1)
+        XCTAssertNotNil(snapshots.load(), "a new snapshot is written")
+
+        m.clearAllData()
+        XCTAssertTrue(try keptFiles(in: dir).isEmpty)
+        XCTAssertTrue(try keptFiles(in: dir, of: "snapshot").isEmpty)
+    }
+
+    /// With the app in front the phone is unlocked, so a file that still
+    /// can't be read has another problem: say so instead of silently not saving.
+    func testUnreadableFileWithTheAppInFrontSaysSo() throws {
+        let dir = try tempDirectory()
+        let store = DocumentStore(directory: dir)
+        try store.save(.fixture())
+        try lock(store)
+        let m = AppModel(store: store, snapshots: SnapshotStore(directory: dir))
+        XCTAssertTrue(m.readOnly)
+        XCTAssertNil(m.saveError, "a locked phone is normal at a background launch")
+
+        m.reloadIfReadable()
+        XCTAssertEqual(m.saveError, AppModel.cantRead)
+        try unlock(store)
+        m.reloadIfReadable()
+        XCTAssertFalse(m.readOnly)
+        XCTAssertNil(m.saveError)
+    }
+
+    /// A restore that works on a later try saves normally again, the snapshot
+    /// for the widget included.
+    func testRestoreThatWorksLaterSavesTheSnapshotAgain() throws {
+        let dir = try tempDirectory()
+        let store = DocumentStore(directory: dir), snapshots = SnapshotStore(directory: dir)
+        try Data("not json".utf8).write(to: store.url)
+        try Data("not json either".utf8).write(to: try XCTUnwrap(snapshots.url))
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: dir.path)   // nothing can be moved
+        let m = AppModel(store: store, snapshots: snapshots)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path)
+        XCTAssertTrue(m.readOnly)
+        XCTAssertEqual(m.saveError, AppModel.cantRead)
+
+        m.reloadIfReadable()
+        XCTAssertFalse(m.readOnly)
+        XCTAssertNil(m.saveError)
+        XCTAssertEqual(m.dataNotice, AppModel.restartedNotice)
+        XCTAssertNotNil(snapshots.load(), "the snapshot is written again")
+        XCTAssertEqual(try keptFiles(in: dir).count, 1)
+        XCTAssertEqual(try keptFiles(in: dir, of: "snapshot").count, 1)
+    }
+
+    /// After a downgrade, a newer version's snapshot is never restored over a
+    /// damaged file as if it were this version's: it's kept, and the app starts empty.
+    func testANewerVersionsSnapshotIsNeverRestored() throws {
+        let dir = try tempDirectory()
+        let store = DocumentStore(directory: dir), snapshots = SnapshotStore(directory: dir)
+        var newer = AppData.fixture()
+        newer.schema = AppData.currentSchema + 1
+        try snapshots.save(SharedSnapshot(appData: newer))
+        try Data("not json".utf8).write(to: store.url)
+
+        let m = AppModel(store: store, snapshots: snapshots)
+        XCTAssertFalse(m.readOnly)
+        XCTAssertEqual(m.dataNotice, AppModel.restartedNotice)
+        XCTAssertTrue(m.data.cardsFile.cards.isEmpty)
+        XCTAssertEqual(store.load()?.schema, AppData.currentSchema)
+        XCTAssertEqual(try keptFiles(in: dir, of: "snapshot").count, 1, "the newer snapshot is kept")
+    }
+
+    /// Unreadable at launch (locked), damaged once it can be read: the same restore.
+    func testDamagedFileFoundAfterUnlockIsRestored() throws {
+        let dir = try tempDirectory()
+        let store = DocumentStore(directory: dir), snapshots = SnapshotStore(directory: dir)
+        try snapshots.save(SharedSnapshot(appData: .fixture()))
+        try Data("not json".utf8).write(to: store.url)
+        try lock(store)
+        let m = AppModel(store: store, snapshots: snapshots)
+        XCTAssertTrue(m.readOnly)
+
+        try unlock(store)
+        m.reloadIfReadable()
+        XCTAssertFalse(m.readOnly)
+        XCTAssertEqual(m.dataNotice, AppModel.restoredNotice)
+        XCTAssertEqual(store.load()?.cardsFile.cards.count, 6)
+        XCTAssertEqual(try keptFiles(in: dir).count, 1)
+    }
+
+    /// The map gives up height on short screens, so the list under it keeps room.
+    func testMapLeavesTheListRoomOnSmallScreens() {
+        XCTAssertEqual(NearbyView.mapHeight(in: 700), 330, "a regular iPhone keeps the full map")
+        XCTAssertEqual(NearbyView.mapHeight(in: 550), 250, "an iPhone SE leaves the list 300 points")
+        XCTAssertEqual(NearbyView.mapHeight(in: 300), 200, "never smaller than that")
+    }
+
+    /// Each Apple Maps failure gets a plain message; "no places found" isn't one.
+    func testAppleMapsErrorsSayWhatHappened() {
+        typealias Problem = NearbySearch.SearchError
+        XCTAssertNil(Problem(lookupError: MKError(.placemarkNotFound)), "no places is an empty list")
+        XCTAssertEqual(Problem(lookupError: MKError(.loadingThrottled)), .busy)
+        XCTAssertEqual(Problem(lookupError: MKError(.serverFailure)), .failed)
+        XCTAssertEqual(Problem(lookupError: MKError(.unknown)), .failed)
+        XCTAssertEqual(Problem(lookupError: URLError(.notConnectedToInternet)), .noConnection)
+        let wrapped = NSError(domain: MKError.errorDomain, code: Int(MKError.Code.serverFailure.rawValue),
+                              userInfo: [NSUnderlyingErrorKey: URLError(.timedOut) as NSError])
+        XCTAssertEqual(Problem(lookupError: wrapped), .noConnection)
+        let deeper = NSError(domain: MKError.errorDomain, code: Int(MKError.Code.serverFailure.rawValue), userInfo: [
+            NSUnderlyingErrorKey: NSError(domain: "GEOErrorDomain", code: -8, userInfo: [NSUnderlyingErrorKey: URLError(.networkConnectionLost) as NSError]),
+        ])
+        XCTAssertEqual(Problem(lookupError: deeper), .noConnection)
+        XCTAssertEqual(Problem(lookupError: NSError(domain: MKError.errorDomain, code: -1)), .failed, "no crash on a negative code")
+        XCTAssertEqual(Problem(lookupError: CocoaError(.fileReadUnknown)), .failed)
+        for problem in [Problem.offline, .noConnection, .busy, .failed] {
+            XCTAssertFalse(problem.localizedDescription.contains("operation couldn"), "\(problem)")
+        }
+    }
+
+    /// With Precise Location off a fix is kilometres wide: the app says so
+    /// instead of guessing the store, and saved place alerts can't run.
+    func testApproximateLocationIsNamed() {
+        let all: [CLAuthorizationStatus] = [.notDetermined, .restricted, .denied, .authorizedWhenInUse, .authorizedAlways]
+        XCTAssertEqual(all.map { LocationAccess.note($0, precise: false) }, [nil, .restricted, .off, .approximate, .approximate])
+        XCTAssertEqual([LocationAccess.Note.off, .restricted, .approximate].map(\.opensSettings), [true, false, true])
+        XCTAssertTrue(LocationAccess.alertsNeedPrecise(.authorizedAlways, precise: false, alertsOn: true))
+        XCTAssertFalse(LocationAccess.alertsNeedPrecise(.authorizedAlways, precise: false, alertsOn: false))
+        XCTAssertFalse(LocationAccess.alertsNeedPrecise(.authorizedAlways, precise: true, alertsOn: true))
+        XCTAssertFalse(LocationAccess.alertsNeedPrecise(.denied, precise: false, alertsOn: true), "the location note covers it")
+    }
+
+    /// Every wrong file is refused with a reason before anything is replaced.
+    func testBadImportsAreRefused() throws {
+        let dir = try tempDirectory()
+        func importing(_ data: Data) throws -> ImportController {
+            let url = dir.appendingPathComponent("\(UUID().uuidString).json")
+            try data.write(to: url)
+            let importer = ImportController()
+            importer.load(from: url)
+            return importer
+        }
+        let good = try JSONCoding.exportCards(AppData.fixture().cardsFile)
+        var numbered = AppData.fixture().cardsFile
+        numbered.cards[0].name = String(repeating: "1", count: 16)   // card-shaped, built at runtime
+        let cases: [(String, Data)] = [
+            ("empty", Data()),
+            ("not text", Data([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10])),
+            ("a JSON list", Data("[1, 2, 3]".utf8)),
+            ("wrong types", Data(#"{"version": "one", "cards": 5}"#.utf8)),
+            ("cut short", good.prefix(good.count / 2)),
+            ("a card number", try JSONEncoder().encode(numbered)),
+        ]
+        for (label, data) in cases {
+            let importer = try importing(data)
+            XCTAssertNil(importer.pending, label)
+            XCTAssertFalse((importer.error ?? "").isEmpty, label)
+        }
+
+        let big = dir.appendingPathComponent("big.json")
+        XCTAssertTrue(FileManager.default.createFile(atPath: big.path, contents: nil))
+        let handle = try FileHandle(forWritingTo: big)
+        try handle.truncate(atOffset: UInt64(ImportController.maxBytes + 1))
+        try handle.close()
+        let importer = ImportController()
+        importer.load(from: big)
+        XCTAssertNil(importer.pending)
+        XCTAssertEqual(importer.error, ImportController.tooBig)
+
+        let ok = try importing(good)
+        XCTAssertEqual(ok.pending?.cards.count, 6)
+        XCTAssertNil(ok.error)
     }
 }

@@ -1,0 +1,328 @@
+{
+  "appData" : {
+    "capState" : {
+      "amex-blue-cash-everyday" : {
+        "us_supermarket" : {
+          "period" : "2026-Q4",
+          "reached" : true
+        }
+      },
+      "amex-gold" : {
+        "restaurant" : {
+          "reached" : true
+        }
+      }
+    },
+    "cardsFile" : {
+      "cards" : [
+        {
+          "baseRate" : 1,
+          "catalogId" : "amex-gold",
+          "catalogRevision" : 1,
+          "color" : "#B8860B",
+          "currency" : "amex_mr",
+          "foreignFeePct" : 0,
+          "id" : "amex-gold",
+          "last4" : "1005",
+          "name" : "Gold",
+          "network" : "amex",
+          "rules" : [
+            {
+              "capUsdPerYear" : 50000,
+              "category" : "restaurant",
+              "rate" : 4
+            },
+            {
+              "capUsdPerYear" : 25000,
+              "category" : "us_supermarket",
+              "rate" : 4,
+              "usOnly" : true
+            },
+            {
+              "category" : "airline_direct",
+              "note" : "Issuer page (americanexpress.com Gold Card, checked 2026-12-03): 3X on flights booked directly with airlines or on AmexTravel.com.",
+              "rate" : 3
+            },
+            {
+              "category" : "amex_travel_prepaid_hotel",
+              "note" : "Issuer page (americanexpress.com Gold Card, checked 2026-12-03): 5X on prepaid hotels booked on AmexTravel.com or the Amex Travel App.",
+              "rate" : 5
+            }
+          ],
+          "shortCode" : "GOLD"
+        },
+        {
+          "baseRate" : 1,
+          "catalogId" : "chase-sapphire-preferred",
+          "catalogRevision" : 1,
+          "color" : "#1A4C8B",
+          "currency" : "chase_ur",
+          "enabled" : false,
+          "foreignFeePct" : 0,
+          "id" : "chase-sapphire-preferred",
+          "name" : "Chase Sapphire Preferred",
+          "network" : "visa",
+          "preferredFor" : [
+            {
+              "category" : "chase_travel",
+              "reason" : "uses the $100 Chase Travel hotel credit"
+            }
+          ],
+          "rules" : [
+            {
+              "category" : "chase_travel",
+              "rate" : 5
+            },
+            {
+              "category" : "restaurant",
+              "rate" : 3
+            },
+            {
+              "category" : "online_grocery",
+              "rate" : 3
+            },
+            {
+              "category" : "gas_ev",
+              "rate" : 3
+            },
+            {
+              "category" : "streaming",
+              "rate" : 3
+            },
+            {
+              "category" : "vacation_rental",
+              "rate" : 3
+            },
+            {
+              "category" : "hotel_direct",
+              "rate" : 2
+            },
+            {
+              "category" : "airline_direct",
+              "rate" : 2
+            },
+            {
+              "category" : "rideshare_transit",
+              "rate" : 2
+            },
+            {
+              "category" : "rental_car",
+              "rate" : 2
+            }
+          ],
+          "shortCode" : "CSP"
+        },
+        {
+          "baseRate" : 1.5,
+          "catalogId" : "chase-freedom-unlimited",
+          "catalogRevision" : 1,
+          "color" : "#2E7D9A",
+          "currency" : "chase_ur",
+          "foreignFeePct" : 3,
+          "id" : "chase-freedom-unlimited",
+          "name" : "Chase Freedom Unlimited",
+          "network" : "visa",
+          "rules" : [
+            {
+              "category" : "chase_travel",
+              "rate" : 5
+            },
+            {
+              "category" : "restaurant",
+              "rate" : 3
+            },
+            {
+              "category" : "drugstore",
+              "rate" : 3
+            }
+          ],
+          "shortCode" : "FU"
+        },
+        {
+          "baseRate" : 1,
+          "catalogChoices" : {
+            "bag" : [
+              "yes"
+            ]
+          },
+          "catalogId" : "united-explorer",
+          "catalogRevision" : 1,
+          "color" : "#0033A0",
+          "currency" : "united_miles",
+          "foreignFeePct" : 0,
+          "id" : "united-explorer",
+          "name" : "United Explorer",
+          "network" : "visa",
+          "preferredFor" : [
+            {
+              "category" : "airline_united",
+              "reason" : "free first checked bag and priority boarding on United"
+            }
+          ],
+          "rules" : [
+            {
+              "category" : "airline_united",
+              "rate" : 3
+            },
+            {
+              "category" : "restaurant",
+              "rate" : 2
+            },
+            {
+              "category" : "hotel_direct",
+              "rate" : 2
+            }
+          ],
+          "shortCode" : "UA"
+        },
+        {
+          "baseRate" : 1,
+          "catalogChoices" : {
+            "bag" : [
+              "yes"
+            ]
+          },
+          "catalogId" : "citi-aa-platinum",
+          "catalogRevision" : 1,
+          "color" : "#C8102E",
+          "currency" : "aa_miles",
+          "foreignFeePct" : 0,
+          "id" : "citi-aa-platinum",
+          "name" : "Citi AAdvantage Platinum Select",
+          "network" : "mastercard",
+          "note" : "No foreign transaction fee per citi.com (checked 2026-12-10). From 2027-01-24 (Citi and American announcement of 2026-10-27; citi.com still showed today's terms on 2026-12-10): $150 annual fee, was $99; 2x adds EV charging, select streaming and Rides and Rails; 3x on AAdvantage Hotels and Cars; up to $100 a year back on inflight purchases.",
+          "preferredFor" : [
+            {
+              "category" : "airline_aa",
+              "reason" : "free first checked bag and boarding perks on American"
+            }
+          ],
+          "rules" : [
+            {
+              "category" : "airline_aa",
+              "rate" : 2
+            },
+            {
+              "category" : "restaurant",
+              "rate" : 2
+            },
+            {
+              "category" : "gas",
+              "note" : "Gas stations only until 2027-01-23 (citi.com, checked 2026-12-10).",
+              "rate" : 2
+            },
+            {
+              "category" : "ev_charging",
+              "from" : "2027-01-24",
+              "rate" : 2
+            },
+            {
+              "category" : "streaming",
+              "from" : "2027-01-24",
+              "note" : "Select streaming services only; the list is not published yet.",
+              "rate" : 2,
+              "verify" : true
+            },
+            {
+              "category" : "rideshare_transit",
+              "from" : "2027-01-24",
+              "note" : "Rides and Rails: taxis, rideshare and public transit. Parking may not count.",
+              "rate" : 2,
+              "verify" : true
+            },
+            {
+              "category" : "aa_hotels_cars",
+              "from" : "2027-01-24",
+              "note" : "Hotels and cars booked through aadvantagehotels.com and aadvantagecars.com.",
+              "rate" : 3
+            }
+          ],
+          "shortCode" : "AA"
+        },
+        {
+          "baseRate" : 1,
+          "catalogId" : "amex-blue-cash-everyday",
+          "catalogRevision" : 1,
+          "color" : "#3A7BD5",
+          "currency" : "cash",
+          "foreignFeePct" : 2.7,
+          "id" : "amex-blue-cash-everyday",
+          "name" : "Amex Blue Cash Everyday",
+          "network" : "amex",
+          "note" : "Amex Card Member Agreement as of 2026-09-30 (read 2026-12-03): 3% on the first $6,000 a calendar year in each of the three categories, then 1%; 1% elsewhere; 2.7% foreign fee; no annual fee; reward dollars redeem at $1 each.",
+          "rules" : [
+            {
+              "capUsdPerYear" : 6000,
+              "category" : "us_supermarket",
+              "note" : "Superstores, convenience stores, warehouse clubs and meal-kit services are not supermarkets for this card.",
+              "rate" : 3,
+              "usOnly" : true
+            },
+            {
+              "capUsdPerYear" : 6000,
+              "category" : "us_online_retail",
+              "note" : "U.S. online retail only: not restaurants, supermarkets, gas stations, car dealers, travel, entertainment or services.",
+              "rate" : 3,
+              "usOnly" : true
+            },
+            {
+              "capUsdPerYear" : 6000,
+              "category" : "gas",
+              "note" : "Gasoline at U.S. gas stations only. EV charging, and gas sold at superstores, supermarkets or warehouse clubs (Costco gas), earn 1%.",
+              "rate" : 3,
+              "usOnly" : true
+            }
+          ],
+          "shortCode" : "BCE"
+        }
+      ],
+      "pointValuesCents" : {
+        "aa_miles" : 1.45,
+        "amex_mr" : 2,
+        "cash" : 1,
+        "chase_ur" : 2,
+        "united_miles" : 1.2
+      },
+      "updated" : "2026-12-10",
+      "version" : 1
+    },
+    "offlineMode" : true,
+    "pendingReview" : [
+      "amex-blue-cash-everyday"
+    ],
+    "placeCategories" : {
+      "cafe | bar|45.5300|-122.6100" : "restaurant",
+      "lecare pharmacy|45.5340|-122.6200" : "drugstore"
+    },
+    "preferCashOnTie" : false,
+    "savedPlaceAlerts" : true,
+    "savedPlaces" : [
+      {
+        "category" : "us_supermarket",
+        "id" : "6F2C1D7E-3B4A-4E0B-9D55-1A2B3C4D5E6F",
+        "latitude" : 45.5348,
+        "longitude" : -122.6216,
+        "merchant" : "Trader Joe's",
+        "name" : "Trader Joe's"
+      },
+      {
+        "category" : "gas",
+        "id" : "0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
+        "latitude" : 45.5352,
+        "longitude" : -122.623,
+        "name" : "76"
+      }
+    ],
+    "schema" : 1
+  },
+  "lastAnswer" : {
+    "cardId" : "amex-gold",
+    "cardName" : "Gold",
+    "centsText" : "4.0",
+    "date" : "2026-12-11T14:40:00Z",
+    "placeName" : "Trader Joe's",
+    "rateText" : "4x",
+    "reason" : "4x at US supermarkets",
+    "shortCode" : "GOLD"
+  }
+}
